@@ -4,10 +4,11 @@
 // =================================================================================================
 
 import { motion } from "motion/react";
-import { Coffee, Leaf, UtensilsCrossed, Percent } from "lucide-react";
+import { Coffee, Leaf, UtensilsCrossed, Percent, ShoppingBag } from "lucide-react";
 import { Link } from "react-router-dom";
 import { handleImageFallback, getFallbackImage } from "../lib/imagePlaceholders";
 import { resolveMediaUrl } from "../lib/mediaUrl";
+import { showToast } from "../lib/toast";
 
 // Reliable high-res product photos mapped by product name
 const PRODUCT_IMAGE_FALLBACKS = {
@@ -157,20 +158,46 @@ export default function MenuCard({ item, index = 0, onOrder }) {
           </p>
         )}
 
-        <div className="mt-4 flex items-center justify-between border-t border-amber-900/10 pt-3 dark:border-white/5">
-          <span className="text-xs font-medium text-stone-500 dark:text-[#7A6A5A]">
-            {isAvailable ? "Freshly prepared" : "Temporarily unavailable"}
-          </span>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-amber-900/10 pt-3 dark:border-white/5">
           {isAvailable ? (
-            <Link
-              to="/booking"
-              state={{ prefillNote: `Table order for: ${item.name} (Rs ${displayPrice})` }}
-              className="text-xs font-bold text-amber-800 transition-colors hover:underline dark:text-[#C8956A]"
-            >
-              Reserve Table →
-            </Link>
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  if (onOrder) {
+                    onOrder(item);
+                    return;
+                  }
+                  try {
+                    const key = "chaibean-takeaway-cart";
+                    const existing = JSON.parse(localStorage.getItem(key) || "{}");
+                    const id = String(item._id || item.name);
+                    existing[id] = (existing[id] || 0) + 1;
+                    localStorage.setItem(key, JSON.stringify(existing));
+                    showToast(`Added ${item.name} to takeaway cart`, "success");
+                  } catch {
+                    // ignore storage errors
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full bg-linear-to-r from-amber-700 to-amber-900 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-2 dark:from-gold dark:to-caramel dark:text-espresso dark:focus-visible:ring-[#C8956A]"
+              >
+                <ShoppingBag className="h-3.5 w-3.5" />
+                <span>Add to cart</span>
+              </button>
+              <Link
+                to="/booking?tab=takeaway"
+                className="rounded-full px-2.5 py-1 text-xs font-bold text-amber-800 transition-colors hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:text-[#C8956A] dark:focus-visible:ring-[#C8956A]"
+              >
+                Order Takeaway →
+              </Link>
+            </>
           ) : (
-            <span className="text-xs font-medium text-red-500">Restocking soon</span>
+            <>
+              <span className="text-xs font-medium text-stone-500 dark:text-[#7A6A5A]">
+                Temporarily unavailable
+              </span>
+              <span className="text-xs font-medium text-red-500">Restocking soon</span>
+            </>
           )}
         </div>
       </div>

@@ -29,9 +29,11 @@ const {
 const {
   generateOrderNumber,
   listOrders,
+  countOrders,
   getOrderById,
   getPublicOrderByNumber,
   lookupPublicOrder,
+  cancelPublicOrder,
   createPublicOrder,
   updateOrderStatus,
   sendCustomerMessage,
@@ -43,6 +45,7 @@ const {
   listBookings,
   updateBookingStatus,
   lookupBooking,
+  cancelPublicBooking,
 } = require("./bookingService");
 
 const {
@@ -81,9 +84,11 @@ module.exports = {
   // Orders
   generateOrderNumber,
   listOrders,
+  countOrders,
   getOrderById,
   getPublicOrderByNumber,
   lookupPublicOrder,
+  cancelPublicOrder,
   createPublicOrder,
   updateOrderStatus,
   sendCustomerMessage,
@@ -94,6 +99,7 @@ module.exports = {
   listBookings,
   updateBookingStatus,
   lookupBooking,
+  cancelPublicBooking,
 
   // Reports & Returns
   generateReportNumber,

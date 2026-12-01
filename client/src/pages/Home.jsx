@@ -16,6 +16,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { apiFetch } from "../lib/mediaUrl";
 import { CAFE_CONFIG } from "../lib/cafeConfig";
+import { usePageMeta } from "../lib/usePageMeta";
 import { motion, AnimatePresence } from "motion/react";
 import AOS from "aos";
 import "aos/dist/aos.css";
@@ -275,6 +276,10 @@ function FloatingBean({ className = "", blur = "blur-none", rotation = 0 }) {
 }
 
 export default function Home() {
+  usePageMeta({
+    title: "ChaiBean — Artisan Café & Roastery Sanctuary",
+    description: "Experience authentic slow-simmered chais, single-origin espresso rituals, and intimate table reservations at ChaiBean.",
+  });
   const [activeDrinkIndex, setActiveDrinkIndex] = useState(0);
   const [menuItems, setMenuItems] = useState(FALLBACK_SPECIALTIES);
   const [activeCategory, setActiveCategory] = useState("All");

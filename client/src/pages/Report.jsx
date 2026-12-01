@@ -9,6 +9,7 @@ import {
 import Button from "../components/ui/Button";
 import Select from "../components/ui/Select";
 import { apiRequest } from "../lib/apiClient";
+import { usePageMeta } from "../lib/usePageMeta";
 
 const REPORT_CATEGORIES = [
   "Service Quality",
@@ -20,6 +21,10 @@ const REPORT_CATEGORIES = [
 ];
 
 export default function Report() {
+  usePageMeta({
+    title: "Feedback & Support — ChaiBean",
+    description: "Share your experience, feedback, or report an issue with the ChaiBean management team.",
+  });
   const [formData, setFormData] = useState({
     customerName: "",
     customerEmail: "",

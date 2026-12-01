@@ -6,7 +6,7 @@ const {
 } = require("../data/cafeHours");
 
 const MENU_CATEGORIES = ["Coffee", "Chai", "Cold Drinks", "Snacks"];
-const BOOKING_STATUSES = ["pending", "confirmed", "rejected"];
+const BOOKING_STATUSES = ["pending", "confirmed", "rejected", "cancelled"];
 const ORDER_STATUSES = ["pending", "confirmed", "ready", "completed", "rejected", "cancelled", "returned"];
 const RETURN_STATUSES = ["none", "requested", "approved", "rejected", "refunded"];
 const REPORT_CATEGORIES = [

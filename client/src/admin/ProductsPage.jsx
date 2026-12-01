@@ -23,7 +23,7 @@ import {
 } from "./api";
 import { exportToCsv } from "../lib/exportCsv";
 import { showToast } from "../lib/toast";
-import { handleImageFallback } from "../lib/imagePlaceholders";
+import { handleImageFallback, getFallbackImage } from "../lib/imagePlaceholders";
 import { resolveMediaUrl } from "../lib/mediaUrl";
 import ConfirmDialog from "../components/ui/ConfirmDialog";
 import Modal from "../components/ui/Modal";
@@ -158,6 +158,20 @@ export default function ProductsPage() {
       return;
     }
 
+    const trimmedImg = formImage.trim();
+    if (trimmedImg && !trimmedImg.startsWith("/uploads/") && !trimmedImg.startsWith("/images/")) {
+      try {
+        const parsedUrl = new URL(trimmedImg);
+        if (!["images.unsplash.com", "res.cloudinary.com"].includes(parsedUrl.hostname)) {
+          setFormError("Image URL host is not allowed by CSP. Please upload an image or use images.unsplash.com / res.cloudinary.com.");
+          return;
+        }
+      } catch {
+        setFormError("Please enter a valid image URL or upload a photo.");
+        return;
+      }
+    }
+
     setFormBusy(true);
     setFormError("");
 
@@ -166,7 +180,7 @@ export default function ProductsPage() {
       category: formCategory,
       price: priceNum,
       description: formDescription.trim(),
-      image: formImage.trim() || CURATED_SAMPLE_IMAGES[0].url,
+      image: trimmedImg || getFallbackImage(formCategory),
       isAvailable: formAvailable,
     };
 
@@ -537,17 +551,20 @@ export default function ProductsPage() {
             />
           </div>
 
-          {/* Image Selection / Upload */}
+          {/* Image Selection / Upload (Upload Primary) */}
           <div>
             <label htmlFor="product-image" className="block font-bold mb-1.5 text-stone-800 dark:text-[#ede8df]/85">
-              Product Image URL
+              Product Photo (Upload Recommended)
             </label>
+            <p className="text-[11px] text-stone-500 dark:text-[#ede8df]/60 mb-2">
+              Upload a PNG/JPEG/WebP photo (stored on Cloudinary) or paste an allowed URL (<code>images.unsplash.com</code> / <code>res.cloudinary.com</code>).
+            </p>
             <input
               id="product-image"
               type="url"
               value={formImage}
               onChange={(e) => setFormImage(e.target.value)}
-              placeholder="Paste high-res image URL or pick below"
+              placeholder="Or paste images.unsplash.com / res.cloudinary.com URL"
               className="w-full rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#0e0a07] p-3 text-stone-900 dark:text-[#f5f0e8] placeholder:text-stone-400 dark:placeholder:text-[#ede8df]/60 outline-none focus:border-amber-700 dark:focus:border-[#c4956a] focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
             />
 

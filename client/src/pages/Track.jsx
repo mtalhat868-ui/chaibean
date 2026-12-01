@@ -15,8 +15,9 @@ import {
 } from "lucide-react";
 import Button from "../components/ui/Button";
 import { apiRequest } from "../lib/apiClient";
+import { usePageMeta } from "../lib/usePageMeta";
 
-const ORDER_PATTERN = /^CB-\d{4}-[A-Za-z0-9]{3,10}$/;
+const ORDER_PATTERN = /^CB-\d{4}-\d{6}$/;
 
 const TIMELINE_STEPS = [
   { key: "pending", label: "Order Received", desc: "Ticket queued for baristas" },
@@ -26,19 +27,27 @@ const TIMELINE_STEPS = [
 ];
 
 export default function Track() {
+  usePageMeta({
+    title: "Track Order — ChaiBean",
+    description: "Track your ChaiBean order status in real time with your order number and contact verification.",
+  });
   const [orderNumberInput, setOrderNumberInput] = useState("");
+  const [contactInput, setContactInput] = useState("");
   const [clientError, setClientError] = useState("");
   const [loading, setLoading] = useState(false);
   const [order, setOrder] = useState(null);
   const [apiError, setApiError] = useState("");
 
-  function validateInput(val) {
+  function validateInput(val, contact) {
     const trimmed = val.trim().toUpperCase();
     if (!trimmed) {
       return "Please enter your order number.";
     }
     if (!ORDER_PATTERN.test(trimmed)) {
-      return "Format should be CB-YYYY-XXXX (e.g. CB-2026-101).";
+      return "Format should be CB-YYYY-###### (e.g. CB-2026-123456).";
+    }
+    if (!contact || !contact.trim()) {
+      return "Please enter the email or phone number used for the order.";
     }
     return "";
   }
@@ -46,7 +55,7 @@ export default function Track() {
   async function handleSearch(e) {
     e.preventDefault();
     setApiError("");
-    const err = validateInput(orderNumberInput);
+    const err = validateInput(orderNumberInput, contactInput);
     if (err) {
       setClientError(err);
       return;
@@ -55,14 +64,19 @@ export default function Track() {
     setLoading(true);
 
     const cleanNum = orderNumberInput.trim().toUpperCase();
+    const contact = contactInput.trim();
+    const params = new URLSearchParams();
+    if (contact.includes("@")) params.set("email", contact);
+    else params.set("phone", contact);
+
     try {
-      const { data } = await apiRequest(`/api/orders/${encodeURIComponent(cleanNum)}`);
+      const { data } = await apiRequest(`/api/orders/${encodeURIComponent(cleanNum)}?${params.toString()}`);
       setOrder(data);
     } catch (err) {
       setOrder(null);
       setApiError(
         err.status === 404
-          ? "We could not find this order. Please verify the code on your receipt or confirmation ticket."
+          ? "We could not find this order. Please verify the order number and contact details."
           : err.message || "Unable to reach the café server. Please check your connection and try again."
       );
     } finally {
@@ -76,7 +90,8 @@ export default function Track() {
   function getStepIndex(currentStatus) {
     if (currentStatus === "pending") return 0;
     if (currentStatus === "confirmed") return 1;
-    if (currentStatus === "completed") return 2;
+    if (currentStatus === "ready") return 2;
+    if (currentStatus === "completed") return 3;
     return -1;
   }
 
@@ -109,10 +124,20 @@ export default function Track() {
                     setOrderNumberInput(e.target.value.toUpperCase());
                     if (clientError) setClientError("");
                   }}
-                  placeholder="e.g. CB-2026-101"
+                  placeholder="e.g. CB-2026-123456"
                   className="w-full rounded-2xl border border-stone-300 bg-white py-3.5 pl-11 pr-4 text-sm font-semibold tracking-wide uppercase placeholder:normal-case placeholder:font-normal placeholder:text-stone-400 focus:border-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-700/20 dark:border-white/10 dark:bg-[#1A130E] dark:text-[#EDE8DF] dark:placeholder:text-stone-600 dark:focus:border-[#C4956A]"
                 />
               </div>
+              <input
+                type="text"
+                value={contactInput}
+                onChange={(e) => {
+                  setContactInput(e.target.value);
+                  if (clientError) setClientError("");
+                }}
+                placeholder="Phone or Email"
+                className="sm:w-48 rounded-2xl border border-stone-300 bg-white py-3.5 px-4 text-sm placeholder:text-stone-400 focus:border-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-700/20 dark:border-white/10 dark:bg-[#1A130E] dark:text-[#EDE8DF] dark:placeholder:text-stone-600 dark:focus:border-[#C4956A]"
+              />
               <Button
                 type="submit"
                 size="md"

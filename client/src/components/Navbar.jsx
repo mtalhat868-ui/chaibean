@@ -18,6 +18,7 @@ const NAV_LINKS = [
   { to: "/", label: "Home" },
   { to: "/menu", label: "Menu" },
   { to: "/booking", label: "Booking" },
+  { to: "/booking?tab=takeaway", label: "Order Takeaway" },
   { to: "/about", label: "Our Story" },
 ];
 

@@ -86,7 +86,7 @@ async function getSalesAnalytics(options = {}) {
   const startOfYearDate = new Date(now.getFullYear(), 0, 1);
 
   const baseMatch = {
-    status: { $in: ["completed", "confirmed"] },
+    status: "completed",
     returnStatus: { $ne: "refunded" },
   };
 
@@ -267,7 +267,7 @@ async function overview() {
               $cond: [
                 {
                   $and: [
-                    { $in: ["$status", ["completed", "confirmed"]] },
+                    { $eq: ["$status", "completed"] },
                     { $ne: ["$returnStatus", "refunded"] },
                   ],
                 },

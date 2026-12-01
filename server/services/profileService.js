@@ -3,6 +3,7 @@ const path = require("path");
 const crypto = require("crypto");
 const mongoose = require("mongoose");
 const AdminProfile = require("../models/AdminProfile");
+const { isCloudinaryConfigured, uploadImageBuffer } = require("./uploadService");
 
 const UPLOADS_DIR = path.resolve(__dirname, "../uploads");
 const FALLBACK_FILE = path.resolve(__dirname, "../data/ownerProfile.json");
@@ -93,7 +94,7 @@ function validateImageMagicBytes(buffer) {
  * Validates base64 avatar image, verifies binary signatures (PNG, JPEG, WebP only; no SVG),
  * enforces strict ~200 KB cap, and returns data URI for direct MongoDB AdminProfile persistence.
  */
-function processBase64Avatar(base64Data) {
+async function processBase64AvatarToUrl(base64Data) {
   const matches = base64Data.match(/^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/);
   if (!matches) {
     throw new Error("Invalid image format. Allowed formats: PNG, JPEG, and WebP only. SVG is disallowed.");
@@ -111,6 +112,11 @@ function processBase64Avatar(base64Data) {
   const detectedExt = validateImageMagicBytes(buffer);
   if (!detectedExt) {
     throw new Error("Image signature mismatch. The file content does not match allowed PNG, JPEG, or WebP standards.");
+  }
+
+  if (isCloudinaryConfigured() || process.env.NODE_ENV === "production") {
+    const uploaded = await uploadImageBuffer(buffer, { folder: "avatars" });
+    return uploaded.url;
   }
 
   const mime = detectedExt === "jpeg" ? "image/jpeg" : `image/${detectedExt}`;
@@ -164,17 +170,27 @@ async function updateProfile(updates = {}) {
     }
   }
 
-  // Handle avatar update
+  // Handle avatar update (store URL in Cloudinary "avatars" folder; migrate legacy data-URI on save)
   if (typeof updates.avatarUrl === "string") {
     const raw = updates.avatarUrl.trim();
     if (!raw) {
       next.avatarUrl = "";
     } else if (raw.startsWith("data:image/")) {
-      next.avatarUrl = processBase64Avatar(raw);
+      next.avatarUrl = await processBase64AvatarToUrl(raw);
     } else if (raw.startsWith("/uploads/") || raw.startsWith("/images/") || raw.startsWith("http://") || raw.startsWith("https://")) {
       next.avatarUrl = raw.slice(0, 500);
     } else {
       throw new Error("Invalid image source URL or format.");
+    }
+  } else if (
+    typeof next.avatarUrl === "string" &&
+    next.avatarUrl.startsWith("data:image/") &&
+    isCloudinaryConfigured()
+  ) {
+    try {
+      next.avatarUrl = await processBase64AvatarToUrl(next.avatarUrl);
+    } catch {
+      // Keep existing if migration fails
     }
   }
 
@@ -212,6 +228,6 @@ async function updateProfile(updates = {}) {
 module.exports = {
   getProfile,
   updateProfile,
-  processBase64Avatar,
+  processBase64Avatar: processBase64AvatarToUrl,
   getAdminUsername,
 };

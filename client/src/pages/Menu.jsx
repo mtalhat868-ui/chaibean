@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Search, Sparkles, Coffee, Leaf, X, RefreshCw, AlertCircle } from "lucide-react";
 import MenuCard from "../components/MenuCard";
 import { apiRequest } from "../lib/apiClient";
+import { usePageMeta } from "../lib/usePageMeta";
 
 const CATEGORIES = ["All", "Coffee", "Chai", "Cold Drinks", "Snacks"];
 
@@ -18,6 +19,10 @@ function isMenuItem(item) {
 }
 
 export default function Menu() {
+  usePageMeta({
+    title: "Menu — ChaiBean Artisan Café & Roastery",
+    description: "Explore our single-origin coffees, slow-simmered heritage chais, cold drinks, and freshly baked snacks.",
+  });
   const [items, setItems] = useState([]);
   const [category, setCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");

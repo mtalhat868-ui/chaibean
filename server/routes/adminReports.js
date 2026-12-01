@@ -2,6 +2,7 @@ const express = require("express");
 const { recordEvent } = require("../services/auditLogger");
 const { cleanIp } = require("../middleware/requireAdmin");
 const { listReports, updateReportStatus } = require("../services/cafeData");
+const { sendPublicError } = require("../utils/publicError");
 
 const router = express.Router();
 
@@ -11,8 +12,7 @@ router.get("/", async (req, res) => {
     const reports = await listReports();
     res.json({ reports });
   } catch (err) {
-    console.error("Reports load error:", err);
-    res.status(500).json({ message: "Could not load complaints and reports." });
+    return sendPublicError(res, err, "Could not load complaints and reports.");
   }
 });
 
@@ -26,7 +26,7 @@ router.patch("/:id/status", async (req, res) => {
 
     recordEvent({
       type: "REPORT_STATUS_CHANGED",
-      category: "service",
+      category: "report",
       severity: status === "resolved" ? "success" : "info",
       message: `Report ${updated.reportNumber} status set to "${status}"`,
       ip: cleanIp(req),
@@ -39,7 +39,7 @@ router.patch("/:id/status", async (req, res) => {
 
     res.json(updated);
   } catch (err) {
-    res.status(err.status || 400).json({ message: err.message || "Could not update report status." });
+    return sendPublicError(res, err, "Could not update report status.");
   }
 });
 

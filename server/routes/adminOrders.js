@@ -3,27 +3,36 @@ const { recordEvent } = require("../services/auditLogger");
 const { cleanIp } = require("../middleware/requireAdmin");
 const {
   listOrders,
+  countOrders,
   getOrderById,
   updateOrderStatus,
   sendCustomerMessage,
-  getPublicOrderByNumber,
 } = require("../services/cafeData");
+const { sendPublicError } = require("../utils/publicError");
 
 const router = express.Router();
 
-// List all orders with filters
+// List all orders with filters & pagination (M8)
 router.get("/", async (req, res) => {
   try {
-    const orders = await listOrders({
+    const filters = {
       status: typeof req.query?.status === "string" ? req.query.status : "all",
       search: typeof req.query?.search === "string" ? req.query.search : "",
       page: Math.max(1, parseInt(req.query?.page, 10) || 1),
-      limit: Math.min(200, Math.max(1, parseInt(req.query?.limit, 10) || 100)),
+      limit: Math.min(200, Math.max(1, parseInt(req.query?.limit, 10) || 25)),
+    };
+    const [orders, total] = await Promise.all([
+      listOrders(filters),
+      countOrders(filters),
+    ]);
+    res.json({
+      orders,
+      total,
+      page: filters.page,
+      limit: filters.limit,
     });
-    res.json({ orders });
   } catch (err) {
-    const status = err.status || 500;
-    res.status(status).json({ message: err.message || "Could not load orders." });
+    return sendPublicError(res, err, "Could not load orders.");
   }
 });
 

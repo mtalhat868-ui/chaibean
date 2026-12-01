@@ -275,10 +275,12 @@ export async function getSales() {
 }
 
 // Orders
-export async function getOrders(status = "all", search = "") {
+export async function getOrders(status = "all", search = "", page = 1, limit = 25) {
   const params = new URLSearchParams();
   if (status && status !== "all") params.set("status", status);
   if (search) params.set("search", search);
+  params.set("page", String(page));
+  params.set("limit", String(limit));
   return adminFetch(`/api/admin/orders?${params.toString()}`);
 }
 

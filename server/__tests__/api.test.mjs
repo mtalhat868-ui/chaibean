@@ -27,6 +27,7 @@ async function withMockedDb(overrides, fn) {
   const origLockUpdate = LockoutState.findOneAndUpdate;
   const origLockDelete = LockoutState.deleteOne;
   const origAuditCreate = AuditLog.create;
+  const origOrderCount = Order.countDocuments;
 
   try {
     Object.defineProperty(mongoose.connection, "readyState", { value: 1, configurable: true, writable: true });
@@ -39,6 +40,7 @@ async function withMockedDb(overrides, fn) {
     LockoutState.findOneAndUpdate = () => Promise.resolve(null);
     LockoutState.deleteOne = () => Promise.resolve({ deletedCount: 0 });
     AuditLog.create = () => Promise.resolve(null);
+    Order.countDocuments = () => Promise.resolve(0);
 
     if (overrides) await overrides();
     return await fn();
@@ -48,6 +50,7 @@ async function withMockedDb(overrides, fn) {
     LockoutState.findOneAndUpdate = origLockUpdate;
     LockoutState.deleteOne = origLockDelete;
     AuditLog.create = origAuditCreate;
+    Order.countDocuments = origOrderCount;
     Object.defineProperty(mongoose.connection, "readyState", { value: origReady, configurable: true, writable: true });
   }
 }
@@ -170,7 +173,7 @@ describe("ChaiBean API Automated Security & Logic Test Suite", () => {
       expect(res.body.success).toBe(true);
     });
 
-    it("GET /api/orders/:orderNumber returns safe fields only (no phone/email)", async () => {
+    it("GET /api/orders/:orderNumber requires verification and returns safe fields only (M3)", async () => {
       const origReady = mongoose.connection.readyState;
       const origFindOne = Order.findOne;
       try {
@@ -178,7 +181,7 @@ describe("ChaiBean API Automated Security & Logic Test Suite", () => {
         Order.findOne = () => ({
           lean: () =>
             Promise.resolve({
-              orderNumber: "CB-2026-101",
+              orderNumber: "CB-2026-101001",
               orderType: "dine-in",
               status: "confirmed",
               items: [{ name: "Kadak Chai", quantity: 2, price: 250 }],
@@ -194,9 +197,12 @@ describe("ChaiBean API Automated Security & Logic Test Suite", () => {
             }),
         });
 
-        const res = await request(app).get("/api/orders/CB-2026-101");
+        const unverified = await request(app).get("/api/orders/CB-2026-101001");
+        expect(unverified.status).toBe(400);
+
+        const res = await request(app).get("/api/orders/CB-2026-101001?phone=%2B923001234567");
         expect(res.status).toBe(200);
-        expect(res.body.orderNumber).toBe("CB-2026-101");
+        expect(res.body.orderNumber).toBe("CB-2026-101001");
         expect(res.body.status).toBeDefined();
         expect(Array.isArray(res.body.items)).toBe(true);
         expect(res.body.totalAmount).toBeDefined();
@@ -213,16 +219,16 @@ describe("ChaiBean API Automated Security & Logic Test Suite", () => {
       }
     });
 
-    it("GET /api/orders/:orderNumber returns 404 for unknown order number", async () => {
+    it("GET /api/orders/:orderNumber returns 404 for unknown order number (M3)", async () => {
       const origReady = mongoose.connection.readyState;
       const origFindOne = Order.findOne;
       try {
         Object.defineProperty(mongoose.connection, "readyState", { value: 1, configurable: true });
         Order.findOne = () => ({ lean: () => Promise.resolve(null) });
 
-        const res = await request(app).get("/api/orders/CB-2026-9999");
+        const res = await request(app).get("/api/orders/CB-2026-999999?phone=03001234567");
         expect(res.status).toBe(404);
-        expect(res.body.message).toMatch(/could not find this order/i);
+        expect(res.body.message).toMatch(/order not found/i);
       } finally {
         Order.findOne = origFindOne;
         Object.defineProperty(mongoose.connection, "readyState", { value: origReady, configurable: true });
@@ -1015,6 +1021,58 @@ describe("ChaiBean API Automated Security & Logic Test Suite", () => {
         expect(res.body.expiresTimestamp).toBeGreaterThan(Date.now());
         expect(res.headers["x-session-expires"]).toBeDefined();
       });
+    });
+
+    it("M4: POST /api/bookings/cancel and POST /api/orders/cancel allow verified customer cancellation", async () => {
+      const origBookingFindOne = Booking.findOne;
+      const origOrderFindOne = Order.findOne;
+      try {
+        await withMockedDb(null, async () => {
+          const mockBooking = {
+            bookingRef: "BK-2026-112233",
+            name: "Hamza",
+            phone: "+92 300 1112233",
+            email: "hamza@example.com",
+            date: "2026-12-20",
+            time: "19:00",
+            guests: 2,
+            status: "pending",
+            statusHistory: [],
+            save: async () => true,
+          };
+          Booking.findOne = () => Promise.resolve(mockBooking);
+
+          const bRes = await request(app)
+            .post("/api/bookings/cancel")
+            .send({ ref: "BK-2026-112233", phone: "03001112233" });
+          expect(bRes.status).toBe(404); // phone mismatch
+
+          const bResOk = await request(app)
+            .post("/api/bookings/cancel")
+            .send({ ref: "BK-2026-112233", phone: "+92-300-1112233" });
+          expect(bResOk.status).toBe(200);
+          expect(bResOk.body.booking.status).toBe("cancelled");
+
+          const mockOrder = {
+            orderNumber: "CB-2026-445566",
+            orderType: "takeaway",
+            customerPhone: "+92 300 1112233",
+            customerEmail: "hamza@example.com",
+            status: "pending",
+            save: async () => true,
+          };
+          Order.findOne = () => Promise.resolve(mockOrder);
+
+          const oResOk = await request(app)
+            .post("/api/orders/cancel")
+            .send({ orderNumber: "CB-2026-445566", email: "hamza@example.com" });
+          expect(oResOk.status).toBe(200);
+          expect(oResOk.body.order.status).toBe("cancelled");
+        });
+      } finally {
+        Booking.findOne = origBookingFindOne;
+        Order.findOne = origOrderFindOne;
+      }
     });
   });
 });

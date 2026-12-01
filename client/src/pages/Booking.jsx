@@ -35,6 +35,7 @@ import DatePicker from "../components/DatePicker";
 import { sanitizeBooking, validateBooking } from "../lib/bookingValidation";
 import { apiRequest } from "../lib/apiClient";
 import { useCafeConfig } from "../lib/cafeConfig";
+import { usePageMeta } from "../lib/usePageMeta";
 
 const MIN_GUESTS = 1;
 const MAX_GUESTS = 20;
@@ -201,11 +202,28 @@ function SummaryRow({ icon: Icon, label, value }) {
 import { handleImageFallback } from "../lib/imagePlaceholders";
 
 export default function Booking() {
+  usePageMeta({
+    title: "Reservations & Takeaway — ChaiBean",
+    description: "Reserve a table, order fresh takeaway, or track your reservation and order status at ChaiBean.",
+  });
   const location = useLocation();
   const prefillNote = location.state?.prefillNote || "";
   const cardRef = useRef(null);
 
-  const [activeTab, setActiveTab] = useState("reserve"); // "reserve" | "takeaway" | "status"
+  const [activeTab, setActiveTab] = useState(() => {
+    const params = new URLSearchParams(location.search);
+    const t = params.get("tab");
+    return t === "takeaway" || t === "status" ? t : "reserve";
+  }); // "reserve" | "takeaway" | "status"
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const t = params.get("tab");
+    if (t === "takeaway" || t === "status" || t === "reserve") {
+      const id = setTimeout(() => setActiveTab(t), 0);
+      return () => clearTimeout(id);
+    }
+  }, [location.search]);
 
   const [form, setForm] = useState(() => emptyForm(prefillNote));
   const [zone, setZone] = useState("");
@@ -226,7 +244,14 @@ export default function Booking() {
     pickupTime: "12:00",
     specialInstructions: "",
   });
-  const [takeawayCart, setTakeawayCart] = useState({});
+  const [takeawayCart, setTakeawayCart] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("chaibean-takeaway-cart") || "{}");
+      return saved && typeof saved === "object" ? saved : {};
+    } catch {
+      return {};
+    }
+  });
   const [menuItems, setMenuItems] = useState([]);
   const [menuLoading, setMenuLoading] = useState(false);
   const [menuError, setMenuError] = useState("");
@@ -492,6 +517,11 @@ export default function Booking() {
       });
 
       setTakeawayCart({});
+      try {
+        localStorage.removeItem("chaibean-takeaway-cart");
+      } catch {
+        // ignore
+      }
       setTakeawayForm({
         name: "",
         email: "",
@@ -562,6 +592,43 @@ export default function Booking() {
       }
     } catch (err) {
       setLookupError(err.message || "Could not retrieve status.");
+    } finally {
+      setLookupLoading(false);
+    }
+  }
+
+  async function handleCancelLookup() {
+    if (!lookupResult) return;
+    setLookupLoading(true);
+    setLookupError("");
+    try {
+      const contact = lookupContact.trim();
+      const isEmail = contact.includes("@");
+      if (lookupResult.kind === "booking") {
+        const { data } = await apiRequest("/api/bookings/cancel", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ref: lookupResult.bookingRef,
+            email: isEmail ? contact : "",
+            phone: isEmail ? "" : contact,
+          }),
+        });
+        setLookupResult({ kind: "booking", ...lookupResult, ...(data?.booking || {}), status: "cancelled" });
+      } else {
+        const { data } = await apiRequest("/api/orders/cancel", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            orderNumber: lookupResult.orderNumber,
+            email: isEmail ? contact : "",
+            phone: isEmail ? "" : contact,
+          }),
+        });
+        setLookupResult({ kind: "takeaway", ...lookupResult, ...(data?.order || {}), status: "cancelled" });
+      }
+    } catch (err) {
+      setLookupError(err.message || "Could not cancel request.");
     } finally {
       setLookupLoading(false);
     }
@@ -1908,7 +1975,7 @@ export default function Booking() {
                   required
                   value={lookupRef}
                   onChange={(e) => setLookupRef(e.target.value)}
-                  placeholder={lookupKind === "booking" ? "e.g. BK-2026-123456" : "e.g. CB-2026-101"}
+                  placeholder={lookupKind === "booking" ? "e.g. BK-2026-123456" : "e.g. CB-2026-123456"}
                   className="mt-2 w-full rounded-2xl border border-amber-900/15 bg-amber-50/50 p-3 text-xs font-mono font-semibold text-stone-900 outline-none transition focus:border-amber-700 dark:border-white/10 dark:bg-black/30 dark:text-[#EDE8DF]"
                 />
               </div>
@@ -2007,12 +2074,28 @@ export default function Booking() {
                   <p className="font-semibold text-amber-800 dark:text-[#C8956A] mb-1">Status Summary</p>
                   {lookupResult.status === "confirmed" ? (
                     <p>Great news! Your {lookupResult.kind === "booking" ? "table reservation" : "takeaway order"} has been CONFIRMED. Thank you for choosing ChaiBean!</p>
+                  ) : lookupResult.status === "ready" ? (
+                    <p>Your takeaway order is READY for pickup at the ChaiBean counter!</p>
+                  ) : lookupResult.status === "cancelled" ? (
+                    <p>This {lookupResult.kind === "booking" ? "table reservation" : "takeaway order"} has been CANCELLED.</p>
                   ) : lookupResult.status === "rejected" ? (
                     <p>Unfortunately, your {lookupResult.kind === "booking" ? "table reservation" : "takeaway order"} has been REJECTED. We apologize for the inconvenience. Please contact us or try booking another available time.</p>
                   ) : (
                     <p>Your {lookupResult.kind === "booking" ? "table reservation" : "takeaway order"} is currently PENDING. Our concierge is reviewing your request.</p>
                   )}
                 </div>
+
+                {((lookupResult.kind === "booking" && ["pending", "confirmed"].includes(lookupResult.status)) ||
+                  (lookupResult.kind === "takeaway" && lookupResult.status === "pending")) && (
+                  <button
+                    type="button"
+                    disabled={lookupLoading}
+                    onClick={handleCancelLookup}
+                    className="mt-4 w-full rounded-xl border border-rose-500/30 bg-rose-500/10 py-2.5 text-xs font-bold text-rose-700 hover:bg-rose-500/20 disabled:opacity-50 dark:text-rose-300"
+                  >
+                    {lookupLoading ? "Cancelling..." : `Cancel ${lookupResult.kind === "booking" ? "Reservation" : "Pending Order"}`}
+                  </button>
+                )}
 
                 {lookupResult.adminMessage && (
                   <div className="mt-3 rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-xs">

@@ -34,6 +34,9 @@ export default function OrdersPage() {
   const [error, setError] = useState("");
   const [activeTab, setActiveTab] = useState("all");
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const limit = 25;
 
   // Modals
   const [selectedOrder, setSelectedOrder] = useState(null);
@@ -46,11 +49,12 @@ export default function OrdersPage() {
   const [rejecting, setRejecting] = useState(false);
   const [busyId, setBusyId] = useState("");
 
-  function loadOrders() {
+  function loadOrders(targetPage = page) {
     setRefreshing(true);
-    getOrders(activeTab, search)
+    getOrders(activeTab, search, targetPage, limit)
       .then((res) => {
         setOrders(res.orders || []);
+        setTotal(typeof res.total === "number" ? res.total : (res.orders || []).length);
         setError("");
       })
       .catch((err) => {
@@ -64,10 +68,11 @@ export default function OrdersPage() {
 
   useEffect(() => {
     let active = true;
-    getOrders(activeTab)
+    getOrders(activeTab, search, page, limit)
       .then((res) => {
         if (!active) return;
         setOrders(res.orders || []);
+        setTotal(typeof res.total === "number" ? res.total : (res.orders || []).length);
         setError("");
         setLoading(false);
       })
@@ -79,7 +84,7 @@ export default function OrdersPage() {
     return () => {
       active = false;
     };
-  }, [activeTab]);
+  }, [activeTab, search, page]);
 
   async function handleStatusChange(orderId, newStatus) {
     try {
@@ -439,6 +444,36 @@ export default function OrdersPage() {
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+
+        {/* Server Pagination Controls (M8) */}
+        {!loading && total > limit && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/10 dark:border-white/10 px-5 py-3 text-xs">
+            <span className="opacity-70">
+              Showing {(page - 1) * limit + 1}–{Math.min(page * limit, total)} of {total} orders
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="rounded-lg border border-black/10 dark:border-white/10 px-3 py-1.5 font-semibold hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-40"
+              >
+                Previous
+              </button>
+              <span className="font-bold">
+                Page {page} of {Math.max(1, Math.ceil(total / limit))}
+              </span>
+              <button
+                type="button"
+                disabled={page * limit >= total}
+                onClick={() => setPage((p) => p + 1)}
+                className="rounded-lg border border-black/10 dark:border-white/10 px-3 py-1.5 font-semibold hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
           </div>
         )}
       </section>

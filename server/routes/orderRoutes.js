@@ -1,9 +1,10 @@
 const express = require("express");
-const { getPublicOrderByNumber, lookupPublicOrder } = require("../services/cafeData");
+const { lookupPublicOrder, cancelPublicOrder } = require("../services/cafeData");
+const { sendPublicError } = require("../utils/publicError");
 
 const router = express.Router();
 
-const ORDER_NUMBER_REGEX = /^CB-\d{4}-[A-Za-z0-9]{3,10}$/;
+const ORDER_NUMBER_REGEX = /^CB-\d{4}-\d{6}$/;
 
 // Public Order Status Lookup (requires BOTH orderNumber AND matching email or phone)
 router.get("/lookup", async (req, res) => {
@@ -28,22 +29,44 @@ router.get("/lookup", async (req, res) => {
   }
 });
 
-// Public Order Tracking by Order Number (safe projection only)
+// Public Pending Order Cancellation (requires orderNumber + matching email or phone)
+router.post("/cancel", async (req, res) => {
+  const orderNumber = typeof req.body?.orderNumber === "string" ? req.body.orderNumber.trim() : "";
+  const email = typeof req.body?.email === "string" ? req.body.email.trim() : "";
+  const phone = typeof req.body?.phone === "string" ? req.body.phone.trim() : "";
+
+  try {
+    const order = await cancelPublicOrder(orderNumber, email, phone);
+    res.json({ success: true, order });
+  } catch (err) {
+    return sendPublicError(res, err, "Could not cancel order.");
+  }
+});
+
+// Public Order Tracking by Order Number (M3: requires same email/phone verification as /lookup)
 router.get("/:orderNumber", async (req, res) => {
   const rawParam = req.params.orderNumber;
   if (!rawParam || typeof rawParam !== "string" || !ORDER_NUMBER_REGEX.test(rawParam.trim())) {
     return res.status(400).json({
-      message: "Invalid order number format. Expected format: CB-YYYY-XXXX (e.g. CB-2026-101)",
+      message: "Invalid order number format. Expected format: CB-YYYY-###### (e.g. CB-2026-123456)",
+    });
+  }
+
+  const email = typeof req.query.email === "string" ? req.query.email.trim() : "";
+  const phone = typeof req.query.phone === "string" ? req.query.phone.trim() : "";
+  if (!email && !phone) {
+    return res.status(400).json({
+      message: "Verification email or phone number is required to view order details.",
     });
   }
 
   try {
-    const order = await getPublicOrderByNumber(rawParam.trim());
+    const order = await lookupPublicOrder(rawParam.trim(), email, phone);
     res.json(order);
   } catch (err) {
-    const status = err.status || 404;
+    const status = err.status === 400 ? 400 : 404;
     res.status(status).json({
-      message: err.message || "We could not find this order.",
+      message: err.status === 400 ? err.message : "Order not found.",
     });
   }
 });

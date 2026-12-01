@@ -2,6 +2,7 @@ import { motion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import Button from "../components/ui/Button";
 import { handleImageFallback } from "../lib/imagePlaceholders";
+import { usePageMeta } from "../lib/usePageMeta";
 
 const ease = [0.22, 1, 0.36, 1];
 
@@ -63,6 +64,10 @@ function reveal(delay = 0) {
 }
 
 export default function About() {
+  usePageMeta({
+    title: "Our Story — ChaiBean Artisan Café & Roastery",
+    description: "Discover the craft behind ChaiBean's slow-simmered chais and small-batch roasted coffee.",
+  });
   return (
     <article className="w-full overflow-hidden pb-20 pt-28 sm:pt-32">
       <section className="mx-auto grid w-full max-w-6xl items-end gap-10 px-6 sm:px-10 lg:grid-cols-12 lg:gap-8">

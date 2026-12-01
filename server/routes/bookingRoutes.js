@@ -1,6 +1,7 @@
 const express = require("express");
 const { parseBooking } = require("../utils/sanitize");
-const { createBooking, lookupBooking } = require("../services/cafeData");
+const { createBooking, lookupBooking, cancelPublicBooking } = require("../services/cafeData");
+const { sendPublicError } = require("../utils/publicError");
 
 const router = express.Router();
 
@@ -53,7 +54,21 @@ router.get("/lookup", async (req, res) => {
     const booking = await lookupBooking(ref, email, phone);
     res.json({ success: true, booking });
   } catch (err) {
-    res.status(err.status || 500).json({ message: err.message || "Could not look up booking." });
+    return sendPublicError(res, err, "Could not look up booking.");
+  }
+});
+
+// Public Booking Cancellation (verified by ref + email or phone)
+router.post("/cancel", async (req, res) => {
+  const ref = typeof req.body?.ref === "string" ? req.body.ref.trim() : "";
+  const email = typeof req.body?.email === "string" ? req.body.email.trim() : "";
+  const phone = typeof req.body?.phone === "string" ? req.body.phone.trim() : "";
+
+  try {
+    const booking = await cancelPublicBooking(ref, email, phone);
+    res.json({ success: true, booking });
+  } catch (err) {
+    return sendPublicError(res, err, "Could not cancel booking.");
   }
 });
 

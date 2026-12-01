@@ -16,7 +16,7 @@ import { showToast } from "../lib/toast";
 import Modal from "../components/ui/Modal";
 import StatusTimeline from "../components/ui/StatusTimeline";
 
-const STATUS_FILTERS = ["all", "pending", "confirmed", "rejected"];
+const STATUS_FILTERS = ["all", "pending", "confirmed", "rejected", "cancelled"];
 
 export default function BookingsPage() {
   const navigate = useNavigate();

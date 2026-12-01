@@ -42,9 +42,7 @@ function generateOrderNumber() {
   return `CB-${year}-${randomSuffix}`;
 }
 
-async function listOrders(filters = {}) {
-  checkDatabase();
-
+function buildOrderFilterQuery(filters = {}) {
   const query = {};
   if (filters.status && filters.status !== "all") {
     query.status = filters.status;
@@ -60,6 +58,12 @@ async function listOrders(filters = {}) {
       { customerPhone: new RegExp(s, "i") },
     ];
   }
+  return query;
+}
+
+async function listOrders(filters = {}) {
+  checkDatabase();
+  const query = buildOrderFilterQuery(filters);
 
   const page = Math.max(1, parseInt(filters.page, 10) || 1);
   const limit = Math.min(Math.max(1, parseInt(filters.limit, 10) || 100), 200);
@@ -74,6 +78,15 @@ async function listOrders(filters = {}) {
     ...o,
     allowedNext: getAllowedNextOrderStatuses(o.status),
   }));
+}
+
+async function countOrders(filters = {}) {
+  checkDatabase();
+  const query = buildOrderFilterQuery(filters);
+  if (typeof Order.countDocuments === "function") {
+    return await Order.countDocuments(query);
+  }
+  return 0;
 }
 
 async function getOrderById(id) {
@@ -421,12 +434,56 @@ async function sendCustomerMessage(id, message, sender = "ChaiBean Desk") {
   };
 }
 
+async function cancelPublicOrder(orderNumber, email, phone) {
+  if (typeof orderNumber !== "string" || !orderNumber.trim()) {
+    throw fail(400, "Order number is required.");
+  }
+  const cleanNumber = orderNumber.trim();
+  const cleanEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+  const cleanPhone = typeof phone === "string" ? normalizePhone(phone) : "";
+
+  if (!cleanEmail && !cleanPhone) {
+    throw fail(400, "Verification email or phone number is required.");
+  }
+
+  checkDatabase();
+  const order = await Order.findOne({ orderNumber: cleanNumber });
+  if (!order) {
+    throw fail(404, "Order not found.");
+  }
+
+  const orderEmail = (order.customerEmail || "").trim().toLowerCase();
+  const orderPhone = normalizePhone(order.customerPhone || "");
+  const matched =
+    (cleanEmail && orderEmail && orderEmail === cleanEmail) ||
+    (cleanPhone && orderPhone && orderPhone === cleanPhone);
+
+  if (!matched) {
+    throw fail(404, "Order not found.");
+  }
+
+  if (order.status !== "pending") {
+    throw fail(400, `Only pending orders can be cancelled (current status: "${order.status}").`);
+  }
+
+  order.status = "cancelled";
+  await order.save();
+
+  return {
+    orderNumber: order.orderNumber,
+    orderType: order.orderType || "dine-in",
+    status: order.status,
+  };
+}
+
 module.exports = {
   generateOrderNumber,
   listOrders,
+  countOrders,
   getOrderById,
   getPublicOrderByNumber,
   lookupPublicOrder,
+  cancelPublicOrder,
   createPublicOrder,
   updateOrderStatus,
   sendCustomerMessage,

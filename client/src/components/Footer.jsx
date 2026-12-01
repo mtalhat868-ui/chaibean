@@ -124,10 +124,7 @@ export default function Footer() {
         {/* Bottom Strip */}
         <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-amber-900/10 pt-8 text-xs text-stone-500 sm:flex-row dark:border-white/[0.06] dark:text-[#5C504A]">
           <p>
-            © {currentYear} ChaiBean Cafe &amp; Roastery. Handcrafted with precision.{" "}
-            <Link to="/admin" className="underline decoration-amber-800/40 underline-offset-2 hover:text-amber-800 dark:hover:text-[#C8956A]">
-              Owner desk
-            </Link>
+            © {currentYear} ChaiBean Cafe &amp; Roastery. Handcrafted with precision.
           </p>
           <p className="flex items-center gap-1">
             Brewed with <Heart className="h-3.5 w-3.5 text-amber-700 dark:text-[#C8956A] fill-current" /> for tea &amp; coffee devotees

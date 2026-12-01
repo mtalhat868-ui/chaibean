@@ -227,10 +227,63 @@ async function lookupBooking(ref, email, phone) {
   return safeBooking;
 }
 
+async function cancelPublicBooking(ref, email, phone) {
+  if (!ref || typeof ref !== "string") {
+    throw fail(400, "Booking reference is required.");
+  }
+  if (!email && !phone) {
+    throw fail(400, "Please provide email or phone number to verify your booking.");
+  }
+
+  checkDatabase();
+  const cleanRef = ref.trim();
+  const cleanEmail = email ? email.trim().toLowerCase() : "";
+  const normalizedInputPhone = phone ? normalizePhone(phone) : "";
+
+  const booking = await Booking.findOne({
+    bookingRef: { $regex: new RegExp("^" + cleanRef.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$", "i") },
+  });
+
+  if (!booking) {
+    throw fail(404, "Booking not found. Please check your reference number and contact details.");
+  }
+
+  const emailMatched = cleanEmail && booking.email && booking.email.trim().toLowerCase() === cleanEmail;
+  const phoneMatched =
+    normalizedInputPhone && booking.phone && normalizePhone(booking.phone) === normalizedInputPhone;
+
+  if (!emailMatched && !phoneMatched) {
+    throw fail(404, "Booking not found. Please check your reference number and contact details.");
+  }
+
+  if (!["pending", "confirmed"].includes(booking.status)) {
+    throw fail(400, `Booking cannot be cancelled because its status is "${booking.status}".`);
+  }
+
+  booking.status = "cancelled";
+  booking.statusHistory.push({
+    status: "cancelled",
+    changedBy: "Customer",
+    changedAt: new Date(),
+    message: "Cancelled by customer via verified lookup",
+  });
+  await booking.save();
+
+  return {
+    bookingRef: booking.bookingRef,
+    name: booking.name,
+    date: booking.date,
+    time: booking.time,
+    guests: booking.guests,
+    status: booking.status,
+  };
+}
+
 module.exports = {
   parseCafeDateTimeToUtc,
   createBooking,
   listBookings,
   updateBookingStatus,
   lookupBooking,
+  cancelPublicBooking,
 };

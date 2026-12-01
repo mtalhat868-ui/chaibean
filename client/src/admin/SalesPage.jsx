@@ -206,7 +206,7 @@ export default function SalesPage() {
             Sales Performance
           </h1>
           <p className="mt-1 text-xs opacity-65 leading-relaxed">
-            Audited financial telemetry calculated exclusively from confirmed and completed transactions in MongoDB.
+            Completed orders revenue only (excludes pending, confirmed, cancelled, rejected, and refunded orders).
           </p>
         </div>
 
