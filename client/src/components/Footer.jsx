@@ -5,6 +5,7 @@
 
 import { Link } from "react-router-dom";
 import { Coffee, Leaf, Heart, ArrowUpRight, Sparkles } from "lucide-react";
+import CAFE_CONFIG from "../lib/cafeConfig";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -53,6 +54,8 @@ export default function Footer() {
                 { to: "/menu", label: "Signature Menu" },
                 { to: "/booking", label: "Book a Table" },
                 { to: "/about", label: "Our Roasting Story" },
+                { to: "/track", label: "Track Order" },
+                { to: "/report", label: "Feedback" },
               ].map(({ to, label }) => (
                 <li key={to}>
                   <Link
@@ -73,9 +76,9 @@ export default function Footer() {
             </h4>
             <div className="mt-4 space-y-2 text-xs leading-relaxed text-stone-700 dark:text-[#7A6A5A]">
               {[
-                { days: "Mon – Thu", hours: "8:00 AM – 11:00 PM" },
-                { days: "Fri – Sat", hours: "8:00 AM – 12:00 AM" },
-                { days: "Sunday Brunch", hours: "7:30 AM – 11:30 PM" },
+                { days: "Mon – Thu", hours: CAFE_CONFIG.openingHours.weekday },
+                { days: "Fri – Sat", hours: CAFE_CONFIG.openingHours.weekend },
+                { days: "Sunday", hours: CAFE_CONFIG.openingHours.sunday },
               ].map(({ days, hours }, i, arr) => (
                 <div
                   key={days}
@@ -99,17 +102,17 @@ export default function Footer() {
             </p>
             <div className="mt-4 flex flex-col gap-2">
               <a
-                href="https://pinterest.com"
+                href={CAFE_CONFIG.socials.pinterest}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 hover:underline dark:text-[#C8956A] dark:hover:text-[#EDE8DF]"
               >
                 Pinterest Moodboards <ArrowUpRight className="h-3 w-3" />
               </a>
               <a
-                href="https://instagram.com"
+                href={CAFE_CONFIG.socials.instagram}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 hover:underline dark:text-[#C8956A] dark:hover:text-[#EDE8DF]"
               >
                 Instagram Moments <ArrowUpRight className="h-3 w-3" />
@@ -120,7 +123,9 @@ export default function Footer() {
 
         {/* Bottom Strip */}
         <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-amber-900/10 pt-8 text-xs text-stone-500 sm:flex-row dark:border-white/[0.06] dark:text-[#5C504A]">
-          <p>© {currentYear} ChaiBean Cafe &amp; Roastery. Handcrafted with precision.</p>
+          <p>
+            © {currentYear} ChaiBean Cafe &amp; Roastery. Handcrafted with precision.
+          </p>
           <p className="flex items-center gap-1">
             Brewed with <Heart className="h-3.5 w-3.5 text-amber-700 dark:text-[#C8956A] fill-current" /> for tea &amp; coffee devotees
           </p>

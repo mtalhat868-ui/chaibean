@@ -1,174 +1,110 @@
-// =================================================================================================
-// [COMMIT] feat(menu): Rebuilt Menu Page with Fixed Navbar Clearance, Authentic Product Photography & Backend Data
-// RATIONALE:
-//   - Fixed navbar overlap issue with generous top padding (`pt-32 sm:pt-36`).
-//   - Restructured layout according to backend architecture (Coffee, Chai, Cold Drinks, Snacks).
-//   - Every item features high-resolution product photography matching the exact drink or dish.
-//   - Seamless MongoDB backend synchronization with resilient offline fallbacks.
-//   - Search input and category filter pills with instant responsive feedback.
-// =================================================================================================
-
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, Sparkles, Coffee, Leaf, RefreshCw } from "lucide-react";
+import { Search, Sparkles, Coffee, Leaf, X, RefreshCw, AlertCircle } from "lucide-react";
 import MenuCard from "../components/MenuCard";
+import { apiRequest } from "../lib/apiClient";
+import { usePageMeta } from "../lib/usePageMeta";
 
 const CATEGORIES = ["All", "Coffee", "Chai", "Cold Drinks", "Snacks"];
-
-const FALLBACK_MENU = [
-  {
-    name: "Espresso",
-    category: "Coffee",
-    price: 350,
-    description: "Rich and bold single-origin double shot extracted at 9 bars.",
-    image: "https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    name: "Cappuccino",
-    category: "Coffee",
-    price: 450,
-    description: "Espresso balanced with velvety steamed milk and dense micro-foam.",
-    image: "https://images.unsplash.com/photo-1534778101976-62847782c213?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    name: "Caramel Latte",
-    category: "Coffee",
-    price: 550,
-    description: "Smooth double-ristretto with silky steamed milk and house-made caramel drizzle.",
-    image: "https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    name: "Iced Americano",
-    category: "Coffee",
-    price: 400,
-    description: "Chilled espresso poured over crystal clear ice with cold mountain water.",
-    image: "https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    name: "Doodh Patti",
-    category: "Chai",
-    price: 200,
-    description: "Classic creamy milk tea slow-simmered in buffalo milk with cardamom and ginger.",
-    image: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    name: "Kadak Chai",
-    category: "Chai",
-    price: 180,
-    description: "Strong, dark, and full of flavor Assam CTC brew poured from height for natural froth.",
-    image: "https://images.unsplash.com/photo-1561336313-0bd5e0b27ec8?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    name: "Kashmiri Chai",
-    category: "Chai",
-    price: 350,
-    description: "Slow-aerated pink tea churned with whole milk, sea salt, and crushed pistachios.",
-    image: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    name: "Masala Chai",
-    category: "Chai",
-    price: 250,
-    description: "Aromatic Assam tea simmered with cracked cinnamon, clove, ginger, and green cardamom.",
-    image: "https://images.unsplash.com/photo-1597481499750-3e6b22637e12?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    name: "Mint Mojito",
-    category: "Cold Drinks",
-    price: 380,
-    description: "Fresh crushed garden mint, zesty key lime, pure cane sugar, and chilled soda.",
-    image: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    name: "Cold Coffee",
-    category: "Cold Drinks",
-    price: 480,
-    description: "16-hour slow-drip espresso blended with vanilla bean ice cream and dark cocoa.",
-    image: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    name: "Chicken Sandwich",
-    category: "Snacks",
-    price: 500,
-    description: "Herb-grilled chicken breast with garlic aioli and crisp lettuce on artisan sourdough.",
-    image: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    name: "Samosa Plate",
-    category: "Snacks",
-    price: 250,
-    description: "Crispy golden pastries stuffed with spiced potatoes and peas, served with sweet tamarind dip.",
-    image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80",
-  },
-];
 
 function isMenuItem(item) {
   return (
     item &&
     typeof item === "object" &&
     typeof item.name === "string" &&
+    item.name.trim().length > 0 &&
     typeof item.category === "string" &&
     Number.isFinite(Number(item.price))
   );
 }
 
 export default function Menu() {
+  usePageMeta({
+    title: "Menu — ChaiBean Artisan Café & Roastery",
+    description: "Explore our single-origin coffees, slow-simmered heritage chais, cold drinks, and freshly baked snacks.",
+  });
   const [items, setItems] = useState([]);
   const [category, setCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [status, setStatus] = useState("loading");
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const loadMenu = useCallback(async () => {
+    setStatus("loading");
+    setErrorMessage("");
+    try {
+      const { data } = await apiRequest("/api/menu");
+      if (!Array.isArray(data)) {
+        throw new Error("Unexpected menu response from server.");
+      }
+      setItems(data.filter(isMenuItem));
+      setStatus("ready");
+    } catch (err) {
+      setErrorMessage(err.message || "Could not load the menu. Please try again.");
+      setStatus("error");
+    }
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
-
-    async function loadMenu() {
-      try {
-        const res = await fetch("/api/menu");
-        if (!res.ok) throw new Error("Could not load the menu.");
-        const data = await res.json();
-        if (!Array.isArray(data)) throw new Error("Menu data was not valid.");
-        if (!cancelled) {
-          const validated = data.filter(isMenuItem);
-          setItems(validated.length > 0 ? validated : FALLBACK_MENU);
-          setStatus("ready");
+    apiRequest("/api/menu")
+      .then(({ data }) => {
+        if (cancelled) return;
+        if (!Array.isArray(data)) {
+          throw new Error("Unexpected menu response from server.");
         }
-      } catch {
-        if (!cancelled) {
-          setItems(FALLBACK_MENU);
-          setStatus("ready");
-        }
-      }
-    }
-
-    loadMenu();
+        setItems(data.filter(isMenuItem));
+        setStatus("ready");
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setErrorMessage(err.message || "Could not load the menu. Please try again.");
+        setStatus("error");
+      });
     return () => {
       cancelled = true;
     };
   }, []);
 
+  // Compute live item counts per category
+  const categoryCounts = useMemo(() => {
+    const counts = { All: items.length };
+    CATEGORIES.forEach((cat) => {
+      if (cat !== "All") {
+        counts[cat] = items.filter(
+          (i) => (i.category || "").trim().toLowerCase() === cat.toLowerCase()
+        ).length;
+      }
+    });
+    return counts;
+  }, [items]);
+
   const visible = useMemo(() => {
     return items.filter((item) => {
-      const matchesCategory =
-        category === "All" || item.category.toLowerCase() === category.toLowerCase();
+      const itemCat = (item.category || "").trim().toLowerCase();
+      const currentCat = category.trim().toLowerCase();
+      const matchesCategory = currentCat === "all" || itemCat === currentCat;
+      const query = searchQuery.trim().toLowerCase();
       const matchesSearch =
-        searchQuery.trim() === "" ||
-        item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.description.toLowerCase().includes(searchQuery.toLowerCase());
+        query === "" ||
+        (item.name || "").toLowerCase().includes(query) ||
+        (item.description || "").toLowerCase().includes(query) ||
+        itemCat.includes(query);
       return matchesCategory && matchesSearch;
     });
   }, [items, category, searchQuery]);
 
   return (
     <div className="w-full transition-colors duration-300">
-      {/* Generous Top Padding ensures Fixed Navbar NEVER overlaps menu title or category buttons */}
-      <section className="mx-auto w-full max-w-7xl px-6 pt-32 pb-20 sm:pt-36 sm:px-10 lg:px-12">
-        {/* Editorial Menu Header */}
+      {/* Generous top padding so the fixed floating navbar NEVER collides with or obscures the header */}
+      <section className="mx-auto w-full max-w-7xl px-6 pt-44 pb-24 sm:pt-48 md:pt-52 sm:px-10 lg:px-12">
+        {/* Header */}
         <div className="text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-900/15 bg-amber-100/60 px-4 py-1 text-xs font-bold uppercase tracking-[0.25em] text-amber-900 dark:border-white/[0.08] dark:bg-[#2A201A] dark:text-[#C8956A]">
+          <div className="inline-flex items-center gap-2 rounded-full border border-amber-900/15 bg-amber-100/70 px-4 py-1 text-xs font-bold uppercase tracking-[0.25em] text-amber-900 shadow-xs dark:border-white/[0.08] dark:bg-[#2A201A] dark:text-[#C8956A]">
             <Sparkles className="h-3.5 w-3.5" />
             <span>The Artisan Board</span>
           </div>
-          <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-stone-900 sm:text-6xl dark:text-[#EDE8DF]">
+          <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-stone-900 sm:text-6xl dark:text-[#EDE8DF]">
             Our Handcrafted Menu
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-stone-600 sm:text-base dark:text-[#9A8878]">
@@ -176,30 +112,38 @@ export default function Menu() {
           </p>
         </div>
 
-        {/* Search Bar & Category Navigation (Clear & Accessible) */}
+        {/* Category tabs and search */}
         <div className="mt-10 flex flex-col items-center justify-between gap-4 md:flex-row">
-          {/* Category Tabs */}
           <div className="flex flex-wrap items-center justify-center gap-2">
             {CATEGORIES.map((name) => {
               const isSelected = category.toLowerCase() === name.toLowerCase();
+              const count = categoryCounts[name] ?? 0;
               return (
                 <button
                   key={name}
                   type="button"
                   onClick={() => setCategory(name)}
-                  className={`rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
                     isSelected
                       ? "bg-gradient-to-r from-amber-700 to-amber-900 text-white shadow-md shadow-amber-950/20 dark:from-gold dark:to-caramel dark:text-espresso"
                       : "border border-amber-900/15 bg-white/80 text-stone-700 hover:bg-amber-100/70 hover:border-amber-700 dark:border-white/[0.07] dark:bg-[#1C1510] dark:text-[#B0A498] dark:hover:bg-gold/15"
                   }`}
                 >
-                  {name}
+                  <span>{name}</span>
+                  <span
+                    className={`rounded-full px-1.5 py-0.2 text-[10px] font-semibold ${
+                      isSelected
+                        ? "bg-white/20 text-white"
+                        : "bg-black/5 text-stone-500 dark:bg-white/10 dark:text-[#B0A498]"
+                    }`}
+                  >
+                    {count}
+                  </span>
                 </button>
               );
             })}
           </div>
 
-          {/* Search Input */}
           <div className="relative w-full max-w-xs">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400 dark:text-[#5C504A]" />
             <input
@@ -207,20 +151,57 @@ export default function Menu() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search brews, chai, snacks..."
-              className="w-full rounded-full border border-amber-900/15 bg-white py-2 pl-10 pr-4 text-xs font-medium text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-amber-700 focus:ring-2 focus:ring-amber-600/20 dark:border-white/[0.07] dark:bg-[#1C1510] dark:text-[#EDE8DF] dark:placeholder:text-cream/40 dark:focus:border-gold"
+              className="w-full rounded-full border border-amber-900/15 bg-white py-2 pl-10 pr-9 text-xs font-medium text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-amber-700 focus:ring-2 focus:ring-amber-600/20 dark:border-white/[0.07] dark:bg-[#1C1510] dark:text-[#EDE8DF] dark:placeholder:text-cream/40 dark:focus:border-gold"
             />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 dark:hover:text-cream"
+                aria-label="Clear search"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
         </div>
 
-        {/* Status Loading Indicator */}
+        {/* Loading skeleton state */}
         {status === "loading" && (
-          <div className="mt-20 flex flex-col items-center justify-center gap-3 text-stone-500 dark:text-[#7A6A5A]">
-            <RefreshCw className="h-6 w-6 animate-spin text-amber-700 dark:text-[#C8956A]" />
-            <p className="text-sm">Warming the kettle & pulling fresh shots…</p>
+          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="overflow-hidden rounded-3xl border border-amber-900/10 bg-white/60 p-4 dark:border-white/[0.06] dark:bg-[#1C1510]"
+              >
+                <div className="h-52 w-full animate-pulse rounded-2xl bg-stone-200/80 dark:bg-white/10" />
+                <div className="mt-4 h-5 w-2/3 animate-pulse rounded-lg bg-stone-200/80 dark:bg-white/10" />
+                <div className="mt-2 h-4 w-full animate-pulse rounded-lg bg-stone-200/60 dark:bg-white/5" />
+                <div className="mt-4 h-8 w-24 animate-pulse rounded-full bg-stone-200/80 dark:bg-white/10" />
+              </div>
+            ))}
           </div>
         )}
 
-        {/* Empty State */}
+        {/* Error state with Retry button */}
+        {status === "error" && (
+          <div className="mt-16 rounded-3xl border border-rose-500/25 bg-rose-500/5 p-10 text-center">
+            <AlertCircle className="mx-auto h-8 w-8 text-rose-500" />
+            <p className="mt-3 text-base font-semibold text-stone-900 dark:text-[#EDE8DF]">
+              {errorMessage || "Unable to load menu right now."}
+            </p>
+            <button
+              type="button"
+              onClick={loadMenu}
+              className="mt-5 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-700 to-amber-900 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-md transition hover:scale-105 dark:from-gold dark:to-caramel dark:text-espresso"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              <span>Retry</span>
+            </button>
+          </div>
+        )}
+
+        {/* Empty state when no items match filters */}
         {status === "ready" && visible.length === 0 && (
           <div className="mt-16 rounded-3xl border border-amber-900/15 bg-white/60 p-12 text-center dark:border-white/[0.06] dark:bg-[#1C1510]">
             <p className="text-base font-semibold text-stone-800 dark:text-[#EDE8DF]">
@@ -235,14 +216,14 @@ export default function Menu() {
                 setCategory("All");
                 setSearchQuery("");
               }}
-              className="mt-4 rounded-full bg-amber-700 px-5 py-2 text-xs font-bold text-white hover:bg-amber-800 dark:bg-gold dark:text-espresso"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-700 to-amber-900 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-md transition-transform hover:scale-105 active:scale-95 dark:from-gold dark:to-caramel dark:text-espresso"
             >
               Reset Filters
             </button>
           </div>
         )}
 
-        {/* Modern Menu Card Grid */}
+        {/* Grid */}
         {status === "ready" && visible.length > 0 && (
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {visible.map((item, index) => (
@@ -251,7 +232,7 @@ export default function Menu() {
           </div>
         )}
 
-        {/* Bottom Booking Callout Banner */}
+        {/* Booking banner */}
         <div className="mt-20 rounded-[2.5rem] border border-amber-900/15 bg-gradient-to-r from-[#edd9c0] to-[#f7eedf] p-8 text-center shadow-lg dark:border-white/[0.08] dark:bg-gradient-to-r dark:from-[#24120a] dark:to-[#120804] sm:p-12">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-200/60 text-amber-900 dark:bg-[#2A201A] dark:text-[#C8956A]">
             <Coffee className="h-6 w-6" />

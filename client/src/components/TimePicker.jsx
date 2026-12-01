@@ -1,19 +1,9 @@
-// =================================================================================================
-// [COMMIT] feat(time-picker): Artisan Coffee-Shop Time Picker Component
-// RATIONALE: Replaced generic OS blue-and-white clock popup with a luxury coffee-shop themed time selector.
-// FEATURES:
-//   - Warm amber, gold, espresso, and cream styling matching ChaiBean brand.
-//   - Quick curated time slots (Morning, Afternoon, Evening, Night).
-//   - Interactive custom hour and minute dial picker.
-//   - Touch and click friendly, fully responsive on mobile and desktop.
-//   - Stores standard "HH:mm" 24h format compatible with MongoDB Booking model.
-// =================================================================================================
-
 import { useState, useRef, useEffect } from "react";
 import { Clock, Check, ChevronDown, Sparkles } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
+import { useCafeConfig } from "../lib/cafeConfig";
 
-// Curated popular cafe reservation time slots
+// Curated popular cafe reservation time slots (within 08:00 - 22:30)
 const POPULAR_SLOTS = [
   { label: "08:30 AM", value: "08:30", period: "Morning" },
   { label: "10:00 AM", value: "10:00", period: "Morning" },
@@ -25,7 +15,7 @@ const POPULAR_SLOTS = [
   { label: "07:00 PM", value: "19:00", period: "Evening" },
   { label: "08:30 PM", value: "20:30", period: "Evening" },
   { label: "10:00 PM", value: "22:00", period: "Night" },
-  { label: "11:00 PM", value: "23:00", period: "Night" },
+  { label: "10:30 PM", value: "22:30", period: "Night" },
 ];
 
 function format12Hour(time24) {
@@ -34,14 +24,17 @@ function format12Hour(time24) {
   let h = parseInt(hStr, 10);
   const m = mStr || "00";
   if (isNaN(h)) return "Select Time";
-  const ampm = h >= 12 ? "PM" : "AM";
+  const suffix = h >= 12 ? "PM" : "AM";
   h = h % 12 || 12;
-  return `${h.toString().padStart(2, "0")}:${m} ${ampm}`;
+  return `${h.toString().padStart(2, "0")}:${m} ${suffix}`;
 }
 
 export default function TimePicker({ value, onChange, id = "time-picker", error }) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef(null);
+  const { hours } = useCafeConfig();
+  const win = hours?.weekday || { open: "08:00", lastBooking: "22:30", label: "08:00 AM – 11:00 PM", lastBookingLabel: "10:30 PM" };
+  const availableSlots = POPULAR_SLOTS.filter((s) => s.value >= win.open && s.value <= win.lastBooking);
 
   // Close when clicking outside
   useEffect(() => {
@@ -85,7 +78,7 @@ export default function TimePicker({ value, onChange, id = "time-picker", error 
         }`}
       >
         <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-900 dark:bg-gold/20 dark:text-gold transition-colors group-hover:bg-amber-200/80">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-900 transition-colors group-hover:bg-amber-200/80 dark:bg-gold/20 dark:text-gold">
             <Clock className="h-4 w-4" />
           </div>
           <div>
@@ -113,7 +106,7 @@ export default function TimePicker({ value, onChange, id = "time-picker", error 
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
-            className="absolute left-0 right-0 z-50 mt-2 rounded-3xl border border-amber-900/20 bg-white p-5 shadow-2xl backdrop-blur-xl dark:border-gold/30 dark:bg-[#1a0c06] max-h-[380px] overflow-y-auto"
+            className="absolute left-0 right-0 z-50 mt-2 max-h-95 overflow-y-auto rounded-3xl border border-amber-900/20 bg-white p-5 shadow-2xl backdrop-blur-xl dark:border-gold/30 dark:bg-[#1a0c06]"
           >
             {/* Header */}
             <div className="mb-3 flex items-center justify-between border-b border-amber-900/10 pb-3 dark:border-gold/15">
@@ -122,14 +115,14 @@ export default function TimePicker({ value, onChange, id = "time-picker", error 
                 Select Table Slot
               </span>
               <span className="text-[11px] text-stone-500 dark:text-cream/50">
-                Open 8:00 AM – 11:30 PM
+                Last booking {win.lastBookingLabel || "10:30 PM"}
               </span>
             </div>
 
             {/* Curated Popular Slots Grid */}
             <div className="space-y-3">
               {["Morning", "Afternoon", "Evening", "Night"].map((period) => {
-                const slots = POPULAR_SLOTS.filter((s) => s.period === period);
+                const slots = availableSlots.filter((s) => s.period === period);
                 if (slots.length === 0) return null;
                 return (
                   <div key={period}>
@@ -144,9 +137,9 @@ export default function TimePicker({ value, onChange, id = "time-picker", error 
                             key={slot.value}
                             type="button"
                             onClick={() => handleSelect(slot.value)}
-                            className={`flex items-center justify-center gap-1 rounded-xl py-2 px-2 text-xs font-semibold transition-all ${
+                            className={`flex items-center justify-center gap-1 rounded-xl px-2 py-2 text-xs font-semibold transition-all ${
                               isSelected
-                                ? "bg-gradient-to-r from-amber-700 to-amber-900 text-white shadow-md dark:from-gold dark:to-caramel dark:text-espresso"
+                                ? "bg-linear-to-r from-amber-700 to-amber-900 text-white shadow-md dark:from-gold dark:to-caramel dark:text-espresso"
                                 : "border border-amber-900/10 bg-amber-50/50 text-stone-800 hover:border-amber-600 hover:bg-amber-100 dark:border-gold/20 dark:bg-[#24120a] dark:text-cream/80 dark:hover:bg-gold/15"
                             }`}
                           >
@@ -162,13 +155,14 @@ export default function TimePicker({ value, onChange, id = "time-picker", error 
             </div>
 
             {/* Custom Input Fallback for exact minute preference */}
-            <div className="mt-4 border-t border-amber-900/10 pt-3 dark:border-gold/15 flex items-center justify-between text-xs">
+            <div className="mt-4 flex items-center justify-between border-t border-amber-900/10 pt-3 text-xs dark:border-gold/15">
               <span className="text-stone-500 dark:text-cream/60">Custom time:</span>
               <input
                 type="time"
+                name="time"
                 value={value || "19:00"}
                 onChange={(e) => onChange(e)}
-                className="rounded-lg border border-amber-900/20 bg-white px-2.5 py-1 text-xs font-semibold text-stone-900 outline-none dark:border-gold/30 dark:bg-[#120703] dark:text-cream [color-scheme:light] dark:[color-scheme:dark]"
+                className="rounded-lg border border-amber-900/20 bg-white px-2.5 py-1 text-xs font-semibold text-stone-900 outline-none scheme-light dark:border-gold/30 dark:bg-[#120703] dark:text-cream dark:scheme-dark"
               />
             </div>
           </motion.div>

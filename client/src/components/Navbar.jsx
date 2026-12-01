@@ -1,11 +1,16 @@
 // =================================================================================================
-// [COMMIT] refactor(navbar): Refined dark-theme palette — espresso bg, ivory text, copper accents
-// RATIONALE: Gold reduced to active-pill only. Dark backgrounds use deep #13100C surface.
-//            Copper (#C8956A) replaces pervasive gold for hover states for a warmer, premium feel.
+// [COMMIT] fix(navbar): Reload always returns to the homepage hero; logo click returns to the top
+// RATIONALE: 1. The browser restored the previous URL and scroll position on refresh. Scroll
+//               restoration is now manual, and a page reload (button, Ctrl+R, F5) resets the URL
+//               to the homepage root before the router mounts, so the app opens on the Hero Section.
+//            2. Clicking the ChaiBean logo scrolls to the top (smoothly when already on the
+//               homepage) and closes the mobile menu. Routing is unchanged; the site stays an SPA.
+//            Brand emblem fallback and the dark-theme palette are unchanged.
 // =================================================================================================
 
 import { useState, useEffect } from "react";
 import { NavLink, Link, useLocation } from "react-router-dom";
+import { CAFE_CONFIG } from "../lib/cafeConfig";
 import { motion, AnimatePresence } from "motion/react";
 import { Menu as MenuIcon, X, Sun, Moon, Calendar, Phone } from "lucide-react";
 
@@ -16,10 +21,87 @@ const NAV_LINKS = [
   { to: "/about", label: "Our Story" },
 ];
 
+const LOGO_SRC = `${import.meta.env.BASE_URL}chaibean-logo.svg`;
+
+// Detects a real page reload (refresh button, Ctrl+R, F5, hard reload).
+function isPageReload() {
+  const [entry] = window.performance.getEntriesByType("navigation");
+  if (entry) return entry.type === "reload";
+  return window.performance.navigation?.type === 1; // legacy fallback
+}
+
+// Runs once per real page load, at import time, before the router reads the URL.
+// The window flag keeps it from running again when Vite hot-reloads this module.
+if (typeof window !== "undefined" && !window.__chaiBeanReloadHandled) {
+  window.__chaiBeanReloadHandled = true;
+
+  // Never let the browser restore the previous scroll position (public pages only).
+  if ("scrollRestoration" in window.history) {
+    window.history.scrollRestoration = "manual";
+  }
+
+  // After a refresh on PUBLIC pages, start from the homepage root (Hero Section).
+  // Admin dashboard routes (/admin/*) must NOT be redirected — they need to persist on refresh.
+  if (isPageReload()) {
+    const { pathname } = window.location;
+    const isAdminRoute = pathname.startsWith("/admin");
+    if (!isAdminRoute) {
+      const homePath = new URL(import.meta.env.BASE_URL, window.location.origin).pathname;
+      const { search, hash } = window.location;
+      if (pathname !== homePath || search || hash) {
+        window.history.replaceState(null, "", homePath);
+      }
+    }
+  }
+}
+
+const scrollToTop = (behavior = "auto") => {
+  window.scrollTo({ top: 0, left: 0, behavior });
+};
+
+// Built-in emblem (coffee bean with a tea leaf). Used only when the logo image cannot be loaded.
+function BeanEmblem() {
+  return (
+    <svg
+      viewBox="0 0 48 48"
+      fill="none"
+      className="h-full w-full p-1.5"
+      role="img"
+      aria-label="ChaiBean Emblem"
+    >
+      {/* Coffee bean */}
+      <g transform="rotate(-30 22 27)">
+        <ellipse cx="22" cy="27" rx="13" ry="9.5" fill="#4a2616" stroke="#2a130a" strokeWidth="1.2" />
+        <path
+          d="M10.5 27 C16 23.5 19 30.5 22 27 C25 23.5 28 30.5 33.5 27"
+          stroke="#e9c9a3"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        />
+      </g>
+      {/* Tea leaf */}
+      <path
+        d="M31 21 C31 11 37 6.5 44 6 C44.5 13 40.5 20 31 21 Z"
+        fill="#5f8f3e"
+        stroke="#3d6226"
+        strokeWidth="1"
+        strokeLinejoin="round"
+      />
+      <path d="M33 19 C36 15.5 39 12 42 8.5" stroke="#d8ecc3" strokeWidth="1" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export default function Navbar({ dark, toggleDark }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [logoFailed, setLogoFailed] = useState(false);
   const location = useLocation();
+
+  // Start at the top whenever the app loads or is refreshed.
+  useEffect(() => {
+    scrollToTop();
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
@@ -32,6 +114,12 @@ export default function Navbar({ dark, toggleDark }) {
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
   }, []);
+
+  // Logo click: close the mobile menu and go to the top. The Link still handles navigation to "/".
+  const handleLogoClick = () => {
+    setOpen(false);
+    scrollToTop(location.pathname === "/" ? "smooth" : "auto");
+  };
 
   return (
     <motion.header
@@ -51,15 +139,21 @@ export default function Navbar({ dark, toggleDark }) {
         {/* Brand Emblem */}
         <Link
           to="/"
+          onClick={handleLogoClick}
           className="group flex items-center gap-3 transition-transform hover:scale-[1.02]"
           aria-label="ChaiBean Home"
         >
-          <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-amber-700/30 bg-gradient-to-br from-[#edd9c0] to-[#f7eedf] shadow-sm transition-transform duration-300 group-hover:rotate-6 sm:h-11 sm:w-11 dark:border-white/10 dark:from-[#2a1a10] dark:to-[#1a0e08]">
-            <img
-              src="/chaibean-logo.svg"
-              alt="ChaiBean Emblem"
-              className="h-full w-full object-contain p-1"
-            />
+          <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-amber-700/30 bg-gradient-to-br from-[#edd9c0] to-[#f7eedf] shadow-sm transition-transform duration-300 group-hover:rotate-6 sm:h-11 sm:w-11 dark:border-white/10 dark:from-[#2a1a10] dark:to-[#1a0e08]">
+            {logoFailed ? (
+              <BeanEmblem />
+            ) : (
+              <img
+                src={LOGO_SRC}
+                alt="ChaiBean Emblem"
+                onError={() => setLogoFailed(true)}
+                className="h-full w-full object-contain p-1"
+              />
+            )}
           </div>
 
           <div className="flex flex-col">
@@ -180,7 +274,7 @@ export default function Navbar({ dark, toggleDark }) {
             <div className="mb-3 flex items-center justify-between border-b border-amber-900/10 pb-2.5 text-xs text-stone-600 dark:border-white/[0.06] dark:text-[#7A6A5A]">
               <span className="flex items-center gap-1.5 font-medium">
                 <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                Open Daily: 8:00 AM – 11:30 PM
+                Open Daily: {CAFE_CONFIG.openingHours.weekday}
               </span>
               <span className="font-semibold text-amber-800 dark:text-[#C8956A]">ChaiBean Cafe</span>
             </div>
