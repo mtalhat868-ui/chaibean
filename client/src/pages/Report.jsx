@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import Button from "../components/ui/Button";
 import Select from "../components/ui/Select";
-import { apiFetch } from "../lib/mediaUrl";
+import { apiRequest } from "../lib/apiClient";
 
 const REPORT_CATEGORIES = [
   "Service Quality",
@@ -86,25 +86,19 @@ export default function Report() {
     setSubmitting(true);
 
     try {
-      const res = await apiFetch("/api/reports", {
+      const { data } = await apiRequest("/api/reports", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
 
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        setApiError(data.message || "Could not submit your feedback at this time. Please try again.");
-      } else {
-        const reportNum = data.report?.reportNumber || data.report?.reportId || "CB-REP";
-        setSubmissionSuccess({
-          reportNumber: reportNum,
-          message: data.message || "Thank you for sharing your experience. Our management team will review your report shortly.",
-        });
-      }
-    } catch {
-      setApiError("Unable to reach the café server. Please check your connection and try again.");
+      const reportNum = data?.report?.reportNumber || data?.report?.reportId || "CB-REP";
+      setSubmissionSuccess({
+        reportNumber: reportNum,
+        message: data?.message || "Thank you for sharing your experience. Our management team will review your report shortly.",
+      });
+    } catch (err) {
+      setApiError(err.message || "Unable to reach the café server. Please check your connection and try again.");
     } finally {
       setSubmitting(false);
     }

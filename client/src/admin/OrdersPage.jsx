@@ -21,6 +21,7 @@ const STATUS_TABS = [
   { key: "all", label: "All Orders" },
   { key: "pending", label: "Pending" },
   { key: "confirmed", label: "Confirmed" },
+  { key: "ready", label: "Ready" },
   { key: "completed", label: "Completed" },
   { key: "rejected", label: "Rejected" },
   { key: "cancelled", label: "Cancelled" },
@@ -388,36 +389,50 @@ export default function OrdersPage() {
                           Note
                         </button>
 
-                        {/* Status Change Buttons */}
-                        {ord.status === "pending" && (
-                          <button
-                            type="button"
-                            onClick={() => handleStatusChange(ord._id, "confirmed")}
-                            className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20"
-                          >
-                            Confirm
-                          </button>
-                        )}
-
-                        {ord.status === "confirmed" && (
-                          <button
-                            type="button"
-                            onClick={() => handleStatusChange(ord._id, "completed")}
-                            className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:bg-blue-500/20"
-                          >
-                            Complete
-                          </button>
-                        )}
-
-                        {ord.status !== "rejected" && ord.status !== "cancelled" && ord.status !== "completed" && (
-                          <button
-                            type="button"
-                            onClick={() => setOrderToReject(ord)}
-                            className="rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-[11px] font-bold text-red-500 hover:bg-red-500/20"
-                          >
-                            Reject
-                          </button>
-                        )}
+                        {/* State-aware Status Change Buttons */}
+                        {(() => {
+                          const allowed = Array.isArray(ord.allowedNext) ? ord.allowedNext : [];
+                          return (
+                            <>
+                              {allowed.includes("confirmed") && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleStatusChange(ord._id, "confirmed")}
+                                  className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20"
+                                >
+                                  Confirm
+                                </button>
+                              )}
+                              {allowed.includes("ready") && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleStatusChange(ord._id, "ready")}
+                                  className="rounded-lg border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 text-[11px] font-bold text-sky-600 dark:text-sky-400 hover:bg-sky-500/20"
+                                >
+                                  Mark Ready
+                                </button>
+                              )}
+                              {allowed.includes("completed") && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleStatusChange(ord._id, "completed")}
+                                  className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:bg-blue-500/20"
+                                >
+                                  Complete
+                                </button>
+                              )}
+                              {allowed.includes("rejected") && (
+                                <button
+                                  type="button"
+                                  onClick={() => setOrderToReject(ord)}
+                                  className="rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-[11px] font-bold text-red-500 hover:bg-red-500/20"
+                                >
+                                  Reject
+                                </button>
+                              )}
+                            </>
+                          );
+                        })()}
                       </div>
                     </td>
                   </tr>

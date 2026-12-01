@@ -76,9 +76,9 @@ export default function Footer() {
             </h4>
             <div className="mt-4 space-y-2 text-xs leading-relaxed text-stone-700 dark:text-[#7A6A5A]">
               {[
-                { days: "Mon – Thu", hours: "8:00 AM – 11:00 PM" },
-                { days: "Fri – Sat", hours: "8:00 AM – 12:00 AM" },
-                { days: "Sunday Brunch", hours: "7:30 AM – 11:30 PM" },
+                { days: "Mon – Thu", hours: CAFE_CONFIG.openingHours.weekday },
+                { days: "Fri – Sat", hours: CAFE_CONFIG.openingHours.weekend },
+                { days: "Sunday", hours: CAFE_CONFIG.openingHours.sunday },
               ].map(({ days, hours }, i, arr) => (
                 <div
                   key={days}

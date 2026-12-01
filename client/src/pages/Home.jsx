@@ -15,6 +15,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { apiFetch } from "../lib/mediaUrl";
+import { CAFE_CONFIG } from "../lib/cafeConfig";
 import { motion, AnimatePresence } from "motion/react";
 import AOS from "aos";
 import "aos/dist/aos.css";
@@ -1323,7 +1324,7 @@ export default function Home() {
                   </div>
 
                   <div className="relative z-10 mt-10 pt-6 border-t border-white/10 flex items-center justify-between text-xs text-cream/60">
-                    <span>Kitchen Open Until 11:30 PM</span>
+                    <span>Last Booking {CAFE_CONFIG.openingHours.lastBooking}</span>
                     <a href="tel:+923001234567" className="text-gold hover:underline flex items-center gap-1 font-semibold">
                       <Phone className="h-3 w-3" /> Call Concierge
                     </a>
@@ -1552,15 +1553,15 @@ export default function Home() {
               <ul className="mt-5 space-y-2.5 text-sm text-stone-600 dark:text-[#C4B9AD]">
                 <li className="flex justify-between border-b border-amber-900/10 pb-2 dark:border-white/[0.04]">
                   <span>Mon – Thu</span>
-                  <span className="font-semibold text-stone-900 dark:text-[#EDE8DF]">8:00 AM – 11:00 PM</span>
+                  <span className="font-semibold text-stone-900 dark:text-[#EDE8DF]">{CAFE_CONFIG.openingHours.weekday}</span>
                 </li>
                 <li className="flex justify-between border-b border-amber-900/10 pb-2 dark:border-white/[0.04]">
                   <span>Fri – Sat</span>
-                  <span className="font-semibold text-stone-900 dark:text-[#EDE8DF]">8:00 AM – 12:00 AM</span>
+                  <span className="font-semibold text-stone-900 dark:text-[#EDE8DF]">{CAFE_CONFIG.openingHours.weekend}</span>
                 </li>
                 <li className="flex justify-between pt-0.5">
-                  <span>Sunday Brunch</span>
-                  <span className="font-semibold text-stone-900 dark:text-[#EDE8DF]">7:30 AM – 11:30 PM</span>
+                  <span>Sunday</span>
+                  <span className="font-semibold text-stone-900 dark:text-[#EDE8DF]">{CAFE_CONFIG.openingHours.sunday}</span>
                 </li>
               </ul>
             </div>
@@ -1577,7 +1578,7 @@ export default function Home() {
                 ChaiBean Cafe, Plot 42-C, Artisan Roasters Lane, Commercial Phase 5.
               </p>
               <p className="mt-2 text-xs text-stone-500 dark:text-[#7A6A5A]">
-                Complimentary valet parking available during evening hours (6:00 PM – 11:30 PM).
+                Complimentary valet parking available during evening hours (6:00 PM – 11:00 PM).
               </p>
               <div className="mt-5">
                 <a

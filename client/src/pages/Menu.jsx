@@ -1,9 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, Sparkles, Coffee, Leaf, X } from "lucide-react";
+import { Search, Sparkles, Coffee, Leaf, X, RefreshCw, AlertCircle } from "lucide-react";
 import MenuCard from "../components/MenuCard";
-import { DEFAULT_MENU_ITEMS } from "../lib/cafeConfig";
-import { apiFetch } from "../lib/mediaUrl";
+import { apiRequest } from "../lib/apiClient";
 
 const CATEGORIES = ["All", "Coffee", "Chai", "Cold Drinks", "Snacks"];
 
@@ -19,35 +18,44 @@ function isMenuItem(item) {
 }
 
 export default function Menu() {
-  const [items, setItems] = useState(DEFAULT_MENU_ITEMS);
+  const [items, setItems] = useState([]);
   const [category, setCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
-  const [status, setStatus] = useState("ready");
+  const [status, setStatus] = useState("loading");
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const loadMenu = useCallback(async () => {
+    setStatus("loading");
+    setErrorMessage("");
+    try {
+      const { data } = await apiRequest("/api/menu");
+      if (!Array.isArray(data)) {
+        throw new Error("Unexpected menu response from server.");
+      }
+      setItems(data.filter(isMenuItem));
+      setStatus("ready");
+    } catch (err) {
+      setErrorMessage(err.message || "Could not load the menu. Please try again.");
+      setStatus("error");
+    }
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
-
-    async function loadMenu() {
-      try {
-        const res = await apiFetch("/api/menu");
-        if (!res.ok) throw new Error("Could not load the menu.");
-        const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
-          const valid = data.filter(isMenuItem);
-          if (valid.length > 0 && !cancelled) {
-            setItems(valid);
-          }
+    apiRequest("/api/menu")
+      .then(({ data }) => {
+        if (cancelled) return;
+        if (!Array.isArray(data)) {
+          throw new Error("Unexpected menu response from server.");
         }
-      } catch {
-        // Keeps DEFAULT_MENU_ITEMS active seamlessly
-      } finally {
-        if (!cancelled) {
-          setStatus("ready");
-        }
-      }
-    }
-
-    loadMenu();
+        setItems(data.filter(isMenuItem));
+        setStatus("ready");
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setErrorMessage(err.message || "Could not load the menu. Please try again.");
+        setStatus("error");
+      });
     return () => {
       cancelled = true;
     };
@@ -152,6 +160,41 @@ export default function Menu() {
             )}
           </div>
         </div>
+
+        {/* Loading skeleton state */}
+        {status === "loading" && (
+          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="overflow-hidden rounded-3xl border border-amber-900/10 bg-white/60 p-4 dark:border-white/[0.06] dark:bg-[#1C1510]"
+              >
+                <div className="h-52 w-full animate-pulse rounded-2xl bg-stone-200/80 dark:bg-white/10" />
+                <div className="mt-4 h-5 w-2/3 animate-pulse rounded-lg bg-stone-200/80 dark:bg-white/10" />
+                <div className="mt-2 h-4 w-full animate-pulse rounded-lg bg-stone-200/60 dark:bg-white/5" />
+                <div className="mt-4 h-8 w-24 animate-pulse rounded-full bg-stone-200/80 dark:bg-white/10" />
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Error state with Retry button */}
+        {status === "error" && (
+          <div className="mt-16 rounded-3xl border border-rose-500/25 bg-rose-500/5 p-10 text-center">
+            <AlertCircle className="mx-auto h-8 w-8 text-rose-500" />
+            <p className="mt-3 text-base font-semibold text-stone-900 dark:text-[#EDE8DF]">
+              {errorMessage || "Unable to load menu right now."}
+            </p>
+            <button
+              type="button"
+              onClick={loadMenu}
+              className="mt-5 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-700 to-amber-900 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-md transition hover:scale-105 dark:from-gold dark:to-caramel dark:text-espresso"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              <span>Retry</span>
+            </button>
+          </div>
+        )}
 
         {/* Empty state when no items match filters */}
         {status === "ready" && visible.length === 0 && (

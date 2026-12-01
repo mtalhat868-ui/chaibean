@@ -25,10 +25,12 @@ function invalidateMenuCache() {
 
 function applyEffectiveDiscount(item, discountRecord) {
   if (discountRecord) {
+    const pct = Number(discountRecord.discountPercentage || 0);
+    const liveDiscountedPrice = Math.max(0, Math.round(Number(item.price) * (1 - pct / 100)));
     return {
       ...item,
-      discountPercentage: discountRecord.discountPercentage,
-      discountedPrice: discountRecord.discountedPrice,
+      discountPercentage: pct,
+      discountedPrice: liveDiscountedPrice,
       discountExpiresAt: discountRecord.endDate,
     };
   }
@@ -47,24 +49,23 @@ async function listPublicMenu() {
   }
 
   let items = [];
-  try {
-    checkDatabase();
-    const rawItems = await MenuItem.find({ isAvailable: true }).sort({ category: 1, name: 1 }).lean();
-    if (rawItems && rawItems.length > 0) {
-      const discountsMap = await getEffectiveDiscountsMap();
-      items = rawItems.map((item) => applyEffectiveDiscount(item, discountsMap.get(String(item._id))));
-    } else {
-      const defaultMenu = require("../data/defaultMenu");
-      items = defaultMenu.map((item, idx) => ({ ...item, _id: `def-${idx + 1}`, isAvailable: true }));
-    }
-  } catch (err) {
-    const defaultMenu = require("../data/defaultMenu");
-    items = defaultMenu.map((item, idx) => ({ ...item, _id: `def-${idx + 1}`, isAvailable: true }));
+  if (mongoose.connection.readyState === 1) {
+    const rawItems = await MenuItem.find({}).sort({ category: 1, name: 1 }).lean();
+    const discountsMap = await getEffectiveDiscountsMap();
+    items = (rawItems || []).map((item) => applyEffectiveDiscount(item, discountsMap.get(String(item._id))));
+    publicMenuCache = items;
+    publicMenuCacheTime = now;
+    return items;
   }
 
-  publicMenuCache = items;
-  publicMenuCacheTime = now;
-  return items;
+  // DB is disconnected: allow demo menu ONLY in explicit DEMO_MODE
+  if (process.env.DEMO_MODE === "true") {
+    const defaultMenu = require("../data/defaultMenu");
+    items = defaultMenu.map((item, idx) => ({ ...item, _id: `def-${idx + 1}`, isAvailable: true }));
+    return items;
+  }
+
+  throw fail(503, "Menu is temporarily unavailable while the server reconnects. Please try again in a moment.");
 }
 
 async function listAdminMenu(filters = {}) {
@@ -86,7 +87,6 @@ async function listAdminMenu(filters = {}) {
 
 async function createMenuItem(data) {
   checkDatabase();
-  invalidateMenuCache();
 
   const name = String(data.name || "").trim().slice(0, 100);
   const category = String(data.category || "").trim();
@@ -115,12 +115,12 @@ async function createMenuItem(data) {
     isAvailable,
   });
 
+  invalidateMenuCache();
   return item.toObject();
 }
 
 async function updateMenuItem(id, patch) {
   checkDatabase();
-  invalidateMenuCache();
 
   if (!mongoose.isValidObjectId(id)) {
     throw fail(400, "Invalid menu item ID.");
@@ -139,12 +139,12 @@ async function updateMenuItem(id, patch) {
     throw fail(404, "Menu item not found.");
   }
 
+  invalidateMenuCache();
   return updated.toObject();
 }
 
-async function toggleProductAvailability(id) {
+async function toggleProductAvailability(id, isAvailable) {
   checkDatabase();
-  invalidateMenuCache();
 
   if (!mongoose.isValidObjectId(id)) {
     throw fail(400, "Invalid menu item ID.");
@@ -155,14 +155,14 @@ async function toggleProductAvailability(id) {
     throw fail(404, "Menu item not found.");
   }
 
-  item.isAvailable = !item.isAvailable;
+  item.isAvailable = typeof isAvailable === "boolean" ? isAvailable : !item.isAvailable;
   await item.save();
+  invalidateMenuCache();
   return item.toObject();
 }
 
 async function deleteMenuItem(id) {
   checkDatabase();
-  invalidateMenuCache();
 
   if (!mongoose.isValidObjectId(id)) {
     throw fail(400, "Invalid menu item ID.");
@@ -173,6 +173,7 @@ async function deleteMenuItem(id) {
     throw fail(404, "Menu item not found.");
   }
 
+  invalidateMenuCache();
   return { success: true, message: `Deleted ${deleted.name}.` };
 }
 

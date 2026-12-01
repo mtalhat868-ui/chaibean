@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect } from "react";
 import { Clock, Check, ChevronDown, Sparkles } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
+import { useCafeConfig } from "../lib/cafeConfig";
 
-// Curated popular cafe reservation time slots
+// Curated popular cafe reservation time slots (within 08:00 - 22:30)
 const POPULAR_SLOTS = [
   { label: "08:30 AM", value: "08:30", period: "Morning" },
   { label: "10:00 AM", value: "10:00", period: "Morning" },
@@ -14,7 +15,7 @@ const POPULAR_SLOTS = [
   { label: "07:00 PM", value: "19:00", period: "Evening" },
   { label: "08:30 PM", value: "20:30", period: "Evening" },
   { label: "10:00 PM", value: "22:00", period: "Night" },
-  { label: "11:00 PM", value: "23:00", period: "Night" },
+  { label: "10:30 PM", value: "22:30", period: "Night" },
 ];
 
 function format12Hour(time24) {
@@ -31,6 +32,9 @@ function format12Hour(time24) {
 export default function TimePicker({ value, onChange, id = "time-picker", error }) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef(null);
+  const { hours } = useCafeConfig();
+  const win = hours?.weekday || { open: "08:00", lastBooking: "22:30", label: "08:00 AM – 11:00 PM", lastBookingLabel: "10:30 PM" };
+  const availableSlots = POPULAR_SLOTS.filter((s) => s.value >= win.open && s.value <= win.lastBooking);
 
   // Close when clicking outside
   useEffect(() => {
@@ -111,14 +115,14 @@ export default function TimePicker({ value, onChange, id = "time-picker", error 
                 Select Table Slot
               </span>
               <span className="text-[11px] text-stone-500 dark:text-cream/50">
-                Open 8:00 AM – 11:30 PM
+                Last booking {win.lastBookingLabel || "10:30 PM"}
               </span>
             </div>
 
             {/* Curated Popular Slots Grid */}
             <div className="space-y-3">
               {["Morning", "Afternoon", "Evening", "Night"].map((period) => {
-                const slots = POPULAR_SLOTS.filter((s) => s.period === period);
+                const slots = availableSlots.filter((s) => s.period === period);
                 if (slots.length === 0) return null;
                 return (
                   <div key={period}>

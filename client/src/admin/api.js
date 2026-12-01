@@ -1,4 +1,5 @@
 import { apiUrl, apiFetch } from "../lib/mediaUrl";
+import { safeJson } from "../lib/apiClient";
 
 // Keep session metadata strictly in memory — zero tokens or personal data in Web Storage.
 let inMemoryActive = false;
@@ -60,7 +61,18 @@ export async function adminFetch(path, options = {}) {
       headers,
       credentials: "include", // Send HttpOnly cookie across requests
     });
-    const data = await response.json().catch(() => ({}));
+    const renewedExpHeader = response.headers.get("X-Session-Expires");
+    if (renewedExpHeader && inMemorySessionMeta) {
+      const parsedExp = Number(renewedExpHeader);
+      if (Number.isFinite(parsedExp) && parsedExp > 0) {
+        inMemorySessionMeta = {
+          ...inMemorySessionMeta,
+          expiresTimestamp: parsedExp,
+          expiresAt: new Date(parsedExp).toISOString(),
+        };
+      }
+    }
+    const data = (await safeJson(response)) || {};
 
     if (response.status === 401) {
       if (data.code !== "INVALID_CURRENT_PASSWORD") {
@@ -112,7 +124,7 @@ export async function adminLogin({ username, password }) {
     body: JSON.stringify({ username, password }),
   });
 
-  const data = await response.json().catch(() => ({}));
+  const data = (await safeJson(response)) || {};
 
   if (response.status === 429) {
     const error = new Error(data.message || "Account locked due to multiple failed login attempts.");
@@ -155,6 +167,20 @@ export async function adminLogout() {
   } finally {
     clearToken();
   }
+}
+
+export async function renewAdminSession() {
+  const data = await adminFetch("/api/admin/session/renew", { method: "POST" });
+  if (data && data.expiresTimestamp) {
+    const prevMeta = getSessionMeta() || {};
+    setToken(getToken() || "cookie_session", {
+      ...prevMeta,
+      expiresAt: data.expiresAt,
+      expiresTimestamp: data.expiresTimestamp,
+      expiresInMinutes: data.expiresInMinutes || 30,
+    });
+  }
+  return data;
 }
 
 export async function verifyAdminSession() {
@@ -387,7 +413,7 @@ export async function lookupBooking(ref, email, phone) {
   if (email) params.set("email", email);
   if (phone) params.set("phone", phone);
   const res = await apiFetch(`/api/bookings/lookup?${params.toString()}`);
-  const data = await res.json().catch(() => ({}));
+  const data = (await safeJson(res)) || {};
   if (!res.ok) throw new Error(data.message || "Lookup failed");
   return data;
 }
@@ -413,7 +439,7 @@ export async function lookupOrder(orderNumber, email, phone) {
   if (email) params.set("email", email);
   if (phone) params.set("phone", phone);
   const res = await apiFetch(`/api/orders/lookup?${params.toString()}`);
-  const data = await res.json().catch(() => ({}));
+  const data = (await safeJson(res)) || {};
   if (!res.ok) throw new Error(data.message || "Order lookup failed");
   return data;
 }
@@ -421,7 +447,7 @@ export async function lookupOrder(orderNumber, email, phone) {
 // Public menu
 export async function getPublicMenu() {
   const res = await apiFetch("/api/menu");
-  const data = await res.json().catch(() => []);
+  const data = (await safeJson(res)) || [];
   return Array.isArray(data) ? data : (data.items || []);
 }
 
@@ -432,7 +458,7 @@ export async function submitTakeawayOrder(orderData) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ ...orderData, orderType: "takeaway" }),
   });
-  const data = await res.json().catch(() => ({}));
+  const data = (await safeJson(res)) || {};
   if (!res.ok) throw new Error(data.message || "Could not place order.");
   return data;
 }

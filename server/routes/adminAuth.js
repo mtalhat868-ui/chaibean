@@ -19,6 +19,7 @@ const {
   clearFailedAttempts,
   requireAdmin,
   MAX_ATTEMPTS,
+  MAX_IP_ATTEMPTS,
 } = require("../middleware/requireAdmin");
 
 const router = express.Router();
@@ -35,9 +36,9 @@ router.post("/login", async (req, res) => {
   const password = typeof req.body?.password === "string" ? req.body.password : "";
   const accountKey = (rawUsername || "unknown").toLowerCase();
 
-  // Check lockout by IP and IP+username pair (prevents account-wide DoS by remote attackers)
-  const ipStatus = getAttemptStatus(ip);
-  const pairStatus = getAttemptStatus(`pair:${ip}:${accountKey}`);
+  // Check lockout by IP (high threshold for shared proxies) and IP+username pair (strict 5-attempt limit)
+  const ipStatus = getAttemptStatus(ip, MAX_IP_ATTEMPTS);
+  const pairStatus = getAttemptStatus(`pair:${ip}:${accountKey}`, MAX_ATTEMPTS);
 
   if (ipStatus.locked || pairStatus.locked) {
     const retryAfterSeconds = Math.max(ipStatus.retryAfterSeconds, pairStatus.retryAfterSeconds);
@@ -81,11 +82,11 @@ router.post("/login", async (req, res) => {
 
   if (!authResult.valid) {
     await dummyPasswordCheck(password);
-    await recordFailedAttempt(ip, { ip, userAgent });
-    await recordFailedAttempt(`pair:${ip}:${accountKey}`, { ip, userAgent });
+    await recordFailedAttempt(ip, { ip, userAgent }, MAX_IP_ATTEMPTS);
+    await recordFailedAttempt(`pair:${ip}:${accountKey}`, { ip, userAgent }, MAX_ATTEMPTS);
 
-    const updatedIpStatus = getAttemptStatus(ip);
-    const updatedPairStatus = getAttemptStatus(`pair:${ip}:${accountKey}`);
+    const updatedIpStatus = getAttemptStatus(ip, MAX_IP_ATTEMPTS);
+    const updatedPairStatus = getAttemptStatus(`pair:${ip}:${accountKey}`, MAX_ATTEMPTS);
     const remaining = Math.min(updatedIpStatus.attemptsRemaining, updatedPairStatus.attemptsRemaining);
     const locked = updatedIpStatus.locked || updatedPairStatus.locked;
     const retryAfter = Math.max(updatedIpStatus.retryAfterSeconds, updatedPairStatus.retryAfterSeconds);
@@ -423,7 +424,41 @@ router.get("/verify", requireAdmin, async (req, res) => {
     email: profile.email,
     expiresAt: req.admin?.exp ? new Date(req.admin.exp).toISOString() : null,
     expiresTimestamp: req.admin?.exp || null,
+    authTime: req.admin?.authTime || null,
+    detectedIp: cleanIp(req),
+    trustProxy: req.app.get("trust proxy"),
     timestamp: new Date().toISOString(),
+  });
+});
+
+// Explicit sliding session renewal ("Stay signed in" action)
+router.post("/session/renew", requireAdmin, async (req, res) => {
+  const now = Date.now();
+  const authTime = req.admin?.authTime || now;
+  const session = signToken(req.admin?.sub || "owner", authTime);
+  if (session.expiresTimestamp <= now) {
+    return res.status(401).json({
+      message: "Maximum 8-hour session lifetime reached. Please sign in again.",
+      code: "AUTH_EXPIRED",
+      expired: true,
+    });
+  }
+
+  res.cookie("sid", session.token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production" || req.secure || req.headers["x-forwarded-proto"] === "https",
+    sameSite: "strict",
+    maxAge: Math.max(1000, session.expiresTimestamp - now),
+    path: "/",
+  });
+  res.setHeader("X-Session-Expires", String(session.expiresTimestamp));
+
+  return res.json({
+    success: true,
+    expiresInMinutes: session.expiresInMinutes,
+    expiresAt: session.expiresAt,
+    expiresTimestamp: session.expiresTimestamp,
+    authTime: session.authTime,
   });
 });
 
@@ -492,6 +527,8 @@ router.get("/logs", requireAdmin, async (req, res) => {
     res.json({
       logs,
       stats,
+      detectedIp: cleanIp(req),
+      trustProxy: req.app.get("trust proxy"),
       timestamp: new Date().toISOString(),
     });
   } catch {

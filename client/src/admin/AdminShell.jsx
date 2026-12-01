@@ -24,7 +24,7 @@ import {
   ShieldCheck,
   Key,
 } from "lucide-react";
-import { adminLogout, getToken, getSessionMeta, verifyAdminSession, searchAll, getOverview, getAdminProfile } from "./api";
+import { adminLogout, getToken, getSessionMeta, verifyAdminSession, renewAdminSession, searchAll, getOverview, getAdminProfile } from "./api";
 import CoffeeBeansCanvas from "./CoffeeBeansCanvas";
 import OwnerProfileModal from "./OwnerProfileModal";
 import ChangePasswordModal from "./ChangePasswordModal";
@@ -121,6 +121,8 @@ export default function AdminShell() {
   const [overviewData, setOverviewData] = useState(null);
   const [selectedNotificationOrder, setSelectedNotificationOrder] = useState(null);
   const notifRef = useRef(null);
+  const [sessionWarningSeconds, setSessionWarningSeconds] = useState(null);
+  const [renewingSession, setRenewingSession] = useState(false);
 
   // Sync theme
   useEffect(() => {
@@ -192,8 +194,13 @@ export default function AdminShell() {
 
       if (timeLeft <= 0) {
         // Automatically log out expired session and redirect
+        setSessionWarningSeconds(null);
         adminLogout();
         navigate("/admin/login?reason=timeout", { replace: true });
+      } else if (timeLeft <= 2 * 60 * 1000) {
+        setSessionWarningSeconds(Math.ceil(timeLeft / 1000));
+      } else {
+        setSessionWarningSeconds(null);
       }
     }
 
@@ -224,18 +231,29 @@ export default function AdminShell() {
       .catch(() => {});
   }, [token]);
 
-  // Load notification overview
+  // Load notification overview (poll every 60s and pause when tab is hidden)
   useEffect(() => {
     if (!token) return;
-    getOverview()
-      .then((data) => setOverviewData(data))
-      .catch(() => {});
-    const interval = setInterval(() => {
+    const fetchOverview = () => {
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") {
+        return;
+      }
       getOverview()
         .then((data) => setOverviewData(data))
         .catch(() => {});
-    }, 20000);
-    return () => clearInterval(interval);
+    };
+    fetchOverview();
+    const interval = setInterval(fetchOverview, 60000);
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        fetchOverview();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [token]);
 
   // Global search debounce
@@ -1090,6 +1108,39 @@ export default function AdminShell() {
           </div>
         )}
       </AnimatePresence>
+
+      {/* Session Expiry Warning Banner (H10) */}
+      {sessionWarningSeconds !== null && (
+        <div className="fixed bottom-5 right-5 z-50 flex max-w-sm items-center gap-3 rounded-2xl border border-amber-500/40 bg-[#1f130c]/95 px-4 py-3 text-xs text-amber-50 shadow-2xl backdrop-blur-xl">
+          <div className="flex-1">
+            <p className="font-bold text-amber-300">
+              Your session ends in {Math.floor(sessionWarningSeconds / 60)}:
+              {String(sessionWarningSeconds % 60).padStart(2, "0")}
+            </p>
+            <p className="text-[11px] text-amber-100/80">
+              Stay signed in to continue your work without losing unsaved changes.
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={renewingSession}
+            onClick={async () => {
+              setRenewingSession(true);
+              try {
+                await renewAdminSession();
+                setSessionWarningSeconds(null);
+              } catch {
+                // Handled by api.js 401 redirect if expired
+              } finally {
+                setRenewingSession(false);
+              }
+            }}
+            className="shrink-0 rounded-full bg-amber-500 px-3.5 py-1.5 text-xs font-bold text-[#140b06] transition hover:bg-amber-400 disabled:opacity-50"
+          >
+            {renewingSession ? "Extending..." : "Stay signed in"}
+          </button>
+        </div>
+      )}
 
       {/* Global Admin Toast Notification System */}
       <ToastContainer />

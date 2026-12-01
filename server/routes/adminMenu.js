@@ -90,13 +90,14 @@ router.patch("/:id/availability", async (req, res) => {
 
   try {
     const updated = await toggleProductAvailability(req.params.id, isAvailable);
+    const actualAvailable = Boolean(updated.isAvailable);
     recordEvent({
       type: "PRODUCT_AVAILABILITY_CHANGED",
       category: "menu",
-      severity: isAvailable ? "success" : "warning",
-      message: `Product "${updated.name}" marked as ${isAvailable ? "Available" : "Not Available"}`,
+      severity: actualAvailable ? "success" : "warning",
+      message: `Product "${updated.name}" marked as ${actualAvailable ? "Available" : "Not Available"}`,
       ip: cleanIp(req),
-      details: { itemId: updated._id, isAvailable },
+      details: { itemId: updated._id, isAvailable: actualAvailable },
     });
     res.json(updated);
   } catch (err) {

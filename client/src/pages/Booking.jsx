@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import {
@@ -33,7 +33,8 @@ import {
 import TimePicker from "../components/TimePicker";
 import DatePicker from "../components/DatePicker";
 import { sanitizeBooking, validateBooking } from "../lib/bookingValidation";
-import { apiFetch } from "../lib/mediaUrl";
+import { apiRequest } from "../lib/apiClient";
+import { useCafeConfig } from "../lib/cafeConfig";
 
 const MIN_GUESTS = 1;
 const MAX_GUESTS = 20;
@@ -66,8 +67,6 @@ const PERKS = [
 
 const NETWORK_MESSAGE =
   "We could not reach the booking system. Please try again in a moment, or call the cafe.";
-const SERVER_MESSAGE =
-  "Something went wrong on our side, so your booking was not saved. Please try again or call the cafe.";
 
 const emptyForm = (note = "") => ({
   name: "",
@@ -230,6 +229,8 @@ export default function Booking() {
   const [takeawayCart, setTakeawayCart] = useState({});
   const [menuItems, setMenuItems] = useState([]);
   const [menuLoading, setMenuLoading] = useState(false);
+  const [menuError, setMenuError] = useState("");
+  const { hours } = useCafeConfig();
   const [takeawayStatus, setTakeawayStatus] = useState("idle");
   const [takeawayError, setTakeawayError] = useState("");
   const [takeawayFeedback, setTakeawayFeedback] = useState(null);
@@ -242,29 +243,37 @@ export default function Booking() {
   const [lookupError, setLookupError] = useState("");
   const [lookupResult, setLookupResult] = useState(null);
 
-  useEffect(() => {
-    let ignore = false;
-    if (activeTab === "takeaway" && menuItems.length === 0) {
-      const loadMenu = async () => {
-        setMenuLoading(true);
-        try {
-          const r = await apiFetch("/api/menu");
-          const data = await r.json();
-          if (!ignore) {
-            setMenuItems(Array.isArray(data) ? data : data.items || []);
-          }
-        } catch {
-          // ignore
-        } finally {
-          if (!ignore) setMenuLoading(false);
-        }
-      };
-      loadMenu();
+  const loadTakeawayMenu = useCallback(async () => {
+    setMenuLoading(true);
+    setMenuError("");
+    try {
+      const { data } = await apiRequest("/api/menu");
+      setMenuItems(Array.isArray(data) ? data : data?.items || []);
+    } catch (err) {
+      setMenuError(err.message || "Could not load menu. Please try again.");
+    } finally {
+      setMenuLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    if (activeTab !== "takeaway" || menuItems.length > 0 || menuError) return;
+    let ignore = false;
+    apiRequest("/api/menu")
+      .then(({ data }) => {
+        if (!ignore) {
+          setMenuItems(Array.isArray(data) ? data : data?.items || []);
+        }
+      })
+      .catch((err) => {
+        if (!ignore) {
+          setMenuError(err.message || "Could not load menu. Please try again.");
+        }
+      });
     return () => {
       ignore = true;
     };
-  }, [activeTab, menuItems.length]);
+  }, [activeTab, menuItems.length, menuError]);
 
   const dateShortcuts = buildDateShortcuts();
   const minDate = dateShortcuts[0].value;
@@ -359,24 +368,11 @@ export default function Booking() {
 
     setStatus("loading");
     try {
-      const res = await apiFetch("/api/bookings", {
+      const { data } = await apiRequest("/api/bookings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-
-      // A failed gateway (502/500 from the proxy) may have no JSON body.
-      let data = null;
-      try {
-        data = await res.json();
-      } catch {
-        data = null;
-      }
-
-      if (!res.ok) {
-        const message = res.status < 500 && data?.message ? data.message : SERVER_MESSAGE;
-        throw new Error(message);
-      }
 
       // Success is shown ONLY here, after the server really saved the booking.
       const bookingData = data?.booking || {};
@@ -411,9 +407,8 @@ export default function Booking() {
       const params = new URLSearchParams({ ref });
       if (email) params.set("email", email);
       else if (phone) params.set("phone", phone);
-      const res = await apiFetch(`/api/bookings/lookup?${params.toString()}`);
-      const d = await res.json();
-      if (res.ok && d.booking) {
+      const { data: d } = await apiRequest(`/api/bookings/lookup?${params.toString()}`);
+      if (d?.booking) {
         setBookingFeedback((prev) => ({
           ...prev,
           status: d.booking.status,
@@ -466,7 +461,7 @@ export default function Booking() {
 
     setTakeawayStatus("loading");
     try {
-      const res = await apiFetch("/api/orders", {
+      const { data } = await apiRequest("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -481,12 +476,7 @@ export default function Booking() {
         }),
       });
 
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.message || "Failed to place takeaway order. Please try again.");
-      }
-
-      const created = data.order || {};
+      const created = data?.order || {};
       setTakeawayFeedback({
         orderNumber: created.orderNumber,
         customerName: created.customerName || takeawayForm.name,
@@ -524,9 +514,8 @@ export default function Booking() {
       const params = new URLSearchParams({ orderNumber });
       if (email) params.set("email", email);
       else if (phone) params.set("phone", phone);
-      const res = await apiFetch(`/api/orders/lookup?${params.toString()}`);
-      const d = await res.json();
-      if (res.ok && d.order) {
+      const { data: d } = await apiRequest(`/api/orders/lookup?${params.toString()}`);
+      if (d?.order) {
         setTakeawayFeedback((prev) => ({
           ...prev,
           status: d.order.status,
@@ -562,18 +551,14 @@ export default function Booking() {
         const params = new URLSearchParams({ ref });
         if (isEmail) params.set("email", contact);
         else params.set("phone", contact);
-        const res = await apiFetch(`/api/bookings/lookup?${params.toString()}`);
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.message || "Reservation not found. Please verify reference and contact details.");
-        setLookupResult({ kind: "booking", ...data.booking });
+        const { data } = await apiRequest(`/api/bookings/lookup?${params.toString()}`);
+        setLookupResult({ kind: "booking", ...(data?.booking || {}) });
       } else {
         const params = new URLSearchParams({ orderNumber: ref });
         if (isEmail) params.set("email", contact);
         else params.set("phone", contact);
-        const res = await apiFetch(`/api/orders/lookup?${params.toString()}`);
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.message || "Takeaway order not found. Please verify reference and contact details.");
-        setLookupResult({ kind: "takeaway", ...data.order });
+        const { data } = await apiRequest(`/api/orders/lookup?${params.toString()}`);
+        setLookupResult({ kind: "takeaway", ...(data?.order || {}) });
       }
     } catch (err) {
       setLookupError(err.message || "Could not retrieve status.");
@@ -1303,7 +1288,7 @@ export default function Booking() {
                     <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-amber-900/10 pt-4 text-xs text-stone-600 dark:border-white/[0.07] dark:text-[#9A8878]">
                       <span className="flex items-center gap-1.5">
                         <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
-                        Kitchen open until 11:30 PM
+                        Last booking {hours?.weekday?.lastBookingLabel || "10:30 PM"}
                       </span>
                       <a
                         href="tel:+923001234567"
@@ -1630,12 +1615,28 @@ export default function Booking() {
                       </div>
 
                       {menuLoading ? (
-                        <div className="py-8 text-center text-xs text-stone-500 dark:text-[#9A8878]">
-                          <Loader2 className="mx-auto h-6 w-6 animate-spin text-amber-700 dark:text-[#C8956A] mb-2" />
-                          Loading artisanal menu offerings…
+                        <div className="grid gap-3 sm:grid-cols-2 py-2">
+                          {Array.from({ length: 4 }).map((_, idx) => (
+                            <div
+                              key={idx}
+                              className="h-16 animate-pulse rounded-2xl border border-amber-900/10 bg-stone-200/70 dark:border-white/10 dark:bg-white/5"
+                            />
+                          ))}
+                        </div>
+                      ) : menuError ? (
+                        <div className="rounded-2xl border border-rose-500/25 bg-rose-500/5 p-4 text-center text-xs">
+                          <p className="font-semibold text-rose-600 dark:text-rose-400">{menuError}</p>
+                          <button
+                            type="button"
+                            onClick={loadTakeawayMenu}
+                            className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-amber-800 px-4 py-1.5 text-[11px] font-bold text-white hover:bg-amber-900 dark:bg-[#C8956A] dark:text-[#140b06]"
+                          >
+                            <RefreshCw className="h-3 w-3" />
+                            <span>Retry</span>
+                          </button>
                         </div>
                       ) : menuItems.length === 0 ? (
-                        <p className="text-xs text-stone-500 py-4">Menu items currently loading…</p>
+                        <p className="text-xs text-stone-500 py-4">No menu items available right now.</p>
                       ) : (
                         <div className="grid gap-3 sm:grid-cols-2 max-h-[380px] overflow-y-auto pr-1">
                           {menuItems.map((item) => {
@@ -1700,15 +1701,20 @@ export default function Booking() {
 
                                   <button
                                     type="button"
+                                    disabled={item.isAvailable === false}
                                     onClick={() =>
                                       setTakeawayCart((prev) => ({
                                         ...prev,
                                         [itemId]: (prev[itemId] || 0) + 1,
                                       }))
                                     }
-                                    className="flex h-7 w-7 items-center justify-center rounded-xl border border-amber-900/20 bg-amber-800 text-white transition hover:bg-amber-900 dark:border-[#C8956A] dark:bg-[#C8956A] dark:text-[#13100C]"
+                                    className="flex h-7 w-7 items-center justify-center rounded-xl border border-amber-900/20 bg-amber-800 text-white transition hover:bg-amber-900 disabled:opacity-30 disabled:cursor-not-allowed dark:border-[#C8956A] dark:bg-[#C8956A] dark:text-[#13100C]"
                                   >
-                                    <Plus className="h-3.5 w-3.5" />
+                                    {item.isAvailable === false ? (
+                                      <span className="text-[8px] font-bold">Out</span>
+                                    ) : (
+                                      <Plus className="h-3.5 w-3.5" />
+                                    )}
                                   </button>
                                 </div>
                               </div>

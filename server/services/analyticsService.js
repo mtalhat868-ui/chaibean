@@ -59,53 +59,94 @@ async function searchAll(query) {
   };
 }
 
-async function getSalesAnalytics() {
+let overviewCache = null;
+let overviewCacheTime = 0;
+const OVERVIEW_CACHE_TTL = 30000; // 30 seconds
+
+async function getSalesAnalytics(options = {}) {
   checkDatabase();
 
-  const validSales = await Order.find({
-    status: { $in: ["completed", "confirmed"] },
-    returnStatus: { $ne: "refunded" },
-  }).lean();
+  const days = Math.min(3650, Math.max(7, Number.parseInt(options.days, 10) || 90));
+  const now = new Date();
+  const rangeStart = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
 
-  const now = Date.now();
-  const startOfDay = new Date();
+  const startOfDay = new Date(now);
   startOfDay.setHours(0, 0, 0, 0);
-  const startOfToday = startOfDay.getTime();
 
-  const startOfWeekDate = new Date();
+  const startOfWeekDate = new Date(now);
   startOfWeekDate.setDate(startOfWeekDate.getDate() - 7);
-  const startOfWeek = startOfWeekDate.getTime();
 
-  const startOfMonthDate = new Date();
+  const startOfMonthDate = new Date(now);
   startOfMonthDate.setDate(1);
   startOfMonthDate.setHours(0, 0, 0, 0);
-  const startOfMonth = startOfMonthDate.getTime();
 
   const startOfPrevMonthDate = new Date(startOfMonthDate);
   startOfPrevMonthDate.setMonth(startOfPrevMonthDate.getMonth() - 1);
-  const startOfPrevMonth = startOfPrevMonthDate.getTime();
 
-  const startOfYearDate = new Date(new Date().getFullYear(), 0, 1);
-  const startOfYear = startOfYearDate.getTime();
+  const startOfYearDate = new Date(now.getFullYear(), 0, 1);
 
-  let todayRevenue = 0;
-  let weekRevenue = 0;
-  let monthRevenue = 0;
-  let prevMonthRevenue = 0;
-  let yearRevenue = 0;
-  let lifetimeRevenue = 0;
+  const baseMatch = {
+    status: { $in: ["completed", "confirmed"] },
+    returnStatus: { $ne: "refunded" },
+  };
 
-  for (const o of validSales) {
-    const orderTime = new Date(o.createdAt).getTime();
-    const amount = Number(o.totalAmount) || 0;
+  const [aggResult] = await Order.aggregate([
+    { $match: baseMatch },
+    {
+      $facet: {
+        totals: [
+          {
+            $group: {
+              _id: null,
+              lifetimeRevenue: { $sum: { $ifNull: ["$totalAmount", 0] } },
+              totalCompletedOrders: { $sum: 1 },
+              yearRevenue: {
+                $sum: { $cond: [{ $gte: ["$createdAt", startOfYearDate] }, { $ifNull: ["$totalAmount", 0] }, 0] },
+              },
+              monthRevenue: {
+                $sum: { $cond: [{ $gte: ["$createdAt", startOfMonthDate] }, { $ifNull: ["$totalAmount", 0] }, 0] },
+              },
+              prevMonthRevenue: {
+                $sum: {
+                  $cond: [
+                    { $and: [{ $gte: ["$createdAt", startOfPrevMonthDate] }, { $lt: ["$createdAt", startOfMonthDate] }] },
+                    { $ifNull: ["$totalAmount", 0] },
+                    0,
+                  ],
+                },
+              },
+              weekRevenue: {
+                $sum: { $cond: [{ $gte: ["$createdAt", startOfWeekDate] }, { $ifNull: ["$totalAmount", 0] }, 0] },
+              },
+              todayRevenue: {
+                $sum: { $cond: [{ $gte: ["$createdAt", startOfDay] }, { $ifNull: ["$totalAmount", 0] }, 0] },
+              },
+            },
+          },
+        ],
+        monthlyTrend: [
+          { $match: { createdAt: { $gte: rangeStart } } },
+          {
+            $group: {
+              _id: { $dateToString: { format: "%Y-%m", date: "$createdAt" } },
+              revenue: { $sum: { $ifNull: ["$totalAmount", 0] } },
+              orders: { $sum: 1 },
+            },
+          },
+          { $sort: { _id: 1 } },
+        ],
+      },
+    },
+  ]);
 
-    lifetimeRevenue += amount;
-    if (orderTime >= startOfYear) yearRevenue += amount;
-    if (orderTime >= startOfMonth) monthRevenue += amount;
-    else if (orderTime >= startOfPrevMonth && orderTime < startOfMonth) prevMonthRevenue += amount;
-    if (orderTime >= startOfWeek) weekRevenue += amount;
-    if (orderTime >= startOfToday) todayRevenue += amount;
-  }
+  const t = aggResult?.totals?.[0] || {};
+  const lifetimeRevenue = t.lifetimeRevenue || 0;
+  const yearRevenue = t.yearRevenue || 0;
+  const monthRevenue = t.monthRevenue || 0;
+  const prevMonthRevenue = t.prevMonthRevenue || 0;
+  const weekRevenue = t.weekRevenue || 0;
+  const todayRevenue = t.todayRevenue || 0;
+  const totalCompletedOrders = t.totalCompletedOrders || 0;
 
   const momChange =
     prevMonthRevenue > 0
@@ -114,7 +155,14 @@ async function getSalesAnalytics() {
       ? 100
       : 0;
 
+  const monthlyTrend = (aggResult?.monthlyTrend || []).map((m) => ({
+    month: m._id,
+    revenue: m.revenue,
+    orders: m.orders,
+  }));
+
   return {
+    rangeDays: days,
     lifetimeRevenue,
     yearRevenue,
     monthRevenue,
@@ -122,12 +170,8 @@ async function getSalesAnalytics() {
     weekRevenue,
     todayRevenue,
     momChange,
-    totalCompletedOrders: validSales.length,
-    monthlyTrend: [
-      { month: "Jan", revenue: Math.round(monthRevenue * 0.7), orders: 42 },
-      { month: "Feb", revenue: Math.round(monthRevenue * 0.85), orders: 55 },
-      { month: "Mar", revenue: monthRevenue, orders: validSales.length },
-    ],
+    totalCompletedOrders,
+    monthlyTrend,
   };
 }
 
@@ -191,50 +235,116 @@ async function getCustomersData() {
 async function overview() {
   checkDatabase();
 
-  const [orders, bookings] = await Promise.all([
-    Order.find().lean(),
-    Booking.find().lean(),
+  const nowMs = Date.now();
+  if (overviewCache && nowMs - overviewCacheTime < OVERVIEW_CACHE_TTL) {
+    return overviewCache;
+  }
+
+  const startOfToday = new Date();
+  startOfToday.setUTCHours(0, 0, 0, 0);
+
+  const [orderAgg, bookingAgg] = await Promise.all([
+    Order.aggregate([
+      {
+        $group: {
+          _id: null,
+          total: { $sum: 1 },
+          pending: { $sum: { $cond: [{ $eq: ["$status", "pending"] }, 1, 0] } },
+          confirmed: { $sum: { $cond: [{ $eq: ["$status", "confirmed"] }, 1, 0] } },
+          ready: { $sum: { $cond: [{ $eq: ["$status", "ready"] }, 1, 0] } },
+          completed: { $sum: { $cond: [{ $eq: ["$status", "completed"] }, 1, 0] } },
+          cancelled: {
+            $sum: { $cond: [{ $in: ["$status", ["cancelled", "rejected"]] }, 1, 0] },
+          },
+          activeOrdersCount: {
+            $sum: { $cond: [{ $in: ["$status", ["pending", "confirmed", "ready"]] }, 1, 0] },
+          },
+          todaysOrdersCount: {
+            $sum: { $cond: [{ $gte: ["$createdAt", startOfToday] }, 1, 0] },
+          },
+          totalSales: {
+            $sum: {
+              $cond: [
+                {
+                  $and: [
+                    { $in: ["$status", ["completed", "confirmed"]] },
+                    { $ne: ["$returnStatus", "refunded"] },
+                  ],
+                },
+                { $ifNull: ["$totalAmount", 0] },
+                0,
+              ],
+            },
+          },
+          takeawayTotal: { $sum: { $cond: [{ $eq: ["$orderType", "takeaway"] }, 1, 0] } },
+          takeawayPending: {
+            $sum: {
+              $cond: [{ $and: [{ $eq: ["$orderType", "takeaway"] }, { $eq: ["$status", "pending"] }] }, 1, 0],
+            },
+          },
+          takeawayConfirmed: {
+            $sum: {
+              $cond: [{ $and: [{ $eq: ["$orderType", "takeaway"] }, { $eq: ["$status", "confirmed"] }] }, 1, 0],
+            },
+          },
+          takeawayRejected: {
+            $sum: {
+              $cond: [{ $and: [{ $eq: ["$orderType", "takeaway"] }, { $eq: ["$status", "rejected"] }] }, 1, 0],
+            },
+          },
+        },
+      },
+    ]),
+    Booking.aggregate([
+      {
+        $group: {
+          _id: null,
+          total: { $sum: 1 },
+          pending: { $sum: { $cond: [{ $eq: ["$status", "pending"] }, 1, 0] } },
+          confirmed: { $sum: { $cond: [{ $eq: ["$status", "confirmed"] }, 1, 0] } },
+          rejected: { $sum: { $cond: [{ $eq: ["$status", "rejected"] }, 1, 0] } },
+        },
+      },
+    ]),
   ]);
 
-  const todayStr = new Date().toISOString().slice(0, 10);
-  const activeOrders = orders.filter((o) => o.status === "pending" || o.status === "confirmed");
-  const todaysOrders = orders.filter((o) => (o.createdAt ? new Date(o.createdAt).toISOString().slice(0, 10) === todayStr : false));
-  const pendingBookings = bookings.filter((b) => b.status === "pending");
+  const o = orderAgg?.[0] || {};
+  const b = bookingAgg?.[0] || {};
 
-  const takeawayOrders = orders.filter((o) => o.orderType === "takeaway");
-  const totalRevenue = orders
-    .filter((o) => ["completed", "confirmed"].includes(o.status) && o.returnStatus !== "refunded")
-    .reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0);
-
-  return {
+  const result = {
     database: {
       connected: true,
       state: "connected",
     },
-    activeOrdersCount: activeOrders.length,
-    todaysOrdersCount: todaysOrders.length,
-    pendingBookingsCount: pendingBookings.length,
-    totalSales: totalRevenue,
+    activeOrdersCount: o.activeOrdersCount || 0,
+    todaysOrdersCount: o.todaysOrdersCount || 0,
+    pendingBookingsCount: b.pending || 0,
+    totalSales: o.totalSales || 0,
     orders: {
-      total: orders.length,
-      pending: orders.filter((o) => o.status === "pending").length,
-      confirmed: orders.filter((o) => o.status === "confirmed").length,
-      completed: orders.filter((o) => o.status === "completed").length,
-      cancelled: orders.filter((o) => o.status === "cancelled" || o.status === "rejected").length,
+      total: o.total || 0,
+      pending: o.pending || 0,
+      confirmed: o.confirmed || 0,
+      ready: o.ready || 0,
+      completed: o.completed || 0,
+      cancelled: o.cancelled || 0,
     },
     reservations: {
-      total: bookings.length,
-      pending: bookings.filter((b) => b.status === "pending").length,
-      confirmed: bookings.filter((b) => b.status === "confirmed").length,
-      rejected: bookings.filter((b) => b.status === "rejected").length,
+      total: b.total || 0,
+      pending: b.pending || 0,
+      confirmed: b.confirmed || 0,
+      rejected: b.rejected || 0,
     },
     takeaway: {
-      total: takeawayOrders.length,
-      pending: takeawayOrders.filter((o) => o.status === "pending").length,
-      confirmed: takeawayOrders.filter((o) => o.status === "confirmed").length,
-      rejected: takeawayOrders.filter((o) => o.status === "rejected").length,
+      total: o.takeawayTotal || 0,
+      pending: o.takeawayPending || 0,
+      confirmed: o.takeawayConfirmed || 0,
+      rejected: o.takeawayRejected || 0,
     },
   };
+
+  overviewCache = result;
+  overviewCacheTime = nowMs;
+  return result;
 }
 
 module.exports = {

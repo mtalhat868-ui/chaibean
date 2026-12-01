@@ -3,6 +3,7 @@ import { CheckCircle2, Clock, XCircle, RotateCcw } from "lucide-react";
 const STANDARD_STEPS = [
   { key: "pending", label: "Received" },
   { key: "confirmed", label: "Confirmed" },
+  { key: "ready", label: "Ready" },
   { key: "completed", label: "Completed" },
 ];
 

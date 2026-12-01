@@ -14,14 +14,15 @@ import {
   RefreshCw,
 } from "lucide-react";
 import Button from "../components/ui/Button";
-import { apiFetch } from "../lib/mediaUrl";
+import { apiRequest } from "../lib/apiClient";
 
 const ORDER_PATTERN = /^CB-\d{4}-[A-Za-z0-9]{3,10}$/;
 
 const TIMELINE_STEPS = [
   { key: "pending", label: "Order Received", desc: "Ticket queued for baristas" },
   { key: "confirmed", label: "Preparing", desc: "Brewing and artisan plating" },
-  { key: "completed", label: "Ready / Served", desc: "At table or pickup counter" },
+  { key: "ready", label: "Ready for Pickup", desc: "Fresh and waiting at the counter" },
+  { key: "completed", label: "Completed", desc: "Picked up or served" },
 ];
 
 export default function Track() {
@@ -55,21 +56,15 @@ export default function Track() {
 
     const cleanNum = orderNumberInput.trim().toUpperCase();
     try {
-      const res = await apiFetch(`/api/orders/${encodeURIComponent(cleanNum)}`);
-      const data = await res.json().catch(() => ({}));
-
-      if (res.status === 404) {
-        setOrder(null);
-        setApiError("We could not find this order. Please verify the code on your receipt or confirmation ticket.");
-      } else if (!res.ok) {
-        setOrder(null);
-        setApiError(data.message || "Could not retrieve order details. Please try again.");
-      } else {
-        setOrder(data);
-      }
-    } catch {
+      const { data } = await apiRequest(`/api/orders/${encodeURIComponent(cleanNum)}`);
+      setOrder(data);
+    } catch (err) {
       setOrder(null);
-      setApiError("Unable to reach the café server. Please check your internet connection and try again.");
+      setApiError(
+        err.status === 404
+          ? "We could not find this order. Please verify the code on your receipt or confirmation ticket."
+          : err.message || "Unable to reach the café server. Please check your connection and try again."
+      );
     } finally {
       setLoading(false);
     }

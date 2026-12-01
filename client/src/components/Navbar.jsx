@@ -10,6 +10,7 @@
 
 import { useState, useEffect } from "react";
 import { NavLink, Link, useLocation } from "react-router-dom";
+import { CAFE_CONFIG } from "../lib/cafeConfig";
 import { motion, AnimatePresence } from "motion/react";
 import { Menu as MenuIcon, X, Sun, Moon, Calendar, Phone } from "lucide-react";
 
@@ -273,7 +274,7 @@ export default function Navbar({ dark, toggleDark }) {
             <div className="mb-3 flex items-center justify-between border-b border-amber-900/10 pb-2.5 text-xs text-stone-600 dark:border-white/[0.06] dark:text-[#7A6A5A]">
               <span className="flex items-center gap-1.5 font-medium">
                 <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                Open Daily: 8:00 AM – 11:30 PM
+                Open Daily: {CAFE_CONFIG.openingHours.weekday}
               </span>
               <span className="font-semibold text-amber-800 dark:text-[#C8956A]">ChaiBean Cafe</span>
             </div>

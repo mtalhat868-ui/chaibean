@@ -43,10 +43,24 @@ async function getEffectiveDiscountsMap() {
   return map;
 }
 
+function computeDiscountStatus(discount, now = new Date()) {
+  if (!discount) return "expired";
+  if (discount.status === "revoked") return "revoked";
+  const start = new Date(discount.startDate);
+  const end = new Date(discount.endDate);
+  if (now < start) return "scheduled";
+  if (now >= end) return "expired";
+  return "active";
+}
+
 async function listDiscounts() {
   checkDatabase();
+  const now = new Date();
   const discounts = await Discount.find().sort({ createdAt: -1 }).lean();
-  return discounts;
+  return discounts.map((d) => ({
+    ...d,
+    status: computeDiscountStatus(d, now),
+  }));
 }
 
 async function createDiscount(data, onInvalidateCache = null) {
@@ -69,6 +83,17 @@ async function createDiscount(data, onInvalidateCache = null) {
   const now = new Date();
   const startDt = new Date(startDate);
   const endDt = new Date(endDate);
+
+  // Reject overlapping active or scheduled discounts for the same item
+  const overlapping = await Discount.findOne({
+    menuItemId: String(product._id),
+    status: { $ne: "revoked" },
+    startDate: { $lt: endDt },
+    endDate: { $gt: startDt },
+  }).lean();
+  if (overlapping) {
+    throw fail(409, `An active or scheduled discount already overlaps this period for "${product.name}".`);
+  }
 
   const entry = {
     menuItemId: String(product._id),
@@ -100,7 +125,9 @@ async function createDiscount(data, onInvalidateCache = null) {
     onInvalidateCache();
   }
 
-  return saved.toObject();
+  const result = saved.toObject();
+  result.status = computeDiscountStatus(result, now);
+  return result;
 }
 
 async function revokeDiscount(id, onInvalidateCache = null) {
@@ -133,6 +160,7 @@ async function revokeDiscount(id, onInvalidateCache = null) {
 }
 
 module.exports = {
+  computeDiscountStatus,
   getEffectiveDiscountsMap,
   listDiscounts,
   createDiscount,

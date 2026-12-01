@@ -230,8 +230,18 @@ const menuRoutes = require("./routes/menuRoutes");
 const bookingRoutes = require("./routes/bookingRoutes");
 const orderRoutes = require("./routes/orderRoutes");
 const { createReport, createPublicOrder } = require("./services/cafeData");
+const { CAFE_HOURS, getMaxAdvanceDays, generateTimeSlots } = require("./data/cafeHours");
 
 // Public API endpoints
+app.get("/api/config", publicReadLimiter, (req, res) => {
+  res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=60");
+  res.json({
+    hours: CAFE_HOURS,
+    slots: generateTimeSlots(CAFE_HOURS.weekday.open, CAFE_HOURS.weekday.lastBooking),
+    maxAdvanceDays: getMaxAdvanceDays(),
+    timezone: process.env.CAFE_TIMEZONE || "Asia/Karachi",
+  });
+});
 app.use("/api/menu", publicReadLimiter, menuRoutes);
 app.use("/api/bookings", submissionLimiter, bookingRoutes);
 app.use("/api/orders", publicReadLimiter, orderRoutes);

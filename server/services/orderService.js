@@ -5,12 +5,20 @@ const MenuItem = require("../models/MenuItem");
 const { getEffectiveDiscountsMap } = require("./discountService");
 const {
   canTransitionOrderStatus,
+  getAllowedNextOrderStatuses,
   parseOrderStatusUpdate,
   isValidEmail,
   isValidPhone,
   normalizePhone,
   getCafeDateTime,
+  isRealDate,
+  isWithinAdvanceWindow,
 } = require("../utils/sanitize");
+const {
+  getOpeningWindowForDate,
+  isWithinOperatingHours,
+  getMaxAdvanceDays,
+} = require("../data/cafeHours");
 
 function fail(status, message) {
   const error = new Error(message);
@@ -62,7 +70,10 @@ async function listOrders(filters = {}) {
     .limit(limit)
     .lean();
 
-  return orders;
+  return orders.map((o) => ({
+    ...o,
+    allowedNext: getAllowedNextOrderStatuses(o.status),
+  }));
 }
 
 async function getOrderById(id) {
@@ -70,11 +81,15 @@ async function getOrderById(id) {
 
   if (mongoose.isValidObjectId(id)) {
     const order = await Order.findById(id).lean();
-    if (order) return order;
+    if (order) {
+      return { ...order, allowedNext: getAllowedNextOrderStatuses(order.status) };
+    }
   }
 
   const byNumber = await Order.findOne({ orderNumber: String(id).trim() }).lean();
-  if (byNumber) return byNumber;
+  if (byNumber) {
+    return { ...byNumber, allowedNext: getAllowedNextOrderStatuses(byNumber.status) };
+  }
 
   throw fail(404, "Order not found.");
 }
@@ -214,7 +229,7 @@ async function createPublicOrder(orderData) {
   const pickupTime = String(orderData.pickupTime || "").trim().slice(0, 5);
 
   if (isTakeaway) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(pickupDate)) {
+    if (!isRealDate(pickupDate)) {
       throw fail(400, "Please select a valid pickup date (YYYY-MM-DD).");
     }
     if (!/^\d{2}:\d{2}$/.test(pickupTime)) {
@@ -222,13 +237,17 @@ async function createPublicOrder(orderData) {
     }
 
     const { todayStr, currentTimeStr } = getCafeDateTime();
+    const maxAdvanceDays = getMaxAdvanceDays();
     if (pickupDate < todayStr) {
       throw fail(400, "Pickup date cannot be in the past.");
     }
+    if (!isWithinAdvanceWindow(pickupDate, todayStr, maxAdvanceDays)) {
+      throw fail(400, `Takeaway pickups can only be scheduled up to ${maxAdvanceDays} days in advance.`);
+    }
 
-    const [hours, minutes] = pickupTime.split(":").map(Number);
-    if (hours < 8 || hours > 22 || (hours === 22 && minutes > 30)) {
-      throw fail(400, "Takeaway pickups are available between 08:00 and 22:30.");
+    if (!isWithinOperatingHours(pickupDate, pickupTime)) {
+      const win = getOpeningWindowForDate(pickupDate);
+      throw fail(400, `Takeaway pickups are available between ${win.open} and ${win.lastBooking}.`);
     }
 
     if (pickupDate === todayStr && pickupTime <= currentTimeStr) {
@@ -262,13 +281,14 @@ async function createPublicOrder(orderData) {
     const qty = Math.max(1, Math.min(50, parseInt(requested.quantity, 10) || 1));
     const originalPrice = product.price;
 
-    // Requirement 5: compute prices using getEffectiveDiscountsMap() instead of MenuItem.discountedPrice
+    // H5: Compute effective price from LIVE product price and discount percentage at order time
     const activeDiscount = discountsMap.get(String(product._id));
     let effectivePrice = originalPrice;
-    if (activeDiscount) {
-      effectivePrice = activeDiscount.discountedPrice !== undefined
-        ? activeDiscount.discountedPrice
-        : Math.round(originalPrice * (1 - activeDiscount.discountPercentage / 100));
+    if (activeDiscount && Number.isFinite(Number(activeDiscount.discountPercentage))) {
+      effectivePrice = Math.max(
+        0,
+        Math.round(originalPrice * (1 - Number(activeDiscount.discountPercentage) / 100))
+      );
     }
 
     const lineOriginalTotal = originalPrice * qty;
@@ -360,7 +380,8 @@ async function updateOrderStatus(id, nextStatus, details = {}) {
   if (!updated) {
     throw fail(404, "Order not found.");
   }
-  return updated.toObject();
+  const obj = updated.toObject();
+  return { ...obj, allowedNext: getAllowedNextOrderStatuses(obj.status) };
 }
 
 async function sendCustomerMessage(id, message, sender = "ChaiBean Desk") {

@@ -14,7 +14,7 @@ import { showToast } from "../lib/toast";
 import Modal from "../components/ui/Modal";
 import StatusTimeline from "../components/ui/StatusTimeline";
 
-const STATUS_FILTERS = ["all", "pending", "confirmed", "rejected"];
+const STATUS_FILTERS = ["all", "pending", "confirmed", "ready", "completed", "rejected"];
 
 export default function TakeawayPage() {
   const navigate = useNavigate();
@@ -110,6 +110,8 @@ export default function TakeawayPage() {
       all: orders.length,
       pending: orders.filter((o) => o.status === "pending").length,
       confirmed: orders.filter((o) => o.status === "confirmed").length,
+      ready: orders.filter((o) => o.status === "ready").length,
+      completed: orders.filter((o) => o.status === "completed").length,
       rejected: orders.filter((o) => o.status === "rejected").length,
     }),
     [orders]
@@ -338,26 +340,53 @@ export default function TakeawayPage() {
                         >
                           <Eye className="h-3.5 w-3.5" />
                         </button>
-                        {o.status !== "confirmed" && (
-                          <button
-                            type="button"
-                            disabled={busyId === o._id}
-                            onClick={() => openActionModal(o._id, "confirmed")}
-                            className="min-h-[36px] rounded-lg border border-emerald-600/30 bg-emerald-50 dark:bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-bold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
-                          >
-                            Confirm
-                          </button>
-                        )}
-                        {o.status !== "rejected" && (
-                          <button
-                            type="button"
-                            disabled={busyId === o._id}
-                            onClick={() => openActionModal(o._id, "rejected")}
-                            className="min-h-[36px] rounded-lg border border-red-600/30 bg-red-50 dark:bg-red-500/10 px-2.5 py-1.5 text-[11px] font-bold text-red-800 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/20 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
-                          >
-                            Reject
-                          </button>
-                        )}
+                        {(() => {
+                          const allowed = Array.isArray(o.allowedNext) ? o.allowedNext : [];
+                          return (
+                            <>
+                              {allowed.includes("confirmed") && (
+                                <button
+                                  type="button"
+                                  disabled={busyId === o._id}
+                                  onClick={() => openActionModal(o._id, "confirmed")}
+                                  className="min-h-[36px] rounded-lg border border-emerald-600/30 bg-emerald-50 dark:bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-bold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+                                >
+                                  Confirm
+                                </button>
+                              )}
+                              {allowed.includes("ready") && (
+                                <button
+                                  type="button"
+                                  disabled={busyId === o._id}
+                                  onClick={() => openActionModal(o._id, "ready")}
+                                  className="min-h-[36px] rounded-lg border border-sky-600/30 bg-sky-50 dark:bg-sky-500/10 px-2.5 py-1.5 text-[11px] font-bold text-sky-800 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-500/20 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+                                >
+                                  Mark Ready
+                                </button>
+                              )}
+                              {allowed.includes("completed") && (
+                                <button
+                                  type="button"
+                                  disabled={busyId === o._id}
+                                  onClick={() => openActionModal(o._id, "completed")}
+                                  className="min-h-[36px] rounded-lg border border-blue-600/30 bg-blue-50 dark:bg-blue-500/10 px-2.5 py-1.5 text-[11px] font-bold text-blue-800 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-500/20 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+                                >
+                                  Mark Completed
+                                </button>
+                              )}
+                              {allowed.includes("rejected") && (
+                                <button
+                                  type="button"
+                                  disabled={busyId === o._id}
+                                  onClick={() => openActionModal(o._id, "rejected")}
+                                  className="min-h-[36px] rounded-lg border border-red-600/30 bg-red-50 dark:bg-red-500/10 px-2.5 py-1.5 text-[11px] font-bold text-red-800 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/20 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+                                >
+                                  Reject
+                                </button>
+                              )}
+                            </>
+                          );
+                        })()}
                       </div>
                     </td>
                   </tr>
@@ -375,6 +404,10 @@ export default function TakeawayPage() {
         title={
           showActionModal?.action === "confirmed"
             ? "Confirm Takeaway Order"
+            : showActionModal?.action === "ready"
+            ? "Mark Takeaway Order Ready"
+            : showActionModal?.action === "completed"
+            ? "Complete Takeaway Order"
             : "Reject Takeaway Order"
         }
         description="Personalized Customer Message"

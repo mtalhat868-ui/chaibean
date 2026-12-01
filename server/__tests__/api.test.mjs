@@ -14,6 +14,8 @@ const AdminProfile = require("../models/AdminProfile");
 const Order = require("../models/Order");
 const Booking = require("../models/Booking");
 const Report = require("../models/Report");
+const MenuItem = require("../models/MenuItem");
+const Discount = require("../models/Discount");
 const RevokedToken = require("../models/RevokedToken");
 const LockoutState = require("../models/LockoutState");
 const AuditLog = require("../models/AuditLog");
@@ -763,6 +765,256 @@ describe("ChaiBean API Automated Security & Logic Test Suite", () => {
         if (origCloud !== undefined) process.env.CLOUDINARY_CLOUD_NAME = origCloud;
         else delete process.env.CLOUDINARY_CLOUD_NAME;
       }
+    });
+
+    it("H1: 5 failed login attempts on one username do not lock out a different username on the same IP", async () => {
+      const { clearMemoryLockouts } = require("../middleware/requireAdmin");
+      clearMemoryLockouts();
+      await withMockedDb(null, async () => {
+        for (let i = 0; i < 5; i++) {
+          await request(app)
+            .post("/api/admin/login")
+            .send({ username: "attacker_guess", password: "wrong-password" });
+        }
+        const lockedPair = await request(app)
+          .post("/api/admin/login")
+          .send({ username: "attacker_guess", password: "wrong-password" });
+        expect(lockedPair.status).toBe(429);
+
+        const otherUser = await request(app)
+          .post("/api/admin/login")
+          .send({ username: "real_owner", password: "wrong-password" });
+        expect(otherUser.status).toBe(401);
+      });
+      clearMemoryLockouts();
+    });
+
+    it("H2: order responses include allowedNext and support ready -> completed transitions", async () => {
+      const origFind = Order.find;
+      const origFindById = Order.findById;
+      const origFindByIdAndUpdate = Order.findByIdAndUpdate;
+      try {
+        await withMockedDb(null, async () => {
+          const mockOrder = {
+            _id: "507f1f77bcf86cd799439041",
+            orderNumber: "CB-2026-401",
+            status: "confirmed",
+          };
+          Order.find = () => ({
+            sort: () => ({ skip: () => ({ limit: () => ({ lean: () => Promise.resolve([mockOrder]) }) }) }),
+          });
+          Order.findById = () => ({ lean: () => Promise.resolve(mockOrder) });
+          Order.findByIdAndUpdate = (_id, patch) =>
+            Promise.resolve({ toObject: () => ({ ...mockOrder, ...patch }) });
+
+          const listRes = await request(app)
+            .get("/api/admin/orders")
+            .set("Cookie", `sid=${validAdminToken}`);
+          expect(listRes.status).toBe(200);
+          expect(listRes.body.orders[0].allowedNext).toEqual(
+            expect.arrayContaining(["ready", "completed", "cancelled"])
+          );
+
+          const readyRes = await request(app)
+            .patch("/api/admin/orders/507f1f77bcf86cd799439041/status")
+            .set("Cookie", `sid=${validAdminToken}`)
+            .set("X-Requested-With", "XMLHttpRequest")
+            .send({ status: "ready" });
+          expect(readyRes.status).toBe(200);
+          expect(readyRes.body.status).toBe("ready");
+          expect(readyRes.body.allowedNext).toEqual(expect.arrayContaining(["completed", "cancelled"]));
+        });
+      } finally {
+        Order.find = origFind;
+        Order.findById = origFindById;
+        Order.findByIdAndUpdate = origFindByIdAndUpdate;
+      }
+    });
+
+    it("H3: PATCH /api/admin/menu/:id/availability sets explicit boolean rather than flipping", async () => {
+      const origFindById = MenuItem.findById;
+      try {
+        await withMockedDb(null, async () => {
+          const doc = {
+            _id: "507f1f77bcf86cd799439051",
+            name: "Masala Chai",
+            isAvailable: false,
+            save: async () => true,
+            toObject() {
+              return { _id: this._id, name: this.name, isAvailable: this.isAvailable };
+            },
+          };
+          MenuItem.findById = () => Promise.resolve(doc);
+
+          const res = await request(app)
+            .patch("/api/admin/menu/507f1f77bcf86cd799439051/availability")
+            .set("Cookie", `sid=${validAdminToken}`)
+            .set("X-Requested-With", "XMLHttpRequest")
+            .send({ isAvailable: false });
+          expect(res.status).toBe(200);
+          expect(res.body.isAvailable).toBe(false);
+        });
+      } finally {
+        MenuItem.findById = origFindById;
+      }
+    });
+
+    it("H4: public menu returns 503 when DB is down outside DEMO_MODE and includes unavailable items when DB is up", async () => {
+      const { listPublicMenu, invalidateMenuCache } = require("../services/menuService");
+      const origDemo = process.env.DEMO_MODE;
+      const origFind = MenuItem.find;
+      const origDiscFind = Discount.find;
+      try {
+        invalidateMenuCache();
+        process.env.DEMO_MODE = "false";
+        await expect(listPublicMenu()).rejects.toMatchObject({ status: 503 });
+
+        await withMockedDb(null, async () => {
+          MenuItem.find = () => ({
+            sort: () => ({
+              lean: () =>
+                Promise.resolve([
+                  { _id: "m1", name: "Chai", category: "Chai", price: 300, isAvailable: true },
+                  { _id: "m2", name: "Sold Out Tart", category: "Snacks", price: 500, isAvailable: false },
+                ]),
+            }),
+          });
+          Discount.find = () => ({ lean: () => Promise.resolve([]) });
+          const items = await listPublicMenu();
+          expect(items).toHaveLength(2);
+          expect(items.find((i) => i._id === "m2").isAvailable).toBe(false);
+        });
+      } finally {
+        invalidateMenuCache();
+        process.env.DEMO_MODE = origDemo;
+        MenuItem.find = origFind;
+        Discount.find = origDiscFind;
+      }
+    });
+
+    it("H5: createPublicOrder computes discount from LIVE product price and createDiscount blocks overlaps", async () => {
+      const { createPublicOrder } = require("../services/orderService");
+      const { createDiscount } = require("../services/discountService");
+      const origMenuFind = MenuItem.find;
+      const origMenuFindById = MenuItem.findById;
+      const origDiscFind = Discount.find;
+      const origDiscFindOne = Discount.findOne;
+      const origOrderCreate = Order.create;
+
+      try {
+        await withMockedDb(null, async () => {
+          // Owner raised price from 400 to 1000 while a 20% discount (old snapshot discountedPrice=320) is active
+          MenuItem.find = () => ({
+            lean: () =>
+              Promise.resolve([
+                { _id: "507f1f77bcf86cd799439061", name: "Karachi Chai", category: "Chai", price: 1000, isAvailable: true },
+              ]),
+          });
+          Discount.find = () => ({
+            lean: () =>
+              Promise.resolve([
+                {
+                  menuItemId: "507f1f77bcf86cd799439061",
+                  discountPercentage: 20,
+                  discountedPrice: 320, // stale snapshot
+                  status: "active",
+                  startDate: new Date(Date.now() - 3600000),
+                  endDate: new Date(Date.now() + 3600000),
+                },
+              ]),
+          });
+          Order.create = async (doc) => ({ toObject: () => doc });
+
+          const order = await createPublicOrder({
+            customerName: "Sana Tariq",
+            customerPhone: "+92 300 1234567",
+            items: [{ menuItemId: "507f1f77bcf86cd799439061", quantity: 2 }],
+          });
+          expect(order.subtotal).toBe(2000);
+          expect(order.discountAmount).toBe(400);
+          expect(order.totalAmount).toBe(1600);
+          expect(order.items[0].price).toBe(800);
+
+          // Overlapping discount rejected with 409
+          MenuItem.findById = () => ({
+            lean: () => Promise.resolve({ _id: "507f1f77bcf86cd799439061", name: "Karachi Chai", price: 1000 }),
+          });
+          Discount.findOne = () => ({
+            lean: () => Promise.resolve({ _id: "d1" }),
+          });
+          await expect(
+            createDiscount({
+              menuItemId: "507f1f77bcf86cd799439061",
+              discountPercentage: 15,
+              startDate: new Date(Date.now() + 60000).toISOString(),
+              endDate: new Date(Date.now() + 7200000).toISOString(),
+            })
+          ).rejects.toMatchObject({ status: 409 });
+        });
+      } finally {
+        MenuItem.find = origMenuFind;
+        MenuItem.findById = origMenuFindById;
+        Discount.find = origDiscFind;
+        Discount.findOne = origDiscFindOne;
+        Order.create = origOrderCreate;
+      }
+    });
+
+    it("H6 & H7: rejects invalid calendar dates, far-future dates, formats midnight as 00:xx, and serves /api/config", async () => {
+      const { parseBooking, getCafeDateTime } = require("../utils/sanitize");
+      const { parseCafeDateTimeToUtc } = require("../services/bookingService");
+
+      const feb31 = parseBooking({
+        name: "Test User",
+        phone: "+92 300 1234567",
+        date: "2027-02-31",
+        time: "18:00",
+        guests: 2,
+      });
+      expect(feb31.error).toMatch(/valid reservation date/i);
+
+      const month13 = parseBooking({
+        name: "Test User",
+        phone: "+92 300 1234567",
+        date: "2026-13-45",
+        time: "18:00",
+        guests: 2,
+      });
+      expect(month13.error).toMatch(/valid reservation date/i);
+
+      const farFuture = new Date(Date.now() + 150 * 24 * 3600000).toISOString().slice(0, 10);
+      const tooFar = parseBooking({
+        name: "Test User",
+        phone: "+92 300 1234567",
+        date: farFuture,
+        time: "18:00",
+        guests: 2,
+      });
+      expect(tooFar.error).toMatch(/days in advance/i);
+
+      expect(() => parseCafeDateTimeToUtc("2027-02-31", "18:00")).toThrow();
+
+      // 00:15 PKT (19:15 UTC previous day) must format as 00:15, never 24:15
+      const justAfterMidnightUtc = new Date("2026-12-01T19:15:00.000Z");
+      const pkt = getCafeDateTime(justAfterMidnightUtc);
+      expect(pkt.currentTimeStr).toBe("00:15");
+
+      const cfgRes = await request(app).get("/api/config");
+      expect(cfgRes.status).toBe(200);
+      expect(cfgRes.body.hours.weekday.lastBooking).toBe("22:30");
+    });
+
+    it("H10: POST /api/admin/session/renew renews session and sets X-Session-Expires", async () => {
+      await withMockedDb(null, async () => {
+        const res = await request(app)
+          .post("/api/admin/session/renew")
+          .set("Cookie", `sid=${validAdminToken}`)
+          .set("X-Requested-With", "XMLHttpRequest");
+        expect(res.status).toBe(200);
+        expect(res.body.success).toBe(true);
+        expect(res.body.expiresTimestamp).toBeGreaterThan(Date.now());
+        expect(res.headers["x-session-expires"]).toBeDefined();
+      });
     });
   });
 });

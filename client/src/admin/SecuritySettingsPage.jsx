@@ -19,6 +19,7 @@ import {
   updateAdminUsername,
   changeAdminPassword,
   adminLogout,
+  getLogs,
 } from "./api";
 import { showToast } from "../lib/toast";
 
@@ -42,6 +43,8 @@ export default function SecuritySettingsPage() {
   const [currentUsername, setCurrentUsername] = useState(sessionMeta?.username || "");
   const [ownerName, setOwnerName] = useState(sessionMeta?.ownerName || "Cafe Owner");
   const [loadingProfile, setLoadingProfile] = useState(true);
+  const [detectedIp, setDetectedIp] = useState("");
+  const [trustProxy, setTrustProxy] = useState(null);
 
   // Username update state
   const [newUsername, setNewUsername] = useState("");
@@ -73,6 +76,13 @@ export default function SecuritySettingsPage() {
       .finally(() => {
         if (active) setLoadingProfile(false);
       });
+    getLogs(1)
+      .then((res) => {
+        if (!active || !res) return;
+        if (res.detectedIp) setDetectedIp(res.detectedIp);
+        if (res.trustProxy !== undefined) setTrustProxy(res.trustProxy);
+      })
+      .catch(() => {});
     return () => {
       active = false;
     };
@@ -501,6 +511,30 @@ export default function SecuritySettingsPage() {
           </form>
         </section>
       </div>
+
+      {/* Detected Client IP & Proxy Diagnostics (H1) */}
+      <section className="rounded-3xl border border-stone-200/80 bg-white/80 p-5 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#1b120c]/75">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-bold text-stone-900 dark:text-[#f5efe6]">
+              Connection &amp; Proxy Verification
+            </h2>
+            <p className="text-xs text-stone-500 dark:text-[#9c8c7e]">
+              Verify after deploy that your real client IP is detected (not Vercel&apos;s proxy IP). If wrong, adjust <code>TRUST_PROXY</code>.
+            </p>
+          </div>
+          <div className="flex items-center gap-3 text-xs">
+            <span className="rounded-xl border border-stone-200 bg-stone-50 px-3 py-1.5 font-mono font-semibold text-stone-800 dark:border-white/10 dark:bg-white/5 dark:text-[#f5efe6]">
+              Detected IP: {detectedIp || "Loading..."}
+            </span>
+            {trustProxy !== null && (
+              <span className="rounded-xl border border-stone-200 bg-stone-50 px-3 py-1.5 font-mono text-stone-600 dark:border-white/10 dark:bg-white/5 dark:text-[#c7b8a8]">
+                TRUST_PROXY={String(trustProxy)}
+              </span>
+            )}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

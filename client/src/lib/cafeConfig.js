@@ -3,6 +3,9 @@
  * Centralized settings for hours, location, contact, and social channels.
  */
 
+import { useEffect, useState } from "react";
+import { apiRequest } from "./apiClient";
+
 export const CAFE_CONFIG = {
   name: "ChaiBean",
   tagline: "Artisan Café & Heritage Roastery",
@@ -11,8 +14,9 @@ export const CAFE_CONFIG = {
   address: "Block 4, Gulberg III, Lahore, Pakistan",
   openingHours: {
     weekday: "08:00 AM – 11:00 PM",
-    weekend: "08:00 AM – 12:00 AM",
-    sunday: "07:30 AM – 11:30 PM",
+    weekend: "08:00 AM – 11:00 PM",
+    sunday: "08:00 AM – 11:00 PM",
+    lastBooking: "10:30 PM",
   },
   socials: {
     instagram: "https://instagram.com/chaibeancoffee",
@@ -20,6 +24,45 @@ export const CAFE_CONFIG = {
     maps: "https://maps.google.com/?q=ChaiBean+Cafe+Lahore",
   },
 };
+
+const DEFAULT_SERVER_CONFIG = {
+  hours: {
+    weekday: { open: "08:00", lastBooking: "22:30", close: "23:00", label: "08:00 AM – 11:00 PM", lastBookingLabel: "10:30 PM" },
+    weekend: { open: "08:00", lastBooking: "22:30", close: "23:00", label: "08:00 AM – 11:00 PM", lastBookingLabel: "10:30 PM" },
+    sunday: { open: "08:00", lastBooking: "22:30", close: "23:00", label: "08:00 AM – 11:00 PM", lastBookingLabel: "10:30 PM" },
+  },
+  maxAdvanceDays: 90,
+};
+
+let cachedConfig = null;
+let inflightConfigPromise = null;
+
+export function useCafeConfig() {
+  const [config, setConfig] = useState(cachedConfig || DEFAULT_SERVER_CONFIG);
+
+  useEffect(() => {
+    if (cachedConfig) return;
+    let active = true;
+    if (!inflightConfigPromise) {
+      inflightConfigPromise = apiRequest("/api/config")
+        .then(({ data }) => {
+          if (data && data.hours) {
+            cachedConfig = { ...DEFAULT_SERVER_CONFIG, ...data };
+          }
+          return cachedConfig || DEFAULT_SERVER_CONFIG;
+        })
+        .catch(() => DEFAULT_SERVER_CONFIG);
+    }
+    inflightConfigPromise.then((res) => {
+      if (active && res) setConfig(res);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return config;
+}
 
 export const DEFAULT_MENU_ITEMS = [
   {

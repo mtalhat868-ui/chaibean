@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 const Booking = require("../models/Booking");
 const { generateBookingRef } = require("../models/Booking");
-const { BOOKING_STATUSES, normalizePhone } = require("../utils/sanitize");
+const { BOOKING_STATUSES, normalizePhone, isRealDate } = require("../utils/sanitize");
 
 function fail(status, message) {
   const error = new Error(message);
@@ -21,8 +21,14 @@ const MAX_CAPACITY_PER_SLOT = 30; // Maximum guests seated per 30-minute reserva
  * Requirement 9: Accurately converts café local time (Asia/Karachi) to UTC.
  */
 function parseCafeDateTimeToUtc(dateStr, timeStr, timeZone = process.env.CAFE_TIMEZONE || "Asia/Karachi") {
+  if (!isRealDate(dateStr) || typeof timeStr !== "string" || !/^\d{2}:\d{2}$/.test(timeStr)) {
+    throw fail(400, "Invalid reservation date or time.");
+  }
   const [year, month, day] = dateStr.split("-").map(Number);
   const [hour, minute] = timeStr.split(":").map(Number);
+  if (hour < 0 || hour > 23 || minute < 0 || minute > 59) {
+    throw fail(400, "Invalid reservation time.");
+  }
   const utcGuess = new Date(Date.UTC(year, month - 1, day, hour, minute));
 
   try {
@@ -34,7 +40,7 @@ function parseCafeDateTimeToUtc(dateStr, timeStr, timeZone = process.env.CAFE_TI
       day: "2-digit",
       hour: "2-digit",
       minute: "2-digit",
-      hour12: false,
+      hourCycle: "h23",
     });
     const tzParts = formatter.formatToParts(utcGuess);
     const offsetPart = tzParts.find((p) => p.type === "timeZoneName")?.value || "GMT+05:00";

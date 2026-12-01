@@ -118,13 +118,33 @@ async function getSecurityStats() {
 
   if (mongoose.connection.readyState === 1) {
     try {
-      const recent = await AuditLog.find({ timestamp: { $gte: past24h } }).lean();
+      const [agg] = await AuditLog.aggregate([
+        { $match: { timestamp: { $gte: past24h } } },
+        {
+          $group: {
+            _id: null,
+            totalEventsPast24h: { $sum: 1 },
+            successfulLogins: {
+              $sum: { $cond: [{ $eq: ["$type", "AUTH_LOGIN_SUCCESS"] }, 1, 0] },
+            },
+            failedLogins: {
+              $sum: { $cond: [{ $eq: ["$type", "AUTH_LOGIN_FAILED"] }, 1, 0] },
+            },
+            menuChanges: {
+              $sum: { $cond: [{ $eq: ["$category", "menu"] }, 1, 0] },
+            },
+            bookingUpdates: {
+              $sum: { $cond: [{ $eq: ["$category", "booking"] }, 1, 0] },
+            },
+          },
+        },
+      ]);
       return {
-        totalEventsPast24h: recent.length,
-        successfulLogins: recent.filter((l) => l.type === "AUTH_LOGIN_SUCCESS").length,
-        failedLogins: recent.filter((l) => l.type === "AUTH_LOGIN_FAILED").length,
-        menuChanges: recent.filter((l) => l.category === "menu").length,
-        bookingUpdates: recent.filter((l) => l.category === "booking").length,
+        totalEventsPast24h: agg?.totalEventsPast24h || 0,
+        successfulLogins: agg?.successfulLogins || 0,
+        failedLogins: agg?.failedLogins || 0,
+        menuChanges: agg?.menuChanges || 0,
+        bookingUpdates: agg?.bookingUpdates || 0,
       };
     } catch {
       // Fallback to memory

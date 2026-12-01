@@ -1,8 +1,13 @@
 const mongoose = require("mongoose");
+const {
+  getOpeningWindowForDate,
+  isWithinOperatingHours,
+  getMaxAdvanceDays,
+} = require("../data/cafeHours");
 
 const MENU_CATEGORIES = ["Coffee", "Chai", "Cold Drinks", "Snacks"];
 const BOOKING_STATUSES = ["pending", "confirmed", "rejected"];
-const ORDER_STATUSES = ["pending", "confirmed", "completed", "rejected", "cancelled", "returned"];
+const ORDER_STATUSES = ["pending", "confirmed", "ready", "completed", "rejected", "cancelled", "returned"];
 const RETURN_STATUSES = ["none", "requested", "approved", "rejected", "refunded"];
 const REPORT_CATEGORIES = [
   "Service Quality",
@@ -82,7 +87,31 @@ function isHttpUrl(value) {
   }
 }
 
-function getCafeDateTime() {
+function isRealDate(dateStr) {
+  if (typeof dateStr !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    return false;
+  }
+  const [y, m, d] = dateStr.split("-").map(Number);
+  if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return (
+    dt.getUTCFullYear() === y &&
+    dt.getUTCMonth() + 1 === m &&
+    dt.getUTCDate() === d
+  );
+}
+
+function isWithinAdvanceWindow(dateStr, todayStr, maxDays = getMaxAdvanceDays()) {
+  if (!isRealDate(dateStr) || !isRealDate(todayStr)) return false;
+  const [y1, m1, d1] = todayStr.split("-").map(Number);
+  const [y2, m2, d2] = dateStr.split("-").map(Number);
+  const t1 = Date.UTC(y1, m1 - 1, d1);
+  const t2 = Date.UTC(y2, m2 - 1, d2);
+  const diffDays = Math.round((t2 - t1) / (24 * 60 * 60 * 1000));
+  return diffDays >= 0 && diffDays <= maxDays;
+}
+
+function getCafeDateTime(now = new Date()) {
   const timeZone = process.env.CAFE_TIMEZONE || "Asia/Karachi";
   try {
     const formatter = new Intl.DateTimeFormat("en-CA", {
@@ -92,17 +121,17 @@ function getCafeDateTime() {
       day: "2-digit",
       hour: "2-digit",
       minute: "2-digit",
-      hour12: false,
+      hourCycle: "h23",
     });
-    const parts = formatter.formatToParts(new Date());
+    const parts = formatter.formatToParts(now);
     const m = {};
     for (const p of parts) m[p.type] = p.value;
+    const hour = m.hour === "24" ? "00" : m.hour;
     return {
       todayStr: `${m.year}-${m.month}-${m.day}`,
-      currentTimeStr: `${m.hour}:${m.minute}`,
+      currentTimeStr: `${hour}:${m.minute}`,
     };
   } catch {
-    const now = new Date();
     return {
       todayStr: now.toISOString().slice(0, 10),
       currentTimeStr: now.toISOString().slice(11, 16),
@@ -135,23 +164,23 @@ function parseBooking(body = {}) {
   if (!isValidPhone(phone)) errors.push("Please provide a valid contact phone number.");
 
   const { todayStr, currentTimeStr } = getCafeDateTime();
+  const maxAdvanceDays = getMaxAdvanceDays();
 
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+  if (!isRealDate(date)) {
     errors.push("Please choose a valid reservation date.");
   } else if (date < todayStr) {
     errors.push("Reservations cannot be booked for a date in the past.");
+  } else if (!isWithinAdvanceWindow(date, todayStr, maxAdvanceDays)) {
+    errors.push(`Reservations can only be booked up to ${maxAdvanceDays} days in advance.`);
   }
 
   if (!/^\d{2}:\d{2}$/.test(time)) {
     errors.push("Please choose a valid reservation time (HH:MM).");
-  } else {
-    const [hours, minutes] = time.split(":").map(Number);
-    // Café reservation hours: 08:00 to 22:30 (doors close at 23:00)
-    if (hours < 8 || hours > 22 || (hours === 22 && minutes > 30)) {
-      errors.push("Café reservations are available between 08:00 and 22:30.");
-    } else if (date === todayStr && time <= currentTimeStr) {
-      errors.push("Reservations for today must be booked for a future time slot.");
-    }
+  } else if (!isWithinOperatingHours(date, time)) {
+    const win = getOpeningWindowForDate(date);
+    errors.push(`Café reservations are available between ${win.open} and ${win.lastBooking}.`);
+  } else if (date === todayStr && time <= currentTimeStr) {
+    errors.push("Reservations for today must be booked for a future time slot.");
   }
 
   if (!Number.isInteger(guests) || guests < 1 || guests > 20) {
@@ -317,12 +346,17 @@ function parseBookingStatus(body = {}) {
  */
 const ALLOWED_ORDER_TRANSITIONS = {
   pending: ["confirmed", "rejected", "cancelled"],
-  confirmed: ["completed", "cancelled"],
+  confirmed: ["ready", "completed", "cancelled"],
+  ready: ["completed", "cancelled"],
   completed: ["returned"],
   rejected: [],
   cancelled: [],
   returned: [],
 };
+
+function getAllowedNextOrderStatuses(currentStatus) {
+  return [...(ALLOWED_ORDER_TRANSITIONS[currentStatus] || [])];
+}
 
 function canTransitionOrderStatus(currentStatus, nextStatus) {
   if (currentStatus === nextStatus) return true;
@@ -392,6 +426,11 @@ module.exports = {
   parseOrderStatusUpdate,
   parseReturnStatus,
   canTransitionOrderStatus,
+  getAllowedNextOrderStatuses,
+  ALLOWED_ORDER_TRANSITIONS,
+  isRealDate,
+  isWithinAdvanceWindow,
+  getCafeDateTime,
   parseId,
   isRecentlySubmitted,
   registerSubmission,

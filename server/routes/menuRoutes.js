@@ -7,13 +7,12 @@ const router = express.Router();
 router.get("/", async (req, res) => {
   try {
     const menu = await listPublicMenu();
-    // Cache for 60 seconds on client, allow revalidation
-    res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=120");
+    res.setHeader("Cache-Control", "public, max-age=30, stale-while-revalidate=30");
     res.json(menu);
   } catch (err) {
-    const defaultMenu = require("../data/defaultMenu");
-    res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=120");
-    res.json(defaultMenu.map((item, idx) => ({ ...item, _id: `def-${idx + 1}`, isAvailable: true })));
+    res.setHeader("Cache-Control", "no-store");
+    const status = err.status || 503;
+    res.status(status).json({ message: err.message || "Menu is temporarily unavailable. Please try again shortly." });
   }
 });
 
