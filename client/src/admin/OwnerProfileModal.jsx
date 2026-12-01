@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
-import { X, Upload, Camera, Check, AlertCircle, User, Briefcase, Mail, Key } from "lucide-react";
+import { X, Upload, Camera, Check, AlertCircle, User, Briefcase, Mail, Key, ShieldCheck } from "lucide-react";
 import { updateAdminProfile, uploadAdminImage } from "./api";
 import OwnerAvatar from "../components/ui/OwnerAvatar";
 
@@ -52,6 +53,7 @@ export default function OwnerProfileModal({
   onOpenChangePassword,
   isDark = true,
 }) {
+  const navigate = useNavigate();
   const fileInputRef = useRef(null);
   const [ownerName, setOwnerName] = useState(currentProfile?.ownerName || "Cafe Owner");
   const [designation, setDesignation] = useState(currentProfile?.designation || "Owner & Master Roaster");
@@ -168,7 +170,7 @@ export default function OwnerProfileModal({
           {/* Header */}
           <div className="flex items-center justify-between pb-4 border-b border-black/5 dark:border-white/10">
             <div>
-              <h2 className="font-display text-xl font-bold">Owner Profile & Photo</h2>
+              <h2 className="font-display text-xl font-bold">Owner Profile &amp; Info</h2>
               <p className="text-xs opacity-60">Manage your administrative identity and profile picture</p>
             </div>
             <button
@@ -316,9 +318,28 @@ export default function OwnerProfileModal({
                 </div>
               </div>
 
-              {/* Change Password Trigger Button */}
-              {onOpenChangePassword && (
-                <div className="pt-1">
+              {/* Change Username & Password Trigger Buttons */}
+              <div className="space-y-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    navigate("/admin/security");
+                  }}
+                  className={`w-full flex items-center justify-between rounded-2xl p-3 border text-xs font-semibold transition ${
+                    isDark
+                      ? "border-white/10 bg-white/5 hover:bg-white/10 text-[#ede8df]"
+                      : "border-stone-200 bg-stone-50 hover:bg-stone-100 text-stone-800"
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <ShieldCheck className="h-4 w-4 text-amber-600 dark:text-[#c4956a]" />
+                    <span>Change Login Username</span>
+                  </div>
+                  <span className="text-[11px] opacity-60">Security Settings &rarr;</span>
+                </button>
+
+                {onOpenChangePassword && (
                   <button
                     type="button"
                     onClick={() => {
@@ -337,8 +358,8 @@ export default function OwnerProfileModal({
                     </div>
                     <span className="text-[11px] opacity-60">Update key &rarr;</span>
                   </button>
-                </div>
-              )}
+                )}
+              </div>
             </div>
 
             {/* Modal Actions */}
