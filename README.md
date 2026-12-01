@@ -385,7 +385,31 @@ Follow these end-to-end instructions to deploy ChaiBean safely to production.
    - **Framework Preset**: `Vite`
    - **Build Command**: `npm run build`
    - **Output Directory**: `dist`
-3. Click **Deploy**. Vercel will build the frontend assets and automatically proxy `/api/*` and `/uploads/*` requests to your Render backend.
+3. Configure the **Vercel Environment Variables**:
+
+| Variable | Recommended Production Value | Description |
+| :--- | :--- | :--- |
+| `VITE_API_URL` | *(empty / unset)* | **Must be empty** when using `vercel.json` rewrites so `SameSite=Strict` cookies work |
+| `VITE_SITE_URL` | `https://your-frontend.vercel.app` | Build-time canonical domain for `og:image`, `twitter:image`, `sitemap.xml`, and `robots.txt` |
+
+4. Click **Deploy**. Vercel will build the frontend assets and automatically proxy `/api/*` and `/uploads/*` requests to your Render backend.
+
+### How to Rebrand for a New Café
+
+All brand name, contact details, and social links are centralized in `client/src/lib/cafeConfig.js` and can be overridden per client in Vercel without editing code:
+- `VITE_CAFE_NAME`, `VITE_CAFE_TAGLINE`
+- `VITE_CAFE_PHONE`, `VITE_CAFE_EMAIL`, `VITE_CAFE_ADDRESS`
+- `VITE_CAFE_INSTAGRAM`, `VITE_CAFE_PINTEREST`, `VITE_CAFE_MAPS`
+- `VITE_SITE_URL` (canonical domain for SEO/Open Graph)
+
+### Pre-Deploy Checklist
+
+Before deploying to Render & Vercel, verify every item below:
+1. Run `npm --prefix client run lint`, `npm --prefix client run build`, and `npm --prefix server test` locally and confirm all pass.
+2. Confirm `git status` is clean and no `.env`, `certs/`, or `uploads/` files are tracked.
+3. On **Render**: `NODE_ENV=production`, `DEMO_MODE=false`, `TRUST_PROXY=2`, `ALLOWED_ORIGINS` set to your exact `https://` Vercel URL(s), `SESSION_SECRET` & `ADMIN_RECOVERY_KEY` (32+ chars each), `MONGO_URI`, and `CLOUDINARY_*` credentials set.
+4. On **Vercel**: `VITE_API_URL` is **unset/empty** and `VITE_SITE_URL` matches your deployed domain.
+5. After deploy: sign in at `/admin/login`, open **Security Settings**, and verify **Detected IP** shows your real client IP (adjust `TRUST_PROXY` if not).
 
 ---
 
