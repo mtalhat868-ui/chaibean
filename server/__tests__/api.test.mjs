@@ -1074,5 +1074,88 @@ describe("ChaiBean API Automated Security & Logic Test Suite", () => {
         Order.findOne = origOrderFindOne;
       }
     });
+
+    it("L4: POST /api/orders (with and without discount) and POST /api/bookings happy paths", async () => {
+      const origMenuFind = MenuItem.find;
+      const origDiscFind = Discount.find;
+      const origOrderCreate = Order.create;
+      const origBookingFind = Booking.find;
+      const origBookingCreate = Booking.create;
+
+      try {
+        await withMockedDb(null, async () => {
+          MenuItem.find = () => ({
+            lean: () =>
+              Promise.resolve([
+                { _id: "507f1f77bcf86cd799439071", name: "Espresso", category: "Coffee", price: 400, isAvailable: true },
+                { _id: "507f1f77bcf86cd799439072", name: "Kadak Chai", category: "Chai", price: 200, isAvailable: true },
+              ]),
+          });
+          Order.create = async (doc) => ({ toObject: () => ({ ...doc, _id: "ord_1" }) });
+
+          // Without discount
+          Discount.find = () => ({ lean: () => Promise.resolve([]) });
+          const noDisc = await request(app)
+            .post("/api/orders")
+            .send({
+              customerName: "Ali Raza",
+              customerPhone: "+92 300 5551122",
+              items: [{ menuItemId: "507f1f77bcf86cd799439071", quantity: 2 }],
+            });
+          expect(noDisc.status).toBe(201);
+          expect(noDisc.body.order.subtotal).toBe(800);
+          expect(noDisc.body.order.discountAmount).toBe(0);
+          expect(noDisc.body.order.totalAmount).toBe(800);
+
+          // With 25% discount on Kadak Chai
+          Discount.find = () => ({
+            lean: () =>
+              Promise.resolve([
+                {
+                  menuItemId: "507f1f77bcf86cd799439072",
+                  discountPercentage: 25,
+                  status: "active",
+                  startDate: new Date(Date.now() - 3600000),
+                  endDate: new Date(Date.now() + 3600000),
+                },
+              ]),
+          });
+          const withDisc = await request(app)
+            .post("/api/orders")
+            .send({
+              customerName: "Sara Khan",
+              customerPhone: "+92 300 5553344",
+              items: [{ menuItemId: "507f1f77bcf86cd799439072", quantity: 2 }],
+            });
+          expect(withDisc.status).toBe(201);
+          expect(withDisc.body.order.subtotal).toBe(400);
+          expect(withDisc.body.order.discountAmount).toBe(100);
+          expect(withDisc.body.order.totalAmount).toBe(300);
+
+          // Booking happy path
+          const tomorrow = new Date(Date.now() + 24 * 3600000).toISOString().slice(0, 10);
+          Booking.find = () => ({ lean: () => Promise.resolve([]) });
+          Booking.create = async (doc) => ({ toObject: () => ({ ...doc, _id: "bk_1" }) });
+          const bookingRes = await request(app)
+            .post("/api/bookings")
+            .send({
+              name: "Zoya Malik",
+              phone: "+92 300 7778899",
+              date: tomorrow,
+              time: "18:00",
+              guests: 3,
+            });
+          expect(bookingRes.status).toBe(201);
+          expect(bookingRes.body.success).toBe(true);
+          expect(bookingRes.body.booking.bookingRef).toMatch(/^BK-/);
+        });
+      } finally {
+        MenuItem.find = origMenuFind;
+        Discount.find = origDiscFind;
+        Order.create = origOrderCreate;
+        Booking.find = origBookingFind;
+        Booking.create = origBookingCreate;
+      }
+    });
   });
 });

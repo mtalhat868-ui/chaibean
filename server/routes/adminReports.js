@@ -18,7 +18,7 @@ router.get("/", async (req, res) => {
 
 // Update report status
 router.patch("/:id/status", async (req, res) => {
-  const { status, adminNotes } = req.body;
+  const { status, adminNotes } = req.body || {};
   if (!status) return res.status(400).json({ message: "Status is required." });
 
   try {

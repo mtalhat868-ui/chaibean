@@ -22,7 +22,7 @@ router.get("/", async (req, res) => {
 
 // Apply a new discount
 router.post("/", async (req, res) => {
-  const { menuItemId, discountPercentage, startDate, endDate, note, image } = req.body;
+  const { menuItemId, discountPercentage, startDate, endDate, note, image } = req.body || {};
 
   if (!menuItemId || !discountPercentage || !startDate || !endDate) {
     return res.status(400).json({

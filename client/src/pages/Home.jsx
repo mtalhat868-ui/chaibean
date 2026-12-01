@@ -1396,7 +1396,7 @@ export default function Home() {
                             required
                             value={form.phone}
                             onChange={handleFormChange}
-                            placeholder="+92 300 1234567"
+                            placeholder={CAFE_CONFIG.phone}
                             className="field-icon-input"
                           />
                         </div>

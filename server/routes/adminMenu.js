@@ -83,7 +83,7 @@ router.put("/:id", async (req, res) => {
 
 // Toggle availability status
 router.patch("/:id/availability", async (req, res) => {
-  const { isAvailable } = req.body;
+  const { isAvailable } = req.body || {};
   if (typeof isAvailable !== "boolean") {
     return res.status(400).json({ message: "Field 'isAvailable' must be a boolean." });
   }

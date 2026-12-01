@@ -34,7 +34,7 @@ import TimePicker from "../components/TimePicker";
 import DatePicker from "../components/DatePicker";
 import { sanitizeBooking, validateBooking } from "../lib/bookingValidation";
 import { apiRequest } from "../lib/apiClient";
-import { useCafeConfig } from "../lib/cafeConfig";
+import { useCafeConfig, CAFE_CONFIG } from "../lib/cafeConfig";
 import { usePageMeta } from "../lib/usePageMeta";
 
 const MIN_GUESTS = 1;
@@ -1176,7 +1176,7 @@ export default function Booking() {
                                   value={form.phone}
                                   onChange={handleFormChange}
                                   aria-invalid={Boolean(errors.phone)}
-                                  placeholder="+92 300 1234567"
+                                  placeholder={CAFE_CONFIG.phone}
                                   className="field-icon-input"
                                 />
                               </div>
@@ -1601,7 +1601,7 @@ export default function Booking() {
                               onChange={(e) =>
                                 setTakeawayForm((p) => ({ ...p, phone: e.target.value }))
                               }
-                              placeholder="+92 300 1234567"
+                              placeholder={CAFE_CONFIG.phone}
                               className="field-icon-input"
                             />
                           </div>
@@ -1989,7 +1989,7 @@ export default function Booking() {
                   required
                   value={lookupContact}
                   onChange={(e) => setLookupContact(e.target.value)}
-                  placeholder="e.g. +92 300 1234567 or customer@email.com"
+                  placeholder={`e.g. ${CAFE_CONFIG.phone} or customer@email.com`}
                   className="mt-2 w-full rounded-2xl border border-amber-900/15 bg-amber-50/50 p-3 text-xs text-stone-900 outline-none transition focus:border-amber-700 dark:border-white/10 dark:bg-black/30 dark:text-[#EDE8DF]"
                 />
               </div>

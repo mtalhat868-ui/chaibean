@@ -63,7 +63,7 @@ router.get("/:id", async (req, res) => {
 
 // Update order status (confirm, reject, complete, cancel, etc.)
 router.patch("/:id/status", async (req, res) => {
-  const { status, returnReason, notes, adminMessage } = req.body;
+  const { status, returnReason, notes, adminMessage } = req.body || {};
   if (!status) return res.status(400).json({ message: "Status is required." });
 
   try {
@@ -100,7 +100,7 @@ router.patch("/:id/status", async (req, res) => {
 
 // Customer messaging / internal note function
 router.post("/:id/message", async (req, res) => {
-  const { message } = req.body;
+  const { message } = req.body || {};
   if (!message || typeof message !== "string" || !message.trim()) {
     return res.status(400).json({ message: "Message cannot be empty." });
   }

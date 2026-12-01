@@ -369,7 +369,7 @@ Follow these end-to-end instructions to deploy ChaiBean safely to production.
 ### C. Frontend Deployment on Vercel
 
 1. **Verify Rewrites**:
-   Open [client/vercel.json](file:///e:/chaibean/client/vercel.json) and ensure `https://chaibean-api.onrender.com` matches your real Render backend service URL:
+   Open `client/vercel.json` and ensure `https://chaibean-api.onrender.com` matches your real Render backend service URL:
    ```json
    {
      "rewrites": [

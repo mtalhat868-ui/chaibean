@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 const Booking = require("../models/Booking");
 const { generateBookingRef } = require("../models/Booking");
-const { BOOKING_STATUSES, normalizePhone, isRealDate } = require("../utils/sanitize");
+const { BOOKING_STATUSES, normalizePhone, isRealDate, registerSubmission } = require("../utils/sanitize");
 
 function fail(status, message) {
   const error = new Error(message);
@@ -116,6 +116,9 @@ async function createBooking(data) {
     try {
       entry.bookingRef = generateBookingRef();
       const booking = await Booking.create(entry);
+      registerSubmission(
+        data.submissionKey || `booking:${cleanPhone}:${data.date}:${data.time}`
+      );
       return booking.toObject();
     } catch (err) {
       if (err.code === 11000 && attempts < 4) {

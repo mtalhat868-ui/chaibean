@@ -187,17 +187,15 @@ function parseBooking(body = {}) {
     errors.push("Number of guests must be between 1 and 20.");
   }
 
-  // Duplicate submission check
+  // Duplicate submission check (registered only after DB save succeeds)
   const submissionKey = `booking:${phone}:${date}:${time}`;
-  if (recentSubmissions.has(submissionKey)) {
+  if (isRecentlySubmitted(submissionKey)) {
     errors.push("A reservation request for this phone number, date, and time was just submitted. Please wait a moment.");
-  } else if (errors.length === 0) {
-    recentSubmissions.set(submissionKey, Date.now());
   }
 
   return errors.length
     ? { error: errors[0] }
-    : { value: { name, email, phone, date, time, guests, note } };
+    : { value: { name, email, phone, date, time, guests, note, submissionKey } };
 }
 
 /**

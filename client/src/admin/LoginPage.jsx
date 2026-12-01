@@ -23,6 +23,7 @@ import { getToken, adminLogin, verifyAdminSession } from "./api";
 import CoffeeBeansCanvas from "./CoffeeBeansCanvas";
 import SmokeSteamCanvas from "./SmokeSteamCanvas";
 import { getInitialLoginTheme, setSessionTheme } from "./theme";
+import { CAFE_CONFIG } from "../lib/cafeConfig";
 
 const LOGO_SRC = "/chaibean-logo.svg";
 
@@ -617,7 +618,7 @@ export default function LoginPage() {
               For forgotten credentials or account unlocks, contact the system administrator or café owner directly at:
             </p>
             <div className="mt-3 rounded-2xl bg-amber-500/10 p-3 text-center font-mono text-xs font-semibold text-amber-900 dark:text-[#C4956A]">
-              hello@chaibean.com
+              {CAFE_CONFIG.email}
             </div>
             <div className="mt-5 flex justify-end">
               <button

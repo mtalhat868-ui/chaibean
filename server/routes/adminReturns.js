@@ -18,7 +18,7 @@ router.get("/", async (req, res) => {
 
 // Update return or cancellation status
 router.patch("/:id", async (req, res) => {
-  const { status, returnStatus, returnReason } = req.body;
+  const { status, returnStatus, returnReason } = req.body || {};
 
   try {
     const updated = await updateReturnStatus(req.params.id, {

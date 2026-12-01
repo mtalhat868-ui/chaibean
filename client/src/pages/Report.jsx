@@ -10,6 +10,7 @@ import Button from "../components/ui/Button";
 import Select from "../components/ui/Select";
 import { apiRequest } from "../lib/apiClient";
 import { usePageMeta } from "../lib/usePageMeta";
+import { CAFE_CONFIG } from "../lib/cafeConfig";
 
 const REPORT_CATEGORIES = [
   "Service Quality",
@@ -68,7 +69,7 @@ export default function Report() {
     }
 
     if (formData.customerPhone && !/^[0-9+\-\s()]{7,20}$/.test(formData.customerPhone.trim())) {
-      errs.customerPhone = "Please enter a valid phone number (e.g. +92 300 1234567).";
+      errs.customerPhone = `Please enter a valid phone number (e.g. ${CAFE_CONFIG.phone}).`;
     }
 
     if (!REPORT_CATEGORIES.includes(formData.category)) {
@@ -255,7 +256,7 @@ export default function Report() {
                     type="tel"
                     value={formData.customerPhone}
                     onChange={(e) => handleChange("customerPhone", e.target.value)}
-                    placeholder="+92 300 1234567"
+                    placeholder={CAFE_CONFIG.phone}
                     className={`w-full rounded-2xl border px-4 py-3 text-sm focus:outline-none focus:ring-2 dark:bg-[#0D0906] ${
                       clientErrors.customerPhone
                         ? "border-rose-500 focus:ring-rose-500/20"

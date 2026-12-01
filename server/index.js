@@ -94,9 +94,12 @@ if (rawTrustProxy === "false" || rawTrustProxy === "0") {
 }
 app.set("trust proxy", trustProxySetting);
 
-// Enforce HTTPS in production behind reverse proxy
+// Enforce HTTPS in production behind reverse proxy (exempt health checks)
 if (process.env.NODE_ENV === "production") {
   app.use((req, res, next) => {
+    if (req.path === "/health" || req.path === "/api/health") {
+      return next();
+    }
     if (!req.secure && req.headers["x-forwarded-proto"] !== "https") {
       return res.redirect(301, `https://${req.headers.host}${req.originalUrl}`);
     }
