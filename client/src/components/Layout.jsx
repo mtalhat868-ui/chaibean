@@ -2,7 +2,7 @@
 // Page shell: Navbar on top, page content in the middle, Footer at the bottom.
 // Also owns the dark / light theme choice.
 import { useState, useEffect } from "react";
-import { Outlet, ScrollRestoration } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 
@@ -21,11 +21,24 @@ function getInitialDark() {
 
 export default function Layout() {
   const [dark, setDark] = useState(getInitialDark);
+  const { pathname, hash } = useLocation();
 
   // Add or remove the "dark" class on the page when the theme changes.
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
   }, [dark]);
+
+  // Ensure every page navigation or reload starts at the top hero section (unless targeting a specific #hash)
+  useEffect(() => {
+    if (hash) {
+      const target = document.querySelector(hash);
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname, hash]);
 
   // Called by the Navbar toggle. Saves only when the visitor chooses.
   function toggleDark() {
@@ -45,7 +58,6 @@ export default function Layout() {
         <Outlet />
       </main>
       <Footer />
-      <ScrollRestoration />
     </div>
   );
 }

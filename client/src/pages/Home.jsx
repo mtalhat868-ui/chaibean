@@ -1,18 +1,20 @@
 // =================================================================================================
-// [COMMIT] feat(home): Complete Hero Product Showcase, Enhanced 10-Bean Background Float,
-//           Artisanal Dual-Craft Duel, Coffeehouse Devotee Journal & Non-Overlapping Concierge
+// [COMMIT] fix(home): Responsive hero showcase, non-overlapping product selector & bean layer fixes
 // RATIONALE:
-//   1. Square-proportioned cohesive hero showcase matching both the hover card and the 4 selector cards.
-//   2. 10 peripheral floating coffee beans strictly layered in background (z-0) with multiple float speeds.
-//   3. Distinctive "Two Crafts · One Hearth" exhibition with calibrated extraction & simmering micro-specs.
-//   4. Redesigned "Loved by Devotees" as an authentic Coffeehouse Devotee Journal with spotlight patrons.
-//   5. Resolved all logo and text overlaps in Section 7 with .field-icon-input and custom TimePicker.
-//   6. Elevated "Hours of Warmth & Sanctuary" with live open/closed ticker and unified iconography.
-//   7. 100% responsive across mobile, tablet, laptop, and desktop.
+//   1. The four product thumbnails now live in a 4-column grid that always fits inside the right
+//      column, so the large showcase image can never hide them (no more overflow behind it).
+//   2. The selected thumbnail is highlighted with a border, glow and a small lift instead of a
+//      scale transform, so it never overlaps its neighbours. All four stay equal-sized squares.
+//   3. Smooth transitions for thumbnail state changes and for the swapped hero content.
+//   4. Hero is fully responsive: stacked on mobile/tablet, three-column on large desktops (xl+).
+//   5. Floating beans: rotation moved to an inner wrapper (an inline transform on the outer element
+//      overrode the Tailwind scale utilities) and invalid scale-* classes replaced with valid ones.
+//   6. Invalid `scale-108` utilities in the menu and moodboard sections replaced with `scale-[1.08]`.
 // =================================================================================================
 
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { apiFetch } from "../lib/mediaUrl";
 import { motion, AnimatePresence } from "motion/react";
 import AOS from "aos";
 import "aos/dist/aos.css";
@@ -20,13 +22,11 @@ import "aos/dist/aos.css";
 import {
   Coffee,
   Leaf,
-  Calendar,
   Clock,
   MapPin,
   CheckCircle2,
   User,
   Phone,
-  Users,
   ShieldCheck,
   Star,
   Info,
@@ -42,7 +42,10 @@ import {
 } from "lucide-react";
 
 import TimePicker from "../components/TimePicker";
+import DatePicker from "../components/DatePicker";
+import Select from "../components/ui/Select";
 import { sanitizeBooking, validateBooking } from "../lib/bookingValidation";
+import { handleImageFallback, getFallbackImage } from "../lib/imagePlaceholders";
 
 // -------------------------------------------------------------------------------------------------
 // [DATA] Glacé Reference 4-Drink Collection (Matched to MongoDB Seed Model)
@@ -249,23 +252,23 @@ const COMPANION_PATRONS = [
   },
 ];
 
-// SVG Floating Coffee Bean Component with 3D Depth
+// Decorative floating coffee bean. Rotation lives on the inner element so that it never
+// overrides the Tailwind scale / animation transforms applied to the outer wrapper.
 function FloatingBean({ className = "", blur = "blur-none", rotation = 0 }) {
   return (
-    <div
-      style={{ transform: `rotate(${rotation}deg)` }}
-      className={`pointer-events-none select-none ${blur} ${className}`}
-    >
-      <svg width="42" height="28" viewBox="0 0 42 28" fill="none" className="drop-shadow-lg">
-        <ellipse cx="21" cy="14" rx="20" ry="13" fill="#381d11" stroke="#5a2f1c" strokeWidth="1.5" />
-        <path
-          d="M6 14 C14 11 18 17 21 14 C24 11 28 17 36 14"
-          stroke="#1a0b06"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-        />
-        <ellipse cx="21" cy="14" rx="16" ry="9" fill="#29140b" opacity="0.6" />
-      </svg>
+    <div className={`pointer-events-none select-none ${blur} ${className}`}>
+      <div style={{ transform: `rotate(${rotation}deg)` }}>
+        <svg width="42" height="28" viewBox="0 0 42 28" fill="none" className="drop-shadow-lg">
+          <ellipse cx="21" cy="14" rx="20" ry="13" fill="#381d11" stroke="#5a2f1c" strokeWidth="1.5" />
+          <path
+            d="M6 14 C14 11 18 17 21 14 C24 11 28 17 36 14"
+            stroke="#1a0b06"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+          <ellipse cx="21" cy="14" rx="16" ry="9" fill="#29140b" opacity="0.6" />
+        </svg>
+      </div>
     </div>
   );
 }
@@ -289,6 +292,7 @@ export default function Home() {
   const [errors, setErrors] = useState({});
   const [bookingStatus, setBookingStatus] = useState("idle");
   const [bookingFeedback, setBookingFeedback] = useState(null);
+  const [submitError, setSubmitError] = useState("");
 
   const activeDrink = GLACE_DRINKS[activeDrinkIndex];
 
@@ -301,13 +305,13 @@ export default function Home() {
     let active = true;
     async function loadMenu() {
       try {
-        const res = await fetch("/api/menu");
+        const res = await apiFetch("/api/menu");
         if (!res.ok) throw new Error("Backend menu offline");
         const data = await res.json();
         if (active && Array.isArray(data) && data.length > 0) {
           const enriched = data.map((item, idx) => ({
             ...item,
-            image: item.image || FALLBACK_SPECIALTIES[idx % FALLBACK_SPECIALTIES.length].image,
+            image: item.image || FALLBACK_SPECIALTIES[idx % FALLBACK_SPECIALTIES.length].image || getFallbackImage(item.name || item.category),
             notes: item.description || "Artisanal recipe prepared fresh on order.",
           }));
           setMenuItems(enriched);
@@ -368,20 +372,25 @@ export default function Home() {
 
     setBookingStatus("loading");
     setBookingFeedback(null);
+    setSubmitError("");
 
     try {
-      const res = await fetch("/api/bookings", {
+      const res = await apiFetch("/api/bookings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
-      if (!res.ok) throw new Error(data.message || "Failed to confirm booking.");
+      if (!res.ok) throw new Error(data.message || "Failed to confirm table booking.");
 
       setBookingStatus("success");
       setBookingFeedback({
-        id: data._id ? String(data._id).slice(-6).toUpperCase() : `CB-${Math.random().toString(36).substring(2, 7).toUpperCase()}`,
+        id: data.booking?._id
+          ? String(data.booking._id).slice(-6).toUpperCase()
+          : data._id
+          ? String(data._id).slice(-6).toUpperCase()
+          : `CB-${Math.random().toString(36).substring(2, 7).toUpperCase()}`,
         name: payload.name,
         date: payload.date,
         time: payload.time,
@@ -389,18 +398,9 @@ export default function Home() {
       });
       setForm({ name: "", phone: "", date: "", time: "19:00", guests: 2, note: "", _gotcha: "" });
       setErrors({});
-    } catch {
-      // Local fallback confirmation if backend is disconnected
-      setBookingStatus("success");
-      setBookingFeedback({
-        id: `CB-${Math.random().toString(36).substring(2, 7).toUpperCase()}`,
-        name: payload.name,
-        date: payload.date,
-        time: payload.time,
-        guests: payload.guests,
-      });
-      setForm({ name: "", phone: "", date: "", time: "19:00", guests: 2, note: "", _gotcha: "" });
-      setErrors({});
+    } catch (err) {
+      setBookingStatus("error");
+      setSubmitError(err.message || "Could not reach the booking service. Please try again or call the cafe.");
     }
   };
 
@@ -412,21 +412,19 @@ export default function Home() {
   return (
     <div className="relative w-full overflow-hidden transition-colors duration-300">
       {/* ========================================================================================= */}
-      {/* SECTION 1: GLACÉ PINTEREST 3-COLUMN HERO SECTION (pin.it/Y5PJhnIz6)                       */}
+      {/* SECTION 1: HERO PRODUCT SHOWCASE (stacked on mobile/tablet, three columns on xl+)         */}
       {/* ========================================================================================= */}
-      <section className="relative flex min-h-[92vh] w-full items-center justify-between overflow-hidden px-6 pt-28 pb-14 sm:px-10 lg:px-16">
+      <section className="relative flex min-h-[92vh] w-full items-center overflow-hidden px-5 pt-28 pb-14 sm:px-10 xl:px-16">
         {/* Ambient Subtle Radial Glow */}
         <div
-          className="pointer-events-none absolute inset-0 transition-opacity duration-700"
+          className="pointer-events-none absolute inset-0 transition-all duration-700"
           style={{
             background: `radial-gradient(circle at 50% 50%, ${activeDrink.accentGlow}, transparent 65%)`,
           }}
         />
 
-        {/* ------------------------------------------------------------------------------------- */}
-        {/* Giant Watermark Typography Running Horizontally Across Canvas (Strictly Background)   */}
-        {/* ------------------------------------------------------------------------------------- */}
-        <div className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 overflow-hidden text-center select-none z-0">
+        {/* Giant Watermark Typography (strictly background) */}
+        <div className="pointer-events-none absolute inset-x-0 top-1/2 z-0 -translate-y-1/2 select-none overflow-hidden text-center">
           <AnimatePresence mode="wait">
             <motion.h2
               key={activeDrink.id}
@@ -434,18 +432,15 @@ export default function Home() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -30 }}
               transition={{ duration: 0.6 }}
-              className="font-display text-[11vw] font-bold tracking-wider uppercase whitespace-nowrap text-amber-950/[0.04] dark:text-white/[0.05]"
+              className="font-display text-[14vw] font-bold uppercase tracking-wider whitespace-nowrap text-amber-950/[0.04] sm:text-[11vw] dark:text-white/[0.05]"
             >
               {activeDrink.watermark}
             </motion.h2>
           </AnimatePresence>
         </div>
 
-        {/* ------------------------------------------------------------------------------------- */}
-        {/* ENHANCED 10 FLOATING BEANS: STRICTLY BACKGROUND (z-0), Safe Peripheral Coordinates   */}
-        {/* NEVER overlaps titles, text, buttons, price tags, or interactive elements.            */}
-        {/* ------------------------------------------------------------------------------------- */}
-        <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none">
+        {/* Floating beans: strictly background (z-0), peripheral coordinates only */}
+        <div className="pointer-events-none absolute inset-0 z-0 select-none overflow-hidden">
           {/* Top-Left Outer Gutter */}
           <FloatingBean
             className="animate-float-gentle absolute left-3 top-8 scale-100 opacity-70"
@@ -459,12 +454,12 @@ export default function Home() {
           />
           {/* Bottom-Left Far Edge */}
           <FloatingBean
-            className="animate-float-reverse absolute -left-4 bottom-12 scale-120 opacity-65"
+            className="animate-float-reverse absolute -left-4 bottom-12 scale-[1.2] opacity-65"
             blur="blur-[2.5px]"
             rotation={40}
           />
           <FloatingBean
-            className="animate-float-gentle absolute left-14 bottom-4 scale-80 opacity-50"
+            className="animate-float-gentle absolute left-14 bottom-4 scale-[0.8] opacity-50"
             blur="blur-[1.5px]"
             rotation={-10}
           />
@@ -475,7 +470,7 @@ export default function Home() {
             rotation={-35}
           />
           <FloatingBean
-            className="animate-float-reverse absolute right-14 top-28 scale-85 opacity-55"
+            className="animate-float-reverse absolute right-14 top-28 scale-[0.85] opacity-55"
             blur="blur-[2px]"
             rotation={25}
           />
@@ -492,7 +487,7 @@ export default function Home() {
           />
           {/* Distant Background Beans Far Behind Center Stage */}
           <FloatingBean
-            className="animate-float-reverse absolute left-[45%] top-10 scale-80 opacity-25"
+            className="animate-float-reverse absolute left-[45%] top-10 scale-[0.8] opacity-25"
             blur="blur-[3px]"
             rotation={60}
           />
@@ -503,12 +498,10 @@ export default function Home() {
           />
         </div>
 
-        {/* ------------------------------------------------------------------------------------- */}
-        {/* HERO THREE-COLUMN STAGE: STRICTLY FOREGROUND (z-20)                                   */}
-        {/* ------------------------------------------------------------------------------------- */}
-        <div className="relative z-20 mx-auto grid w-full max-w-7xl items-center grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Left Column: Title, Description, Price & Order Button (4 cols) */}
-          <div className="lg:col-span-4 text-center lg:text-left">
+        {/* Hero stage: strictly foreground (z-20) */}
+        <div className="relative z-20 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 xl:grid-cols-12 xl:gap-12">
+          {/* Left Column: Title, Description, Price & Order Button */}
+          <div className="min-w-0 text-center xl:col-span-4 xl:text-left">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeDrink.id}
@@ -517,19 +510,17 @@ export default function Home() {
                 exit={{ opacity: 0, x: 25 }}
                 transition={{ duration: 0.4 }}
               >
-                {/* Title in Fashion Serif */}
-                <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-normal leading-[1.15] text-stone-900 dark:text-[#EDE8DF]">
+                <h1 className="font-display text-4xl font-normal leading-[1.15] text-stone-900 sm:text-5xl 2xl:text-6xl dark:text-[#EDE8DF]">
                   {activeDrink.title}
                 </h1>
 
-                {/* Description */}
-                <p className="mt-5 text-sm sm:text-base leading-relaxed text-stone-600 dark:text-[#9A8878] max-w-md mx-auto lg:mx-0">
+                <p className="mx-auto mt-5 max-w-md text-sm leading-relaxed text-stone-600 sm:text-base xl:mx-0 dark:text-[#9A8878]">
                   {activeDrink.desc}
                 </p>
 
-                {/* Price Tag synchronized with MongoDB */}
-                <div className="mt-5 flex items-center justify-center lg:justify-start gap-2.5">
-                  <span className="text-xs uppercase font-bold tracking-wider text-stone-500 dark:text-[#5C504A]">
+                {/* Price tag synchronized with MongoDB */}
+                <div className="mt-5 flex items-center justify-center gap-2.5 xl:justify-start">
+                  <span className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-[#5C504A]">
                     Live Price:
                   </span>
                   <span className="font-display text-2xl font-bold text-amber-700 dark:text-[#C8956A]">
@@ -538,7 +529,7 @@ export default function Home() {
                 </div>
 
                 {/* Action Buttons */}
-                <div className="mt-8 flex items-center justify-center lg:justify-start gap-3">
+                <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 xl:justify-start">
                   <button
                     type="button"
                     onClick={() => handleOrderDrink(activeDrink)}
@@ -559,8 +550,8 @@ export default function Home() {
             </AnimatePresence>
           </div>
 
-          {/* Center Column: Cohesive Square Product Showcase with Direct Hover Overlay (4 cols) */}
-          <div className="lg:col-span-4 flex items-center justify-center relative">
+          {/* Center Column: Square product showcase with hover overlay */}
+          <div className="relative flex min-w-0 items-center justify-center xl:col-span-4">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeDrink.id}
@@ -568,26 +559,31 @@ export default function Home() {
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: -15 }}
                 transition={{ type: "spring", stiffness: 280, damping: 26 }}
-                className="group relative z-20 w-full max-w-[340px] sm:max-w-[380px] aspect-square rounded-[2.5rem] border border-amber-900/15 dark:border-white/[0.08] overflow-hidden cursor-pointer shadow-2xl transition-all duration-300 hover:border-amber-700 dark:hover:border-gold"
+                className="group relative z-20 aspect-square w-full max-w-[320px] cursor-pointer overflow-hidden rounded-[2.5rem] border border-amber-900/15 shadow-2xl transition-colors duration-300 hover:border-amber-700 sm:max-w-[380px] md:max-w-[420px] xl:max-w-full dark:border-white/[0.08] dark:hover:border-gold"
                 onClick={() => handleOrderDrink(activeDrink)}
                 title="Click to order this handcrafted drink"
               >
-                {/* Ambient soft glow behind cup – centered absolutely */}
+                {/* Ambient soft glow behind cup */}
                 <div
                   style={{ background: activeDrink.accentGlow }}
-                  className="pointer-events-none absolute inset-0 m-auto h-60 w-60 rounded-full blur-3xl opacity-75 z-[1]"
+                  className="pointer-events-none absolute inset-0 z-[1] m-auto h-60 w-60 rounded-full opacity-75 blur-3xl"
                 />
 
-                {/* Product image – fills full circular container edge-to-edge */}
+                {/* Product image: fills the square edge-to-edge */}
                 <img
                   src={activeDrink.image}
                   alt={activeDrink.title}
-                  className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-110 z-[2]"
+                  width="420"
+                  height="420"
+                  fetchPriority="high"
+                  referrerPolicy="no-referrer"
+                  onError={(e) => handleImageFallback(e, `${activeDrink.title} ${activeDrink.category}`)}
+                  className="absolute inset-0 z-[2] h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-110"
                 />
 
-                {/* Direct Beautiful Modern Overlay on Product Image */}
-                <div className="absolute inset-0 z-[3] flex flex-col items-center justify-center gap-2.5 bg-gradient-to-t from-black/85 via-black/50 to-black/25 opacity-0 backdrop-blur-[3px] transition-all duration-300 group-hover:opacity-100 p-6 text-center">
-                  <span className="text-[10px] uppercase font-bold tracking-[0.25em] text-gold">
+                {/* Hover overlay */}
+                <div className="absolute inset-0 z-[3] flex flex-col items-center justify-center gap-2.5 bg-gradient-to-t from-black/85 via-black/50 to-black/25 p-6 text-center opacity-0 backdrop-blur-[3px] transition-opacity duration-300 group-hover:opacity-100">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-gold">
                     {activeDrink.category}
                   </span>
                   <h4 className="font-display text-xl font-bold text-white">
@@ -612,8 +608,8 @@ export default function Home() {
             </AnimatePresence>
           </div>
 
-          {/* Right Column: Subtitle, Secondary Description & 4-Card Selector (4 cols) */}
-          <div className="lg:col-span-4 flex flex-col items-center lg:items-end text-center lg:text-right">
+          {/* Right Column: Subtitle, secondary description & 4-card selector */}
+          <div className="flex min-w-0 flex-col items-center text-center xl:col-span-4 xl:items-end xl:text-right">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeDrink.id}
@@ -623,22 +619,26 @@ export default function Home() {
                 transition={{ duration: 0.4 }}
                 className="max-w-md"
               >
-                {/* Italic Secondary Headline */}
-                <h3 className="font-display italic text-2xl sm:text-3xl text-stone-900 dark:text-[#EDE8DF]">
+                <h3 className="font-display text-2xl italic text-stone-900 sm:text-3xl dark:text-[#EDE8DF]">
                   {activeDrink.subTitle}
                 </h3>
 
-                {/* Secondary Description */}
-                <p className="mt-3 text-xs sm:text-sm leading-relaxed text-stone-600 dark:text-[#9A8878]">
+                <p className="mt-3 text-xs leading-relaxed text-stone-600 sm:text-sm dark:text-[#9A8878]">
                   {activeDrink.subDesc}
                 </p>
               </motion.div>
             </AnimatePresence>
 
-            {/* --------------------------------------------------------------------------------- */}
-            {/* Matching Square-Styled 4 Drink Cards Selector                                     */}
-            {/* --------------------------------------------------------------------------------- */}
-            <div className="mt-8 flex items-center gap-3">
+            {/* ------------------------------------------------------------------------------- */}
+            {/* 4-product selector: equal square cells in a grid that always fits its column.   */}
+            {/* The selected card is highlighted (border, glow, lift) and never scaled, so it   */}
+            {/* cannot cover its neighbours or the showcase image.                              */}
+            {/* ------------------------------------------------------------------------------- */}
+            <div
+              role="group"
+              aria-label="Choose a drink"
+              className="mt-8 grid w-full max-w-sm grid-cols-4 gap-3 sm:max-w-md sm:gap-4"
+            >
               {GLACE_DRINKS.map((drink, idx) => {
                 const isSelected = idx === activeDrinkIndex;
                 return (
@@ -646,32 +646,41 @@ export default function Home() {
                     key={drink.id}
                     type="button"
                     onClick={() => setActiveDrinkIndex(idx)}
+                    onMouseEnter={() => setActiveDrinkIndex(idx)}
+                    onFocus={() => setActiveDrinkIndex(idx)}
                     aria-label={`Select ${drink.title}`}
-                    className={`group relative flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center overflow-hidden rounded-2xl border transition-all duration-300 ${
+                    aria-pressed={isSelected}
+                    className={`group relative aspect-square w-full overflow-hidden rounded-2xl border-2 transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 ${
                       isSelected
-                        ? "border-amber-700 ring-2 ring-amber-600/30 shadow-[0_4px_20px_rgba(180,100,30,0.2)] scale-105 bg-amber-50 dark:border-gold dark:shadow-[0_0_20px_rgba(212,162,74,0.35)] dark:bg-white/[0.08]"
-                        : "border-amber-900/15 bg-white/60 hover:border-amber-600 hover:bg-white dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-white/30 dark:hover:bg-white/[0.06]"
+                        ? "-translate-y-1 border-amber-700 shadow-[0_8px_24px_rgba(180,100,30,0.3)] dark:border-gold dark:shadow-[0_0_22px_rgba(212,162,74,0.4)]"
+                        : "border-transparent opacity-75 hover:-translate-y-0.5 hover:border-amber-600/60 hover:opacity-100 dark:hover:border-white/30"
                     }`}
                   >
-                    {/* Thumbnail of Drink Cup */}
                     <img
                       src={drink.thumb}
                       alt={drink.title}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      onError={(e) => handleImageFallback(e, `${drink.title} ${drink.category}`)}
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                     />
-                    <div className="pointer-events-none absolute inset-0 bg-black/20" />
+                    <div
+                      className={`pointer-events-none absolute inset-0 bg-black transition-opacity duration-300 ${
+                        isSelected ? "opacity-0" : "opacity-20 group-hover:opacity-0"
+                      }`}
+                    />
                   </button>
                 );
               })}
             </div>
 
-            {/* Minimalist Social Icons Bottom-Right */}
+            {/* Minimalist Social Icons */}
             <div className="mt-8 flex items-center gap-4 text-xs text-stone-500 dark:text-[#5C504A]">
               <a
                 href="https://instagram.com"
                 target="_blank"
                 rel="noreferrer"
-                className="hover:text-amber-800 transition-colors dark:hover:text-gold"
+                className="transition-colors hover:text-amber-800 dark:hover:text-gold"
                 aria-label="Instagram"
               >
                 <svg
@@ -693,7 +702,7 @@ export default function Home() {
                 href="https://pinterest.com"
                 target="_blank"
                 rel="noreferrer"
-                className="hover:text-amber-800 transition-colors font-bold text-sm dark:hover:text-gold"
+                className="text-sm font-bold transition-colors hover:text-amber-800 dark:hover:text-gold"
                 aria-label="Pinterest"
               >
                 P
@@ -840,7 +849,9 @@ export default function Home() {
                     src={item.image}
                     alt={item.name}
                     loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-108"
+                    referrerPolicy="no-referrer"
+                    onError={(e) => handleImageFallback(e, `${item.name} ${item.category}`)}
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.08]"
                   />
                   <div className="absolute right-3.5 top-3.5 rounded-full bg-gradient-to-r from-amber-700 to-amber-900 px-3.5 py-1 text-xs font-bold text-white shadow dark:from-gold dark:to-caramel dark:text-espresso">
                     Rs {item.price}
@@ -1041,7 +1052,9 @@ export default function Home() {
                   src={tile.image}
                   alt={tile.title}
                   loading="lazy"
-                  className="h-full min-h-[240px] w-full object-cover transition-transform duration-700 group-hover:scale-108"
+                  referrerPolicy="no-referrer"
+                  onError={(e) => handleImageFallback(e, `sanctuary ${tile.title}`)}
+                  className="h-full min-h-[240px] w-full object-cover transition-transform duration-700 group-hover:scale-[1.08]"
                 />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent opacity-85" />
                 <div className="absolute left-5 top-5 rounded-full border border-white/20 bg-black/70 px-3.5 py-1 text-xs font-semibold text-gold backdrop-blur-md">
@@ -1058,7 +1071,7 @@ export default function Home() {
       </section>
 
       {/* ========================================================================================= */}
-      {/* SECTION 6: REDESIGNED "LOVED BY DEVOTEES" (Coffeehouse Devotee Journal)                   */}
+      {/* SECTION 6: "LOVED BY DEVOTEES" (Coffeehouse Devotee Journal)                              */}
       {/* ========================================================================================= */}
       <section className="border-t border-amber-900/10 bg-[#F5EDE1] px-6 py-20 transition-colors dark:border-white/[0.05] dark:bg-[#13100C]">
         <div className="mx-auto max-w-7xl">
@@ -1106,6 +1119,11 @@ export default function Home() {
                   <img
                     src={SPOTLIGHT_PATRON.avatar}
                     alt={SPOTLIGHT_PATRON.name}
+                    width="48"
+                    height="48"
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    onError={(e) => handleImageFallback(e, "avatar")}
                     className="h-12 w-12 rounded-full object-cover border-2 border-amber-700/40 dark:border-gold/50 shadow"
                   />
                   <div>
@@ -1155,6 +1173,11 @@ export default function Home() {
                       <img
                         src={patron.avatar}
                         alt={patron.name}
+                        width="36"
+                        height="36"
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        onError={(e) => handleImageFallback(e, "avatar")}
                         className="h-9 w-9 rounded-full object-cover border border-amber-700/30"
                       />
                       <div>
@@ -1179,7 +1202,7 @@ export default function Home() {
       </section>
 
       {/* ========================================================================================= */}
-      {/* SECTION 7: LUXURY TABLE CONCIERGE (No Overlapping Logos, .field-icon-input & TimePicker)    */}
+      {/* SECTION 7: LUXURY TABLE CONCIERGE (.field-icon-input & TimePicker)                        */}
       {/* ========================================================================================= */}
       <section
         id="reservation-section"
@@ -1309,6 +1332,11 @@ export default function Home() {
 
                 {/* Right Panel: Modern Interactive Form with Custom TimePicker (7 cols) */}
                 <div className="lg:col-span-7 p-6 sm:p-10">
+                  {submitError && (
+                    <div className="mb-5 rounded-2xl border border-rose-500/20 bg-rose-500/10 p-4 text-xs font-medium text-rose-700 dark:text-rose-400">
+                      <p>{submitError}</p>
+                    </div>
+                  )}
                   <form onSubmit={handleBookingSubmit} noValidate className="space-y-5">
                     {/* Bot Honeypot */}
                     <input
@@ -1339,7 +1367,7 @@ export default function Home() {
                             required
                             value={form.name}
                             onChange={handleFormChange}
-                            placeholder="e.g. Talha Khan"
+                            placeholder="e.g. Tariq Khan"
                             className="field-icon-input"
                           />
                         </div>
@@ -1379,16 +1407,14 @@ export default function Home() {
                         >
                           Date *
                         </label>
-                        <div className="relative mt-2 flex items-center">
-                          <Calendar className="pointer-events-none absolute left-4 h-5 w-5 text-amber-700 dark:text-[#C8956A] shrink-0 z-10" />
-                          <input
+                        <div className="mt-2">
+                          <DatePicker
                             id="home-date"
-                            name="date"
-                            type="date"
-                            required
                             value={form.date}
-                            onChange={handleFormChange}
-                            className="field-icon-input [color-scheme:light] dark:[color-scheme:dark]"
+                            onChange={(val) =>
+                              handleFormChange({ target: { name: "date", value: val } })
+                            }
+                            error={errors.date}
                           />
                         </div>
                         {errors.date && <p className="mt-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400">{errors.date}</p>}
@@ -1441,21 +1467,18 @@ export default function Home() {
                             </button>
                           );
                         })}
-                        <div className="relative ml-1 flex items-center">
-                          <Users className="pointer-events-none absolute left-3 h-4 w-4 text-stone-400" />
-                          <select
-                            value={form.guests}
-                            onChange={handleFormChange}
-                            name="guests"
+                        <div className="ml-1 min-w-[140px]">
+                          <Select
+                            value={String(form.guests)}
+                            onChange={(val) =>
+                              handleFormChange({ target: { name: "guests", value: val } })
+                            }
                             aria-label="Party Size Custom"
-                            className="h-10 rounded-2xl border border-amber-900/15 bg-stone-50/80 pl-9 pr-6 text-xs font-medium text-stone-800 outline-none dark:border-white/[0.07] dark:bg-[#130703] dark:text-[#EDE8DF]"
-                          >
-                            {[1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 16].map((num) => (
-                              <option key={num} value={num}>
-                                {num} {num === 1 ? "Guest" : "Guests"}
-                              </option>
-                            ))}
-                          </select>
+                            options={[1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 16].map((num) => ({
+                              value: String(num),
+                              label: `${num} ${num === 1 ? "Guest" : "Guests"}`,
+                            }))}
+                          />
                         </div>
                       </div>
                       {errors.guests && <p className="mt-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400">{errors.guests}</p>}
@@ -1507,7 +1530,7 @@ export default function Home() {
       </section>
 
       {/* ========================================================================================= */}
-      {/* SECTION 8: HOURS OF WARMTH & CAFE SANCTUARY (Polished Layout & Clear Spacing)             */}
+      {/* SECTION 8: HOURS OF WARMTH & CAFE SANCTUARY                                               */}
       {/* ========================================================================================= */}
       <section className="border-t border-amber-900/10 bg-[#F4EDE2] px-6 py-16 transition-colors dark:border-white/[0.06] dark:bg-[#13100C]">
         <div className="mx-auto max-w-7xl">
@@ -1615,6 +1638,7 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => setSelectedItem(null)}
+                aria-label="Close"
                 className="absolute right-4 top-4 rounded-full p-1 text-stone-500 hover:bg-stone-100 hover:text-stone-900 dark:text-[#7A6A5A] dark:hover:bg-white/10 dark:hover:text-cream"
               >
                 <X className="h-5 w-5" />
@@ -1638,6 +1662,11 @@ export default function Home() {
                 <img
                   src={selectedItem.image}
                   alt={selectedItem.name}
+                  width="480"
+                  height="270"
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  onError={(e) => handleImageFallback(e, `${selectedItem.name} ${selectedItem.category}`)}
                   className="h-full w-full object-cover"
                 />
               </div>

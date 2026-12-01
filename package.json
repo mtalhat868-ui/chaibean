@@ -1,0 +1,9 @@
+{
+  "name": "chaibean-root",
+  "private": true,
+  "scripts": {
+    "lint:client": "npm --prefix client run lint",
+    "build:client": "npm --prefix client run build",
+    "test:server": "npm --prefix server test"
+  }
+}

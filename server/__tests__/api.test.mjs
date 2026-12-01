@@ -1,0 +1,768 @@
+import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import request from "supertest";
+import { createRequire } from "module";
+
+const require = createRequire(import.meta.url);
+process.env.NODE_ENV = "test";
+process.env.DEMO_MODE = "true";
+const mongoose = require("mongoose");
+const bcrypt = require("bcryptjs");
+const { app, server } = require("../index");
+const { signToken } = require("../middleware/requireAdmin");
+const { isBcryptHash, getPasswordHash, authenticateAdminCredentials } = require("../services/passwordStore");
+const AdminProfile = require("../models/AdminProfile");
+const Order = require("../models/Order");
+const Booking = require("../models/Booking");
+const Report = require("../models/Report");
+const RevokedToken = require("../models/RevokedToken");
+const LockoutState = require("../models/LockoutState");
+const AuditLog = require("../models/AuditLog");
+
+async function withMockedDb(overrides, fn) {
+  const origReady = mongoose.connection.readyState;
+  const origRevokedFind = RevokedToken.findOne;
+  const origAdminFind = AdminProfile.findOne;
+  const origLockUpdate = LockoutState.findOneAndUpdate;
+  const origLockDelete = LockoutState.deleteOne;
+  const origAuditCreate = AuditLog.create;
+
+  try {
+    Object.defineProperty(mongoose.connection, "readyState", { value: 1, configurable: true, writable: true });
+    RevokedToken.findOne = () => Promise.resolve(null);
+    AdminProfile.findOne = () => ({
+      sort: () => ({
+        select: () => ({ lean: () => Promise.resolve(null) }),
+      }),
+    });
+    LockoutState.findOneAndUpdate = () => Promise.resolve(null);
+    LockoutState.deleteOne = () => Promise.resolve({ deletedCount: 0 });
+    AuditLog.create = () => Promise.resolve(null);
+
+    if (overrides) await overrides();
+    return await fn();
+  } finally {
+    RevokedToken.findOne = origRevokedFind;
+    AdminProfile.findOne = origAdminFind;
+    LockoutState.findOneAndUpdate = origLockUpdate;
+    LockoutState.deleteOne = origLockDelete;
+    AuditLog.create = origAuditCreate;
+    Object.defineProperty(mongoose.connection, "readyState", { value: origReady, configurable: true, writable: true });
+  }
+}
+
+describe("ChaiBean API Automated Security & Logic Test Suite", () => {
+  let validAdminToken;
+
+  beforeAll(() => {
+    process.env.NODE_ENV = "test";
+    process.env.DEMO_MODE = "true";
+    const session = signToken("Talha");
+    validAdminToken = session.token;
+  });
+
+  afterAll(() => {
+    if (server && server.close) {
+      server.close();
+    }
+  });
+
+  describe("Public Health & Informational Endpoints", () => {
+    it("GET / returns 200 with API status and database state", async () => {
+      const res = await request(app).get("/");
+      expect(res.status).toBe(200);
+      expect(res.body.name).toBe("ChaiBean Artisan API");
+      expect(res.body.status).toBe("running");
+    });
+
+    it("GET /api/health returns 200 with operational status", async () => {
+      const res = await request(app).get("/api/health");
+      expect(res.status).toBe(200);
+      expect(res.body.status).toBe("ok");
+    });
+
+    it("GET /api/menu returns array of items with cache headers", async () => {
+      const res = await request(app).get("/api/menu");
+      expect(res.status).toBe(200);
+      expect(Array.isArray(res.body)).toBe(true);
+      expect(res.headers["cache-control"]).toBeDefined();
+    });
+
+    it("Rejects disallowed CORS origin with HTTP 403", async () => {
+      const res = await request(app)
+        .get("/api/health")
+        .set("Origin", "http://unauthorized-origin.com");
+      expect(res.status).toBe(403);
+      expect(res.body.message).toMatch(/cors|not permitted/i);
+    });
+  });
+
+  describe("Public Input Validation & Anti-Spam Mechanisms", () => {
+    it("POST /api/bookings rejects past reservation dates", async () => {
+      const res = await request(app)
+        .post("/api/bookings")
+        .send({
+          name: "Test Customer",
+          phone: "+92 300 1234567",
+          date: "2020-01-01",
+          time: "19:00",
+          guests: 2,
+        });
+      expect(res.status).toBe(400);
+      expect(res.body.message).toMatch(/past/i);
+    });
+
+    it("POST /api/bookings rejects times outside operating hours (e.g. 03:00)", async () => {
+      const tomorrow = new Date(Date.now() + 24 * 3600000).toISOString().slice(0, 10);
+      const res = await request(app)
+        .post("/api/bookings")
+        .send({
+          name: "Test Customer",
+          phone: "+92 300 1234567",
+          date: tomorrow,
+          time: "03:00",
+          guests: 2,
+        });
+      expect(res.status).toBe(400);
+      expect(res.body.message).toMatch(/available between/i);
+    });
+
+    it("POST /api/bookings rejects honeypot spam traps silently with 201", async () => {
+      const tomorrow = new Date(Date.now() + 24 * 3600000).toISOString().slice(0, 10);
+      const res = await request(app)
+        .post("/api/bookings")
+        .send({
+          name: "Spam Bot",
+          phone: "+92 300 1234567",
+          date: tomorrow,
+          time: "19:00",
+          guests: 2,
+          _gotcha: "spam content",
+        });
+      expect(res.status).toBe(201);
+      expect(res.body.success).toBe(true);
+    });
+
+    it("POST /api/reports validates category whitelist and email format", async () => {
+      const res = await request(app)
+        .post("/api/reports")
+        .send({
+          customerName: "Patron",
+          customerEmail: "not-an-email",
+          category: "Invalid Category Here",
+          message: "Great coffee today!",
+        });
+      expect(res.status).toBe(400);
+      expect(res.body.message).toMatch(/category/i);
+    });
+
+    it("POST /api/reports discards honeypot spam silently with 201", async () => {
+      const res = await request(app)
+        .post("/api/reports")
+        .send({
+          customerName: "Spam Bot",
+          category: "General Feedback",
+          message: "Buy cheap products online",
+          _gotcha: "spam trap content",
+        });
+      expect(res.status).toBe(201);
+      expect(res.body.success).toBe(true);
+    });
+
+    it("GET /api/orders/:orderNumber returns safe fields only (no phone/email)", async () => {
+      const origReady = mongoose.connection.readyState;
+      const origFindOne = Order.findOne;
+      try {
+        Object.defineProperty(mongoose.connection, "readyState", { value: 1, configurable: true });
+        Order.findOne = () => ({
+          lean: () =>
+            Promise.resolve({
+              orderNumber: "CB-2026-101",
+              orderType: "dine-in",
+              status: "confirmed",
+              items: [{ name: "Kadak Chai", quantity: 2, price: 250 }],
+              subtotal: 500,
+              discountAmount: 0,
+              totalAmount: 500,
+              tableNumber: "Table 4",
+              customerPhone: "+923001234567",
+              customerEmail: "secret@example.com",
+              notes: "Private staff note",
+              messagesSent: [{ message: "Internal", sender: "Admin" }],
+              createdAt: new Date().toISOString(),
+            }),
+        });
+
+        const res = await request(app).get("/api/orders/CB-2026-101");
+        expect(res.status).toBe(200);
+        expect(res.body.orderNumber).toBe("CB-2026-101");
+        expect(res.body.status).toBeDefined();
+        expect(Array.isArray(res.body.items)).toBe(true);
+        expect(res.body.totalAmount).toBeDefined();
+        expect(res.body.tableNumber).toBeDefined();
+        expect(res.body.createdAt).toBeDefined();
+        // Ensure sensitive data is not leaked
+        expect(res.body.customerPhone).toBeUndefined();
+        expect(res.body.customerEmail).toBeUndefined();
+        expect(res.body.notes).toBeUndefined();
+        expect(res.body.messagesSent).toBeUndefined();
+      } finally {
+        Order.findOne = origFindOne;
+        Object.defineProperty(mongoose.connection, "readyState", { value: origReady, configurable: true });
+      }
+    });
+
+    it("GET /api/orders/:orderNumber returns 404 for unknown order number", async () => {
+      const origReady = mongoose.connection.readyState;
+      const origFindOne = Order.findOne;
+      try {
+        Object.defineProperty(mongoose.connection, "readyState", { value: 1, configurable: true });
+        Order.findOne = () => ({ lean: () => Promise.resolve(null) });
+
+        const res = await request(app).get("/api/orders/CB-2026-9999");
+        expect(res.status).toBe(404);
+        expect(res.body.message).toMatch(/could not find this order/i);
+      } finally {
+        Order.findOne = origFindOne;
+        Object.defineProperty(mongoose.connection, "readyState", { value: origReady, configurable: true });
+      }
+    });
+
+    it("GET /api/orders/:orderNumber returns 400 for malformed order number", async () => {
+      const res = await request(app).get("/api/orders/INVALID-FORMAT-123");
+      expect(res.status).toBe(400);
+      expect(res.body.message).toMatch(/invalid order number format/i);
+    });
+  });
+
+  describe("Admin Authentication & Authorization Guards", () => {
+    it("Rejects unauthenticated requests to protected endpoints with HTTP 401", async () => {
+      const res = await request(app).get("/api/admin/overview");
+      expect(res.status).toBe(401);
+      expect(res.body.code).toBe("AUTH_EXPIRED");
+      expect(res.headers["cache-control"]).toMatch(/no-store/i);
+    });
+
+    it("Rejects invalid / forged tokens with HTTP 401", async () => {
+      const res = await request(app)
+        .get("/api/admin/orders")
+        .set("Authorization", "Bearer invalid.signature.token");
+      expect(res.status).toBe(401);
+    });
+
+    it("Permits authorized administrative requests with valid signed HttpOnly cookie", async () => {
+      const origFind = Order.find;
+      try {
+        await withMockedDb(null, async () => {
+          Order.find = () => ({
+            sort: () => ({
+              skip: () => ({
+                limit: () => ({ lean: () => Promise.resolve([]) }),
+              }),
+              limit: () => ({ lean: () => Promise.resolve([]) }),
+              lean: () => Promise.resolve([]),
+            }),
+          });
+          const res = await request(app)
+            .get("/api/admin/orders")
+            .set("Cookie", `sid=${validAdminToken}`);
+          expect(res.status).toBe(200);
+          expect(res.body.orders).toBeDefined();
+        });
+      } finally {
+        Order.find = origFind;
+      }
+    });
+
+    it("POST /api/admin/login rejects incorrect password cleanly", async () => {
+      const res = await request(app)
+        .post("/api/admin/login")
+        .send({
+          username: "Talha",
+          password: "IncorrectPassword123!",
+        });
+      expect(res.status).toBe(401);
+      expect(res.body.message).toMatch(/invalid username or password/i);
+    });
+
+    it("passwordStore helper functions validate bcrypt hash and env fallback correctly", async () => {
+      expect(isBcryptHash("$2a$10$wE96c2w9KjA60iHjO3G7..0a2Yk0h.dF3g6Z9Qe7W1l8T0o5Z0p3q")).toBe(true);
+      expect(isBcryptHash("plain_text_password")).toBe(false);
+      expect(isBcryptHash("$2a$too_short")).toBe(false);
+
+      const hash = await getPasswordHash();
+      // Should fall back to valid bcrypt hash in env or null
+      if (process.env.ADMIN_PASSWORD_HASH && isBcryptHash(process.env.ADMIN_PASSWORD_HASH)) {
+        expect(hash).toBe(process.env.ADMIN_PASSWORD_HASH);
+      }
+    });
+
+    it("POST /api/admin/change-password rejects unauthenticated request with HTTP 401", async () => {
+      const res = await request(app)
+        .post("/api/admin/change-password")
+        .send({
+          currentPassword: "OldPassword123!",
+          newPassword: "NewPassword123!",
+        });
+      expect(res.status).toBe(401);
+    });
+
+    it("POST /api/admin/change-password validates input constraints (400 for short or missing)", async () => {
+      // Missing passwords
+      const resMissing = await request(app)
+        .post("/api/admin/change-password")
+        .set("Cookie", `sid=${validAdminToken}`)
+        .set("X-Requested-With", "XMLHttpRequest")
+        .send({});
+      expect(resMissing.status).toBe(400);
+
+      // Short password (< 8 chars)
+      const resShort = await request(app)
+        .post("/api/admin/change-password")
+        .set("Cookie", `sid=${validAdminToken}`)
+        .set("X-Requested-With", "XMLHttpRequest")
+        .send({
+          currentPassword: "SomeCurrentPassword123!",
+          newPassword: "short",
+        });
+      expect(resShort.status).toBe(400);
+      expect(resShort.body.message).toMatch(/between 8 and 72 characters/i);
+
+      // Same password
+      const resSame = await request(app)
+        .post("/api/admin/change-password")
+        .set("Cookie", `sid=${validAdminToken}`)
+        .set("X-Requested-With", "XMLHttpRequest")
+        .send({
+          currentPassword: "IdenticalPassword123!",
+          newPassword: "IdenticalPassword123!",
+        });
+      expect(resSame.status).toBe(400);
+      expect(resSame.body.message).toMatch(/different from your current password/i);
+    });
+
+    it("POST /api/admin/change-password rejects incorrect current password with HTTP 401", async () => {
+      const res = await request(app)
+        .post("/api/admin/change-password")
+        .set("Cookie", `sid=${validAdminToken}`)
+        .set("X-Requested-With", "XMLHttpRequest")
+        .send({
+          currentPassword: "WrongCurrentPassword123!",
+          newPassword: "NewValidPassword123!",
+        });
+      expect(res.status).toBe(401);
+      expect(res.body.message).toMatch(/current password is incorrect/i);
+    });
+
+    it("verifyAdminPassword authenticates against MongoDB passwordHash when present", async () => {
+      const { verifyAdminPassword } = require("../middleware/requireAdmin");
+
+      const customPassword = "SecureMongoDbPassword123!";
+      const customHash = await bcrypt.hash(customPassword, 10);
+
+      const origFindOne = AdminProfile.findOne;
+      const origReadyState = mongoose.connection.readyState;
+
+      try {
+        Object.defineProperty(mongoose.connection, "readyState", { value: 1, configurable: true });
+        AdminProfile.findOne = () => ({
+          sort: () => ({
+            select: () => Promise.resolve({ passwordHash: customHash }),
+          }),
+        });
+
+        const matches = await verifyAdminPassword(customPassword);
+        expect(matches).toBe(true);
+
+        const wrongMatches = await verifyAdminPassword("TotallyIncorrectPassword123!");
+        expect(wrongMatches).toBe(false);
+      } finally {
+        AdminProfile.findOne = origFindOne;
+        Object.defineProperty(mongoose.connection, "readyState", { value: origReadyState, configurable: true });
+      }
+    });
+  });
+
+  describe("Administrative Logic Rules & State Machine", () => {
+    it("Disallows illegal order transitions (e.g., completed cannot transition back to pending)", async () => {
+      const origFindById = Order.findById;
+      try {
+        await withMockedDb(null, async () => {
+          Order.findById = () => ({
+            lean: () =>
+              Promise.resolve({
+                _id: "507f1f77bcf86cd799439011",
+                orderNumber: "CB-2026-101",
+                status: "completed",
+              }),
+          });
+
+          const res = await request(app)
+            .patch("/api/admin/orders/507f1f77bcf86cd799439011/status")
+            .set("Cookie", `sid=${validAdminToken}`)
+            .set("X-Requested-With", "XMLHttpRequest")
+            .send({ status: "pending" });
+          expect(res.status).toBe(400);
+          expect(res.body.message).toMatch(/illegal status transition/i);
+        });
+      } finally {
+        Order.findById = origFindById;
+      }
+    });
+
+    it("Validates discount date ranges (expiry must be strictly after start date)", async () => {
+      await withMockedDb(null, async () => {
+        const res = await request(app)
+          .post("/api/admin/discounts")
+          .set("Cookie", `sid=${validAdminToken}`)
+          .set("X-Requested-With", "XMLHttpRequest")
+          .send({
+            menuItemId: "507f1f77bcf86cd799439012",
+            discountPercentage: 20,
+            startDate: "2026-12-01",
+            endDate: "2026-11-01", // End before start
+          });
+        expect(res.status).toBe(400);
+        expect(res.body.message).toMatch(/after the start date/i);
+      });
+    });
+
+    it("Discounts do not apply when scheduled for future date (start date respected)", async () => {
+      await withMockedDb(null, async () => {
+        await request(app)
+          .post("/api/admin/discounts")
+          .set("Cookie", `sid=${validAdminToken}`)
+          .set("X-Requested-With", "XMLHttpRequest")
+          .send({
+            menuItemId: "mem_menu_1",
+            discountPercentage: 50,
+            startDate: "2028-01-01",
+            endDate: "2028-02-01",
+          });
+      });
+
+      // Fetch public menu
+      const menuRes = await request(app).get("/api/menu");
+      expect(menuRes.status).toBe(200);
+      const item = menuRes.body.find((m) => m._id === "mem_menu_1");
+      if (item) {
+        expect(item.discountedPrice).toBeNull();
+        expect(item.discountPercentage).toBe(0);
+      }
+    });
+  });
+
+  describe("Security Hardening & Bug-Fix Regressions", () => {
+    it("Public /api/debug/ip endpoint is removed", async () => {
+      const res = await request(app).get("/api/debug/ip");
+      expect(res.status).toBe(404);
+    });
+
+    it("POST /api/admin/unlock requires dedicated ADMIN_RECOVERY_KEY and rejects SESSION_SECRET", async () => {
+      const origKey = process.env.ADMIN_RECOVERY_KEY;
+      try {
+        delete process.env.ADMIN_RECOVERY_KEY;
+        const resDisabled = await request(app)
+          .post("/api/admin/unlock")
+          .send({ recoveryKey: process.env.SESSION_SECRET || "any" });
+        expect(resDisabled.status).toBe(503);
+
+        process.env.ADMIN_RECOVERY_KEY = "dedicated_recovery_key_at_least_32_characters_long";
+        const resWrong = await request(app)
+          .post("/api/admin/unlock")
+          .send({ recoveryKey: "wrong_key" });
+        expect(resWrong.status).toBe(403);
+
+        const resValid = await request(app)
+          .post("/api/admin/unlock")
+          .send({ recoveryKey: process.env.ADMIN_RECOVERY_KEY });
+        expect(resValid.status).toBe(200);
+        expect(resValid.body.success).toBe(true);
+      } finally {
+        if (origKey !== undefined) process.env.ADMIN_RECOVERY_KEY = origKey;
+        else delete process.env.ADMIN_RECOVERY_KEY;
+      }
+    });
+
+    it("POST /api/admin/orders/:id/message saves customer note and returns order object", async () => {
+      const origFindById = Order.findById;
+      try {
+        await withMockedDb(null, async () => {
+          const mockOrderDoc = {
+            _id: "507f1f77bcf86cd799439021",
+            orderNumber: "CB-2026-222",
+            customerName: "Ayesha",
+            messagesSent: [],
+            save: async () => true,
+            toObject() {
+              return {
+                _id: this._id,
+                orderNumber: this.orderNumber,
+                customerName: this.customerName,
+                messagesSent: this.messagesSent,
+              };
+            },
+          };
+          Order.findById = () => Promise.resolve(mockOrderDoc);
+
+          const res = await request(app)
+            .post("/api/admin/orders/507f1f77bcf86cd799439021/message")
+            .set("Cookie", `sid=${validAdminToken}`)
+            .set("X-Requested-With", "XMLHttpRequest")
+            .send({ message: "Your table & chai are ready!" });
+
+          expect(res.status).toBe(200);
+          expect(res.body.success).toBe(true);
+          expect(res.body.order).toBeDefined();
+          expect(res.body.order.orderNumber).toBe("CB-2026-222");
+          expect(res.body.order.messagesSent).toHaveLength(1);
+          expect(res.body.order.messagesSent[0].message).toBe("Your table & chai are ready!");
+        });
+      } finally {
+        Order.findById = origFindById;
+      }
+    });
+
+    it("GET /api/bookings/lookup matches formatted phone numbers consistently", async () => {
+      const origReady = mongoose.connection.readyState;
+      const origFindOne = Booking.findOne;
+      try {
+        Object.defineProperty(mongoose.connection, "readyState", { value: 1, configurable: true });
+        Booking.findOne = () => ({
+          lean: () =>
+            Promise.resolve({
+              bookingRef: "CB-2026-555",
+              name: "Zainab",
+              email: "zainab@example.com",
+              phone: "+92 300 123 4567",
+              date: "2026-12-01",
+              time: "18:00",
+              guests: 4,
+              status: "confirmed",
+            }),
+        });
+
+        const res = await request(app)
+          .get("/api/bookings/lookup")
+          .query({ ref: "CB-2026-555", phone: "+92-300-1234567" });
+
+        expect(res.status).toBe(200);
+        expect(res.body.success).toBe(true);
+        expect(res.body.booking.bookingRef).toBe("CB-2026-555");
+        expect(res.body.booking.phone).toBeUndefined();
+      } finally {
+        Booking.findOne = origFindOne;
+        Object.defineProperty(mongoose.connection, "readyState", { value: origReady, configurable: true });
+      }
+    });
+
+    it("authenticateAdminCredentials does not fall back to .env when DB AdminProfile has passwordHash", async () => {
+      const origReady = mongoose.connection.readyState;
+      const origFindOne = AdminProfile.findOne;
+      try {
+        Object.defineProperty(mongoose.connection, "readyState", { value: 1, configurable: true });
+        const dbHash = await bcrypt.hash("DbOnlyPassword123!", 10);
+        AdminProfile.findOne = () => ({
+          sort: () => ({
+            select: () =>
+              Promise.resolve({
+                username: "custom_owner",
+                email: "custom@chaibean.com",
+                ownerName: "Custom Owner",
+                designation: "Owner",
+                avatarUrl: "",
+                passwordHash: dbHash,
+              }),
+          }),
+        });
+
+        const dbAuth = await authenticateAdminCredentials("custom_owner", "DbOnlyPassword123!");
+        expect(dbAuth.valid).toBe(true);
+
+        // Even if .env has ADMIN_USERNAME=admin, it must NOT bypass DB credentials
+        const envFallbackAttempt = await authenticateAdminCredentials("admin", "anything");
+        expect(envFallbackAttempt.valid).toBe(false);
+      } finally {
+        AdminProfile.findOne = origFindOne;
+        Object.defineProperty(mongoose.connection, "readyState", { value: origReady, configurable: true });
+      }
+    });
+
+    it("GET /health returns 200 with operational status", async () => {
+      const res = await request(app).get("/health");
+      expect(res.status).toBe(200);
+      expect(res.body.status).toBe("ok");
+    });
+
+    it("POST /api/admin/uploads rejects spoofed magic bytes and accepts valid PNG, then deletes cleanly", async () => {
+      const unauth = await request(app).post("/api/admin/uploads");
+      expect(unauth.status).toBe(401);
+
+      const spoofed = await request(app)
+        .post("/api/admin/uploads?folder=products")
+        .set("Cookie", `sid=${validAdminToken}`)
+        .set("X-Requested-With", "XMLHttpRequest")
+        .attach("image", Buffer.from("<svg><script>alert(1)</script></svg>"), {
+          filename: "evil.png",
+          contentType: "image/png",
+        });
+      expect(spoofed.status).toBe(400);
+
+      // Minimal valid 1x1 PNG header + bytes
+      const pngBytes = Buffer.from(
+        "89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000a49444154789c63000100000500010d0a2db40000000049454e44ae426082",
+        "hex"
+      );
+      const uploaded = await request(app)
+        .post("/api/admin/uploads?folder=products")
+        .set("Cookie", `sid=${validAdminToken}`)
+        .set("X-Requested-With", "XMLHttpRequest")
+        .attach("image", pngBytes, { filename: "sample.png", contentType: "image/png" });
+      expect(uploaded.status).toBe(201);
+      expect(uploaded.body.url).toBeTruthy();
+
+      const deleted = await request(app)
+        .delete("/api/admin/uploads")
+        .set("Cookie", `sid=${validAdminToken}`)
+        .set("X-Requested-With", "XMLHttpRequest")
+        .send({ url: uploaded.body.url, publicId: uploaded.body.publicId });
+      expect(deleted.status).toBe(200);
+      expect(deleted.body.deleted).toBe(true);
+    });
+
+    it("POST /api/reports creates a report (201) and rejects duplicate within 30s (C1)", async () => {
+      const origCreate = Report.create;
+      const savedDocs = [];
+      try {
+        await withMockedDb(null, async () => {
+          Report.create = async (doc) => {
+            const saved = { ...doc, _id: "507f1f77bcf86cd799439099" };
+            savedDocs.push(saved);
+            return { toObject: () => saved };
+          };
+
+          const payload = {
+            customerName: "Bilal Ahmed",
+            customerEmail: "bilal.c1@example.com",
+            category: "Service Quality",
+            message: "Loved the cardamom chai and quick service!",
+          };
+
+          const first = await request(app).post("/api/reports").send(payload);
+          expect(first.status).toBe(201);
+          expect(first.body.success).toBe(true);
+          expect(first.body.report.reportNumber).toMatch(/^REP-/);
+          expect(savedDocs).toHaveLength(1);
+
+          const duplicate = await request(app).post("/api/reports").send(payload);
+          expect(duplicate.status).toBe(400);
+          expect(duplicate.body.message).toMatch(/recently submitted/i);
+        });
+      } finally {
+        Report.create = origCreate;
+      }
+    });
+
+    it("PATCH /api/admin/returns/:id handles approve, reject, refund, requested, and invalid input (C2)", async () => {
+      const origFindById = Order.findById;
+      try {
+        await withMockedDb(null, async () => {
+          const makeMockOrder = (status = "completed") => ({
+            _id: "507f1f77bcf86cd799439031",
+            orderNumber: "CB-2026-301",
+            status,
+            returnStatus: "requested",
+            returnReason: "",
+            save: async () => true,
+            toObject() {
+              return {
+                _id: this._id,
+                orderNumber: this.orderNumber,
+                status: this.status,
+                returnStatus: this.returnStatus,
+                returnReason: this.returnReason,
+              };
+            },
+          });
+
+          // Approve -> sets returnStatus="approved" and order.status="returned"
+          let mockOrder = makeMockOrder("completed");
+          Order.findById = () => Promise.resolve(mockOrder);
+          const approved = await request(app)
+            .patch("/api/admin/returns/507f1f77bcf86cd799439031")
+            .set("Cookie", `sid=${validAdminToken}`)
+            .set("X-Requested-With", "XMLHttpRequest")
+            .send({ returnStatus: "approved", returnReason: "Cold beverage" });
+          expect(approved.status).toBe(200);
+          expect(approved.body.returnStatus).toBe("approved");
+          expect(approved.body.status).toBe("returned");
+          expect(approved.body.returnReason).toBe("Cold beverage");
+
+          // Reject -> keeps order.status="completed"
+          mockOrder = makeMockOrder("completed");
+          const rejected = await request(app)
+            .patch("/api/admin/returns/507f1f77bcf86cd799439031")
+            .set("Cookie", `sid=${validAdminToken}`)
+            .set("X-Requested-With", "XMLHttpRequest")
+            .send({ returnStatus: "rejected", returnReason: "Outside window" });
+          expect(rejected.status).toBe(200);
+          expect(rejected.body.returnStatus).toBe("rejected");
+          expect(rejected.body.status).toBe("completed");
+
+          // Refund -> sets returnStatus="refunded" and order.status="returned"
+          mockOrder = makeMockOrder("completed");
+          const refunded = await request(app)
+            .patch("/api/admin/returns/507f1f77bcf86cd799439031")
+            .set("Cookie", `sid=${validAdminToken}`)
+            .set("X-Requested-With", "XMLHttpRequest")
+            .send({ returnStatus: "refunded", returnReason: "Refunded to card" });
+          expect(refunded.status).toBe(200);
+          expect(refunded.body.returnStatus).toBe("refunded");
+          expect(refunded.body.status).toBe("returned");
+
+          // Invalid returnStatus -> 400
+          const invalidStatus = await request(app)
+            .patch("/api/admin/returns/507f1f77bcf86cd799439031")
+            .set("Cookie", `sid=${validAdminToken}`)
+            .set("X-Requested-With", "XMLHttpRequest")
+            .send({ returnStatus: "bogus" });
+          expect(invalidStatus.status).toBe(400);
+
+          // Invalid ObjectId -> 400
+          const invalidId = await request(app)
+            .patch("/api/admin/returns/not-an-id")
+            .set("Cookie", `sid=${validAdminToken}`)
+            .set("X-Requested-With", "XMLHttpRequest")
+            .send({ returnStatus: "approved" });
+          expect(invalidId.status).toBe(400);
+        });
+      } finally {
+        Order.findById = origFindById;
+      }
+    });
+
+    it("uploadImageBuffer fails with 503 in production when Cloudinary is not configured (C6)", async () => {
+      const { uploadImageBuffer } = require("../services/uploadService");
+      const origEnv = process.env.NODE_ENV;
+      const origAllow = process.env.ALLOW_LOCAL_UPLOADS;
+      const origCloud = process.env.CLOUDINARY_CLOUD_NAME;
+      try {
+        process.env.NODE_ENV = "production";
+        delete process.env.ALLOW_LOCAL_UPLOADS;
+        delete process.env.CLOUDINARY_CLOUD_NAME;
+        const pngBytes = Buffer.from(
+          "89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000a49444154789c63000100000500010d0a2db40000000049454e44ae426082",
+          "hex"
+        );
+        await expect(uploadImageBuffer(pngBytes, { folder: "products" })).rejects.toMatchObject({
+          status: 503,
+        });
+      } finally {
+        process.env.NODE_ENV = origEnv;
+        if (origAllow !== undefined) process.env.ALLOW_LOCAL_UPLOADS = origAllow;
+        else delete process.env.ALLOW_LOCAL_UPLOADS;
+        if (origCloud !== undefined) process.env.CLOUDINARY_CLOUD_NAME = origCloud;
+        else delete process.env.CLOUDINARY_CLOUD_NAME;
+      }
+    });
+  });
+});

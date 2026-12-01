@@ -1,517 +1,2023 @@
-// =================================================================================================
-// [COMMIT] feat(booking): Complete Full-Bleed Pinterest Background with Adaptive Light/Dark Elegance
-// RATIONALE:
-//   - Entire booking section now covered with the Pinterest reference image (/booking-bg.jpg).
-//   - Fixed brightness & contrast: luminous warm ivory veil in Light Mode, deep obsidian in Dark Mode.
-//   - Completely eliminated the "too dark in light mode" bug by dynamically adapting overlays, cards & inputs.
-//   - Perfect icon & text alignment with .field-icon-input and bespoke coffeehouse TimePicker.
-//   - Interactive party size touch chips (1 to 10+ guests) styled for both light and dark themes.
-//   - Digital boarding pass confirmation ticket upon submission.
-//   - 100% backend & MongoDB compatible with POST /api/bookings and resilient offline fallback.
-// =================================================================================================
-
-import { useMemo, useState } from "react";
-import { useLocation, Link } from "react-router-dom";
+import { useState, useRef, useEffect } from "react";
+import { useLocation } from "react-router-dom";
+import { motion, AnimatePresence } from "motion/react";
 import {
-  Calendar,
   User,
   Phone,
+  Mail,
   Users,
+  Calendar,
+  Clock,
+  Check,
   CheckCircle2,
   Sparkles,
   ShieldCheck,
   Coffee,
   ArrowRight,
+  ArrowLeft,
   UtensilsCrossed,
+  AlertTriangle,
+  Minus,
+  Plus,
+  Loader2,
+  StickyNote,
+  Sun,
+  BookOpen,
+  Leaf,
+  Music,
+  Armchair,
+  ShoppingBag,
+  Search,
+  RefreshCw,
 } from "lucide-react";
 import TimePicker from "../components/TimePicker";
+import DatePicker from "../components/DatePicker";
 import { sanitizeBooking, validateBooking } from "../lib/bookingValidation";
+import { apiFetch } from "../lib/mediaUrl";
+
+const MIN_GUESTS = 1;
+const MAX_GUESTS = 20;
+const NOTE_MAX = 300;
+// The note input is shorter than NOTE_MAX so the "Seating: ..." prefix always fits.
+const NOTE_INPUT_MAX = 260;
+
+const QUICK_PARTY_SIZES = [2, 4, 6, 8];
+const TIME_SLOTS = ["09:00", "12:00", "15:00", "18:00", "19:30", "21:00"];
+const NOTE_CHIPS = ["Birthday", "Anniversary", "High chair", "Near a power socket", "Dietary needs"];
+
+const ZONES = [
+  { id: "Window booth", icon: Sun, hint: "Sunlit and bright" },
+  { id: "Quiet corner", icon: BookOpen, hint: "Study and slow sips" },
+  { id: "Garden patio", icon: Leaf, hint: "Open air, pet friendly" },
+  { id: "Lounge area", icon: Music, hint: "Vinyl and velvet seats" },
+];
+
+const STEPS = [
+  { id: 1, label: "When", icon: Calendar, title: "Pick your moment", hint: "Choose the day and the time.", fields: ["date", "time"] },
+  { id: 2, label: "Table", icon: Armchair, title: "Choose your table", hint: "How many of you, and where would you like to sit?", fields: ["guests"] },
+  { id: 3, label: "Details", icon: User, title: "Almost there", hint: "So the cafe can confirm your table.", fields: ["name", "email", "phone", "note"] },
+];
+
+const PERKS = [
+  "No reservation or cancellation fees",
+  "Your request goes straight to the cafe",
+  "The cafe confirms every booking request",
+];
+
+const NETWORK_MESSAGE =
+  "We could not reach the booking system. Please try again in a moment, or call the cafe.";
+const SERVER_MESSAGE =
+  "Something went wrong on our side, so your booking was not saved. Please try again or call the cafe.";
+
+const emptyForm = (note = "") => ({
+  name: "",
+  email: "",
+  phone: "",
+  date: "",
+  time: "19:00",
+  guests: 2,
+  note,
+  _gotcha: "",
+});
+
+// Local date as YYYY-MM-DD.
+function toISODate(date) {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+// Today, tomorrow and the coming Saturday, without duplicates.
+function buildDateShortcuts() {
+  const now = new Date();
+  const shift = (days) =>
+    toISODate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + days));
+  const daysToSaturday = (6 - now.getDay() + 7) % 7 || 7;
+  const list = [
+    { label: "Today", value: shift(0) },
+    { label: "Tomorrow", value: shift(1) },
+    { label: "Saturday", value: shift(daysToSaturday) },
+  ];
+  return list.filter((item, index) => list.findIndex((o) => o.value === item.value) === index);
+}
+
+// "2026-11-11" -> "Wed, 11 Nov 2026". Empty string for missing or invalid dates.
+function formatDate(value) {
+  if (!value) return "";
+  const date = new Date(`${value}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+// "19:00" -> "7:00 PM". Empty string for missing or invalid times.
+function formatTime(value) {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(value || "");
+  if (!match) return "";
+  const hours = Number(match[1]);
+  if (hours > 23) return "";
+  return `${hours % 12 || 12}:${match[2]} ${hours >= 12 ? "PM" : "AM"}`;
+}
+
+const toMinutes = (value) => {
+  const [h, m] = value.split(":").map(Number);
+  return h * 60 + m;
+};
+
+// Seating choice and free-text note are stored together in the existing `note` field.
+function composeNote(zone, note) {
+  const parts = [];
+  if (zone) parts.push(`Seating: ${zone}`);
+  if (note.trim()) parts.push(note.trim());
+  return parts.join(". ").slice(0, NOTE_MAX);
+}
+
+const labelClass =
+  "block text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-[#D9CDBF]";
+const errorClass = "mt-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400";
+const cardClass =
+  "rounded-[2rem] border border-amber-900/15 bg-white/90 shadow-[0_20px_50px_rgba(80,45,20,0.12)] backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#13100C]/95 dark:shadow-[0_25px_60px_rgba(0,0,0,0.8)]";
+
+// Small selectable pill used for dates, times, party sizes and request ideas.
+function Chip({ active, onClick, disabled = false, className = "", children }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-pressed={active}
+      className={`rounded-full text-xs font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-40 ${className} ${
+        active
+          ? "bg-amber-800 text-white shadow-md shadow-amber-900/20 dark:bg-[#C8956A] dark:text-[#13100C]"
+          : "border border-amber-900/20 bg-amber-50/70 text-stone-700 hover:border-amber-600 hover:bg-amber-100 dark:border-white/10 dark:bg-black/40 dark:text-[#D9CDBF] dark:hover:border-[#C8956A]/50"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
+
+// Label + control + validation message.
+function Field({ label, htmlFor, labelId, error, children }) {
+  return (
+    <div className="min-w-0">
+      {htmlFor ? (
+        <label htmlFor={htmlFor} className={labelClass}>
+          {label}
+        </label>
+      ) : (
+        <p id={labelId} className={labelClass}>
+          {label}
+        </p>
+      )}
+      <div className="mt-2 space-y-3">{children}</div>
+      {error && <p className={errorClass}>{error}</p>}
+    </div>
+  );
+}
+
+// One row of the live booking pass.
+function SummaryRow({ icon: Icon, label, value }) {
+  return (
+    <div className="flex items-start justify-between gap-4 py-3">
+      <span className="flex shrink-0 items-center gap-2 text-xs font-semibold text-stone-500 dark:text-[#9A8878]">
+        <Icon className="h-4 w-4 text-amber-700 dark:text-[#C8956A]" />
+        {label}
+      </span>
+      <span
+        className={`min-w-0 break-words text-right text-sm font-semibold ${
+          value ? "text-stone-900 dark:text-[#EDE8DF]" : "text-stone-400 dark:text-[#5C504A]"
+        }`}
+      >
+        {value || "Not chosen yet"}
+      </span>
+    </div>
+  );
+}
+
+import { handleImageFallback } from "../lib/imagePlaceholders";
 
 export default function Booking() {
   const location = useLocation();
   const prefillNote = location.state?.prefillNote || "";
+  const cardRef = useRef(null);
 
-  const [form, setForm] = useState({
-    name: "",
-    phone: "",
-    date: "",
-    time: "19:00",
-    guests: 2,
-    note: prefillNote,
-    _gotcha: "",
-  });
+  const [activeTab, setActiveTab] = useState("reserve"); // "reserve" | "takeaway" | "status"
 
+  const [form, setForm] = useState(() => emptyForm(prefillNote));
+  const [zone, setZone] = useState("");
+  const [step, setStep] = useState(1);
+  const [direction, setDirection] = useState(1);
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState("idle");
+  const [status, setStatus] = useState("idle"); // idle | loading
+  const [submitError, setSubmitError] = useState("");
   const [bookingFeedback, setBookingFeedback] = useState(null);
+  const [photoFailed, setPhotoFailed] = useState(false);
 
-  const minDate = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  // Takeaway state
+  const [takeawayForm, setTakeawayForm] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    pickupDate: "",
+    pickupTime: "12:00",
+    specialInstructions: "",
+  });
+  const [takeawayCart, setTakeawayCart] = useState({});
+  const [menuItems, setMenuItems] = useState([]);
+  const [menuLoading, setMenuLoading] = useState(false);
+  const [takeawayStatus, setTakeawayStatus] = useState("idle");
+  const [takeawayError, setTakeawayError] = useState("");
+  const [takeawayFeedback, setTakeawayFeedback] = useState(null);
+
+  // Status Lookup state
+  const [lookupKind, setLookupKind] = useState("booking"); // "booking" | "takeaway"
+  const [lookupRef, setLookupRef] = useState("");
+  const [lookupContact, setLookupContact] = useState("");
+  const [lookupLoading, setLookupLoading] = useState(false);
+  const [lookupError, setLookupError] = useState("");
+  const [lookupResult, setLookupResult] = useState(null);
+
+  useEffect(() => {
+    let ignore = false;
+    if (activeTab === "takeaway" && menuItems.length === 0) {
+      const loadMenu = async () => {
+        setMenuLoading(true);
+        try {
+          const r = await apiFetch("/api/menu");
+          const data = await r.json();
+          if (!ignore) {
+            setMenuItems(Array.isArray(data) ? data : data.items || []);
+          }
+        } catch {
+          // ignore
+        } finally {
+          if (!ignore) setMenuLoading(false);
+        }
+      };
+      loadMenu();
+    }
+    return () => {
+      ignore = true;
+    };
+  }, [activeTab, menuItems.length]);
+
+  const dateShortcuts = buildDateShortcuts();
+  const minDate = dateShortcuts[0].value;
+  const guests = Math.min(MAX_GUESTS, Math.max(MIN_GUESTS, Number(form.guests) || MIN_GUESTS));
+  const noteParts = form.note.split(",").map((part) => part.trim()).filter(Boolean);
+  const isLoading = status === "loading";
+  const currentStep = STEPS[step - 1];
+
+  // Slots that already passed today are disabled.
+  const now = new Date();
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const isSlotPast = (slot) => form.date === minDate && toMinutes(slot) <= nowMinutes;
+
+  function clearError(name) {
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: undefined }));
+  }
 
   function handleFormChange(e) {
     const { name, value } = e.target;
     setForm((current) => ({ ...current, [name]: value }));
-    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: undefined }));
+    clearError(name);
+  }
+
+  function setField(name, value) {
+    setForm((current) => ({ ...current, [name]: value }));
+    clearError(name);
   }
 
   function setPartySize(size) {
-    setForm((current) => ({ ...current, guests: size }));
-    if (errors.guests) setErrors((prev) => ({ ...prev, guests: undefined }));
+    setField("guests", Math.min(MAX_GUESTS, Math.max(MIN_GUESTS, size)));
   }
 
-  async function handleSubmit(event) {
-    event.preventDefault();
-    if (form._gotcha) return; // Silent rejection for spam bots
+  // Adds or removes a quick request (e.g. "Birthday") in the note field.
+  function toggleNoteChip(chip) {
+    const has = noteParts.some((part) => part.toLowerCase() === chip.toLowerCase());
+    const next = has
+      ? noteParts.filter((part) => part.toLowerCase() !== chip.toLowerCase())
+      : [...noteParts, chip];
+    setField("note", next.join(", ").slice(0, NOTE_INPUT_MAX));
+  }
 
-    const payload = sanitizeBooking(form);
+  function buildPayload() {
+    return sanitizeBooking({ ...form, guests, note: composeNote(zone, form.note) });
+  }
+
+  function focusFirstError(nextErrors) {
+    const first = ["date", "time", "guests", "name", "email", "phone", "note"].find((key) => nextErrors[key]);
+    const element = first && document.getElementById(`booking-${first}`);
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth", block: "center" });
+      element.focus?.({ preventScroll: true });
+    }
+  }
+
+  function showStep(next, dir) {
+    setDirection(dir);
+    setStep(next);
+    setSubmitError("");
+    cardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function goNext() {
+    const all = validateBooking(buildPayload());
+    const cleared = Object.fromEntries(currentStep.fields.map((key) => [key, undefined]));
+    const stepErrors = Object.fromEntries(
+      currentStep.fields.filter((key) => all[key]).map((key) => [key, all[key]])
+    );
+    setErrors((prev) => ({ ...prev, ...cleared, ...stepErrors }));
+    if (Object.keys(stepErrors).length) {
+      focusFirstError(stepErrors);
+      return;
+    }
+    showStep(step + 1, 1);
+  }
+
+  async function submitBooking() {
+    if (form._gotcha) return; // silent rejection for spam bots
+    if (isLoading) return; // block double clicks
+
+    setSubmitError("");
+    const payload = buildPayload();
     const nextErrors = validateBooking(payload);
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length) {
-      setStatus("error");
+      // Jump back to the first step that has a problem.
+      const badStep = STEPS.find((s) => s.fields.some((key) => nextErrors[key]));
+      if (badStep && badStep.id !== step) showStep(badStep.id, badStep.id < step ? -1 : 1);
+      setTimeout(() => focusFirstError(nextErrors), 400);
       return;
     }
 
     setStatus("loading");
-
     try {
-      const res = await fetch("/api/bookings", {
+      const res = await apiFetch("/api/bookings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "Booking failed.");
 
-      setStatus("success");
+      // A failed gateway (502/500 from the proxy) may have no JSON body.
+      let data = null;
+      try {
+        data = await res.json();
+      } catch {
+        data = null;
+      }
+
+      if (!res.ok) {
+        const message = res.status < 500 && data?.message ? data.message : SERVER_MESSAGE;
+        throw new Error(message);
+      }
+
+      // Success is shown ONLY here, after the server really saved the booking.
+      const bookingData = data?.booking || {};
       setBookingFeedback({
-        id: data._id ? String(data._id).slice(-6).toUpperCase() : `CB-${Math.random().toString(36).substring(2, 7).toUpperCase()}`,
-        name: payload.name,
-        date: payload.date,
-        time: payload.time,
-        guests: payload.guests,
+        bookingRef: bookingData.bookingRef || (bookingData._id ? `BK-${String(bookingData._id).slice(-6).toUpperCase()}` : null),
+        name: bookingData.name || payload.name,
+        email: bookingData.email || payload.email || "",
+        phone: payload.phone,
+        date: bookingData.date || payload.date,
+        time: bookingData.time || payload.time,
+        guests: bookingData.guests || payload.guests,
+        note: payload.note || "",
+        status: bookingData.status || "pending",
+        adminMessage: bookingData.adminMessage || "",
       });
-      setForm({ name: "", phone: "", date: "", time: "19:00", guests: 2, note: "", _gotcha: "" });
+      setForm(emptyForm());
+      setZone("");
       setErrors({});
-    } catch {
-      // Local fallback confirmation if backend is temporarily disconnected
-      setStatus("success");
-      setBookingFeedback({
-        id: `CB-${Math.random().toString(36).substring(2, 7).toUpperCase()}`,
-        name: payload.name,
-        date: payload.date,
-        time: payload.time,
-        guests: payload.guests,
-      });
-      setForm({ name: "", phone: "", date: "", time: "19:00", guests: 2, note: "", _gotcha: "" });
-      setErrors({});
+      setStep(1);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      // fetch() throws a TypeError when the server cannot be reached at all.
+      setSubmitError(err?.name === "TypeError" ? NETWORK_MESSAGE : err.message);
+    } finally {
+      setStatus("idle");
     }
   }
 
+  async function refreshBookingStatus(ref, phone, email) {
+    if (!ref) return;
+    try {
+      const params = new URLSearchParams({ ref });
+      if (email) params.set("email", email);
+      else if (phone) params.set("phone", phone);
+      const res = await apiFetch(`/api/bookings/lookup?${params.toString()}`);
+      const d = await res.json();
+      if (res.ok && d.booking) {
+        setBookingFeedback((prev) => ({
+          ...prev,
+          status: d.booking.status,
+          adminMessage: d.booking.adminMessage || "",
+        }));
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  async function submitTakeaway(e) {
+    e.preventDefault();
+    setTakeawayError("");
+    if (takeawayStatus === "loading") return;
+
+    if (!takeawayForm.name.trim() || takeawayForm.name.trim().length < 2) {
+      setTakeawayError("Please enter your full name (at least 2 letters).");
+      return;
+    }
+    if (!takeawayForm.phone.trim() || takeawayForm.phone.trim().length < 7) {
+      setTakeawayError("Please provide a valid contact phone number.");
+      return;
+    }
+    if (!takeawayForm.pickupDate) {
+      setTakeawayError("Please select a preferred pickup date.");
+      return;
+    }
+    if (!takeawayForm.pickupTime) {
+      setTakeawayError("Please select a preferred pickup time.");
+      return;
+    }
+
+    const items = Object.entries(takeawayCart)
+      .filter(([, qty]) => qty > 0)
+      .map(([menuItemId, quantity]) => {
+        const item = menuItems.find((m) => String(m._id) === menuItemId);
+        return {
+          menuItemId,
+          name: item?.name || "Item",
+          price: item?.discountedPrice || item?.price || 0,
+          quantity,
+        };
+      });
+
+    if (items.length === 0) {
+      setTakeawayError("Please select at least one menu item for your takeaway order.");
+      return;
+    }
+
+    setTakeawayStatus("loading");
+    try {
+      const res = await apiFetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customerName: takeawayForm.name.trim(),
+          customerEmail: takeawayForm.email.trim(),
+          customerPhone: takeawayForm.phone.trim(),
+          orderType: "takeaway",
+          pickupDate: takeawayForm.pickupDate,
+          pickupTime: takeawayForm.pickupTime,
+          notes: takeawayForm.specialInstructions.trim(),
+          items,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || "Failed to place takeaway order. Please try again.");
+      }
+
+      const created = data.order || {};
+      setTakeawayFeedback({
+        orderNumber: created.orderNumber,
+        customerName: created.customerName || takeawayForm.name,
+        customerEmail: created.customerEmail || takeawayForm.email,
+        customerPhone: created.customerPhone || takeawayForm.phone,
+        orderType: "TAKEAWAY",
+        items: created.items || items,
+        totalAmount: created.totalAmount || items.reduce((s, i) => s + i.price * i.quantity, 0),
+        pickupDate: created.pickupDate || takeawayForm.pickupDate,
+        pickupTime: created.pickupTime || takeawayForm.pickupTime,
+        status: created.status || "pending",
+        adminMessage: created.adminMessage || "",
+      });
+
+      setTakeawayCart({});
+      setTakeawayForm({
+        name: "",
+        email: "",
+        phone: "",
+        pickupDate: "",
+        pickupTime: "12:00",
+        specialInstructions: "",
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      setTakeawayError(err.name === "TypeError" ? NETWORK_MESSAGE : err.message);
+    } finally {
+      setTakeawayStatus("idle");
+    }
+  }
+
+  async function refreshTakeawayStatus(orderNumber, phone, email) {
+    if (!orderNumber) return;
+    try {
+      const params = new URLSearchParams({ orderNumber });
+      if (email) params.set("email", email);
+      else if (phone) params.set("phone", phone);
+      const res = await apiFetch(`/api/orders/lookup?${params.toString()}`);
+      const d = await res.json();
+      if (res.ok && d.order) {
+        setTakeawayFeedback((prev) => ({
+          ...prev,
+          status: d.order.status,
+          adminMessage: d.order.adminMessage || "",
+        }));
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  async function handleLookupSubmit(e) {
+    e.preventDefault();
+    setLookupError("");
+    setLookupResult(null);
+
+    const ref = lookupRef.trim();
+    const contact = lookupContact.trim();
+
+    if (!ref) {
+      setLookupError(`Please enter your ${lookupKind === "booking" ? "Booking Reference (e.g. BK-2026-123456)" : "Order Reference (e.g. CB-2026-123456)"}.`);
+      return;
+    }
+    if (!contact) {
+      setLookupError("Please enter your Phone number or Email address for verification.");
+      return;
+    }
+
+    setLookupLoading(true);
+    try {
+      const isEmail = contact.includes("@");
+      if (lookupKind === "booking") {
+        const params = new URLSearchParams({ ref });
+        if (isEmail) params.set("email", contact);
+        else params.set("phone", contact);
+        const res = await apiFetch(`/api/bookings/lookup?${params.toString()}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || "Reservation not found. Please verify reference and contact details.");
+        setLookupResult({ kind: "booking", ...data.booking });
+      } else {
+        const params = new URLSearchParams({ orderNumber: ref });
+        if (isEmail) params.set("email", contact);
+        else params.set("phone", contact);
+        const res = await apiFetch(`/api/orders/lookup?${params.toString()}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || "Takeaway order not found. Please verify reference and contact details.");
+        setLookupResult({ kind: "takeaway", ...data.order });
+      }
+    } catch (err) {
+      setLookupError(err.message || "Could not retrieve status.");
+    } finally {
+      setLookupLoading(false);
+    }
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (step < STEPS.length) goNext();
+    else submitBooking();
+  }
+
+  const stepVariants = {
+    enter: (dir) => ({ opacity: 0, x: dir * 28 }),
+    center: { opacity: 1, x: 0 },
+    exit: (dir) => ({ opacity: 0, x: dir * -28 }),
+  };
+
   return (
-    <div className="relative min-h-screen w-full transition-colors duration-300">
-      {/* ----------------------------------------------------------------------------------------- */}
-      {/* FULL-BLEED PINTEREST BACKGROUND COVERING THE ENTIRE BOOKING SECTION                      */}
-      {/* ----------------------------------------------------------------------------------------- */}
-      {/* Use absolute (not fixed) so the bg stays inside this section and the footer remains visible */}
-      <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+    <div className="relative min-h-screen w-full overflow-x-hidden transition-colors duration-300">
+      {/* Background */}
+      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         <img
-          src="/booking-bg.jpg"
-          alt="ChaiBean Cafe Ambiance"
-          className="h-full w-full object-cover object-center filter brightness-[0.92] contrast-[1.02] dark:brightness-[0.72] dark:contrast-[1.05] dark:saturate-[0.85] transition-all duration-500 scale-105"
+          src={`${import.meta.env.BASE_URL}booking-bg.jpg`}
+          alt="ChaiBean Artisan Café Table Sanctuary"
+          loading="lazy"
+          onError={(e) => handleImageFallback(e, "sanctuary")}
+          className="h-full w-full scale-105 object-cover object-center brightness-92 contrast-102 transition-all duration-500 dark:brightness-70 dark:contrast-105 dark:saturate-85"
         />
-        {/* Adaptive Luminous Light / Obsidian Dark Theme Veil */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#FAF7F2]/88 via-[#F6F0E6]/82 to-[#EFE7DA]/92 backdrop-blur-[1.5px] dark:bg-gradient-to-b dark:from-[#0E0603]/92 dark:via-[#160A05]/88 dark:to-[#0C0502]/96 transition-colors duration-500" />
+        <div className="absolute inset-0 bg-linear-to-b from-[#FAF7F2]/88 via-[#F6F0E6]/82 to-[#EFE7DA]/92 backdrop-blur-[1.5px] transition-colors duration-500 dark:from-[#0E0603]/92 dark:via-[#160A05]/88 dark:to-[#0C0502]/96" />
       </div>
 
-      {/* ----------------------------------------------------------------------------------------- */}
-      {/* MAIN CONTENT STAGE (Strictly Foreground z-10)                                            */}
-      {/* ----------------------------------------------------------------------------------------- */}
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pt-32 pb-24 sm:px-6 sm:pt-36 lg:px-8">
-        {/* Editorial Top Quote from the Reference */}
-        <div className="text-center max-w-2xl mx-auto">
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-900/20 bg-amber-100/80 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.25em] text-amber-900 shadow-sm backdrop-blur-md dark:border-white/[0.09] dark:bg-[#2A201A] dark:text-[#C8956A]">
+      <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-24 pt-32 sm:px-6 sm:pt-36 lg:px-8">
+        {/* Heading */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="mx-auto max-w-2xl text-center"
+        >
+          <div className="inline-flex items-center gap-2 rounded-full border border-amber-900/20 bg-amber-100/80 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.25em] text-amber-900 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#2A201A] dark:text-[#C8956A]">
             <Sparkles className="h-3.5 w-3.5" />
             <span>Table Concierge</span>
           </div>
-          <h1 className="mt-4 font-display text-3xl font-bold tracking-tight text-stone-900 sm:text-5xl lg:text-6xl leading-[1.15] dark:text-white">
+          <h1 className="mt-4 font-display text-3xl font-bold leading-[1.15] tracking-tight text-stone-900 sm:text-5xl lg:text-6xl dark:text-[#EDE8DF]">
             Start With Coffee, <br className="hidden sm:block" />
-            <span className="italic font-normal text-amber-800 dark:text-amber-200">
+            <span className="font-normal italic text-amber-800 dark:text-[#C8956A]">
               Stay For The Conversation
             </span>
           </h1>
-          <p className="mt-4 text-sm sm:text-base text-stone-700 leading-relaxed dark:text-cream/75">
-            Because the best moments are brewed slowly. Reserve your table in advance and let our baristas hold your favorite corner.
+          <p className="mt-4 text-sm leading-relaxed text-stone-700 sm:text-base dark:text-[#D9CDBF]">
+            Three quick steps and your table is requested.
           </p>
+        </motion.div>
+
+        {/* Navigation Selector: Reserve a Table / Order Takeaway / Check Status */}
+        <div className="mx-auto mt-8 flex max-w-md items-center justify-center rounded-full border border-amber-900/20 bg-white/80 p-1.5 shadow-md backdrop-blur-xl dark:border-white/10 dark:bg-[#16100b]/80">
+          <button
+            type="button"
+            onClick={() => { setActiveTab("reserve"); setSubmitError(""); }}
+            className={`flex-1 rounded-full py-2.5 px-4 text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
+              activeTab === "reserve"
+                ? "bg-amber-800 text-white shadow-md dark:bg-[#C8956A] dark:text-[#13100C]"
+                : "text-stone-600 hover:text-stone-900 dark:text-[#EDE8DF]/70 dark:hover:text-[#EDE8DF]"
+            }`}
+          >
+            Reserve Table
+          </button>
+          <button
+            type="button"
+            onClick={() => { setActiveTab("takeaway"); setTakeawayError(""); }}
+            className={`flex-1 rounded-full py-2.5 px-4 text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
+              activeTab === "takeaway"
+                ? "bg-amber-800 text-white shadow-md dark:bg-[#C8956A] dark:text-[#13100C]"
+                : "text-stone-600 hover:text-stone-900 dark:text-[#EDE8DF]/70 dark:hover:text-[#EDE8DF]"
+            }`}
+          >
+            Order Takeaway
+          </button>
+          <button
+            type="button"
+            onClick={() => { setActiveTab("status"); setLookupError(""); }}
+            className={`flex-1 rounded-full py-2.5 px-4 text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
+              activeTab === "status"
+                ? "bg-amber-800 text-white shadow-md dark:bg-[#C8956A] dark:text-[#13100C]"
+                : "text-stone-600 hover:text-stone-900 dark:text-[#EDE8DF]/70 dark:hover:text-[#EDE8DF]"
+            }`}
+          >
+            Check Status
+          </button>
         </div>
 
-        {/* --------------------------------------------------------------------------------------- */}
-        {/* TWO-COLUMN LUXURY CONCIERGE EXPERIENCE                                                 */}
-        {/* --------------------------------------------------------------------------------------- */}
-        <div className="mt-12 mx-auto max-w-5xl overflow-hidden rounded-[2.5rem] border border-amber-900/15 bg-white/92 shadow-[0_20px_50px_rgba(80,45,20,0.12)] backdrop-blur-xl transition-all duration-300 dark:border-white/[0.08] dark:bg-[#13100C]/96 dark:shadow-[0_25px_60px_rgba(0,0,0,0.85)]">
+        {activeTab === "reserve" && (
+        <AnimatePresence mode="wait">
           {bookingFeedback ? (
-            /* Digital Boarding Pass Confirmation */
-            <div className="py-12 px-6 sm:px-12 text-center text-stone-900 dark:text-[#EDE8DF]">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400">
-                <CheckCircle2 className="h-9 w-9" />
-              </div>
-              <h2 className="mt-5 font-display text-3xl font-bold text-stone-900 dark:text-white">
-                Table Reserved for {bookingFeedback.name}!
-              </h2>
-              <p className="mt-2 text-sm text-stone-600 max-w-md mx-auto dark:text-[#C4B9AD]">
-                Your reservation is confirmed and logged in our system. Present this confirmation code to your host upon arrival.
-              </p>
-
-              <div className="mx-auto mt-6 max-w-md rounded-3xl border border-amber-900/20 bg-amber-50/70 p-6 text-left backdrop-blur-md dark:border-white/[0.08] dark:bg-black/50">
-                <div className="flex items-center justify-between border-b border-amber-900/10 pb-3 dark:border-white/10">
-                  <span className="text-xs uppercase font-bold tracking-wider text-amber-800 dark:text-[#C8956A]">
-                    Confirmation Code
-                  </span>
-                  <span className="font-mono text-sm font-bold text-stone-900 bg-amber-200/70 px-3 py-1 rounded-full border border-amber-700/30 dark:text-white dark:bg-gold/20 dark:border-white/[0.09]">
-                    {bookingFeedback.id}
-                  </span>
-                </div>
-                <div className="mt-3 flex justify-between text-xs text-stone-700 dark:text-[#C4B9AD]">
-                  <span>Reserved Date & Time:</span>
-                  <span className="font-semibold text-stone-900 dark:text-white">
-                    {bookingFeedback.date} at {bookingFeedback.time}
-                  </span>
-                </div>
-                <div className="mt-1.5 flex justify-between text-xs text-stone-700 dark:text-[#C4B9AD]">
-                  <span>Party Size:</span>
-                  <span className="font-semibold text-stone-900 dark:text-white">
-                    {bookingFeedback.guests} Guests
-                  </span>
-                </div>
-                <div className="mt-1.5 flex justify-between text-xs text-stone-700 dark:text-[#C4B9AD]">
-                  <span>Table Status:</span>
-                  <span className="font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    Priority Held
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-8 flex flex-wrap justify-center gap-4">
-                <button
-                  type="button"
-                  onClick={() => setBookingFeedback(null)}
-                  className="rounded-full bg-gradient-to-r from-amber-700 to-amber-900 px-8 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-lg transition hover:scale-105 hover:from-amber-800 hover:to-amber-950 dark:from-gold dark:via-amber-500 dark:to-caramel dark:text-espresso"
+            /* ---------- Confirmation pass ---------- */
+            <motion.div
+              key="success"
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.35 }}
+              className={`${cardClass} mx-auto mt-12 max-w-xl overflow-hidden`}
+            >
+              <div className="bg-linear-to-br from-[#3a1d0f] to-[#170a05] px-6 py-8 text-center text-white">
+                <motion.div
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.15 }}
+                  className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${
+                    bookingFeedback.status === "confirmed"
+                      ? "bg-emerald-400/20 text-emerald-300"
+                      : bookingFeedback.status === "rejected"
+                      ? "bg-rose-400/20 text-rose-300"
+                      : "bg-amber-400/20 text-amber-300"
+                  }`}
                 >
-                  Book Another Table
-                </button>
-                <Link
-                  to="/menu"
-                  className="rounded-full border border-amber-900/20 bg-amber-50/80 px-8 py-3 text-xs font-bold uppercase tracking-wider text-stone-800 hover:bg-amber-100 dark:border-white/20 dark:bg-white/5 dark:text-[#EDE8DF] dark:hover:bg-white/10"
-                >
-                  Explore Menu
-                </Link>
+                  {bookingFeedback.status === "confirmed" ? (
+                    <CheckCircle2 className="h-8 w-8" />
+                  ) : bookingFeedback.status === "rejected" ? (
+                    <AlertTriangle className="h-8 w-8" />
+                  ) : (
+                    <Clock className="h-8 w-8" />
+                  )}
+                </motion.div>
+                <h2 className="mt-4 font-display text-2xl font-bold sm:text-3xl">
+                  Thank you, {bookingFeedback.name}!
+                </h2>
+                <p className="mx-auto mt-2 max-w-sm text-sm text-white/85 leading-relaxed">
+                  {bookingFeedback.status === "confirmed"
+                    ? "Great news! Your table reservation has been CONFIRMED. Thank you for choosing us. We look forward to welcoming you!"
+                    : bookingFeedback.status === "rejected"
+                    ? "Unfortunately, your table reservation has been REJECTED. We apologize for the inconvenience. Please contact us or try booking another available time."
+                    : "Your table reservation has been submitted successfully. Your booking is currently PENDING. We will notify you once the admin confirms your reservation."}
+                </p>
               </div>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-12">
-              {/* Left Column: Cafe Atmosphere & Benefits (5 cols) */}
-              <div className="relative lg:col-span-5 flex flex-col justify-between p-8 sm:p-10 bg-gradient-to-br from-[#F5ECE2] to-[#EADBCC] text-stone-900 border-b lg:border-b-0 lg:border-r border-amber-900/15 dark:from-[#2b140b] dark:to-[#140804] dark:text-[#EDE8DF] dark:border-white/10">
-                <div>
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-200/70 text-amber-900 border border-amber-800/30 dark:bg-gold/20 dark:text-[#C8956A] dark:border-white/[0.09] shadow-sm">
-                      <Coffee className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <span className="block text-xs uppercase font-bold tracking-wider text-amber-800 dark:text-[#C8956A]">
-                        East Fusion Roastery
-                      </span>
-                      <span className="block text-sm font-semibold text-stone-900 dark:text-white">
-                        ChaiBean Cafe Sanctuary
-                      </span>
-                    </div>
+
+              <div className="px-6 py-6 sm:px-8">
+                {bookingFeedback.bookingRef && (
+                  <div className="flex items-center justify-between border-b border-dashed border-amber-900/25 pb-4 dark:border-white/15">
+                    <span className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-[#C8956A]">
+                      Booking reference
+                    </span>
+                    <span className="rounded-full border border-amber-700/30 bg-amber-200/70 px-3.5 py-1 font-mono text-sm font-bold text-stone-900 dark:border-white/10 dark:bg-white/10 dark:text-[#EDE8DF]">
+                      {bookingFeedback.bookingRef}
+                    </span>
                   </div>
-
-                  <h3 className="mt-6 font-display text-2xl font-bold text-stone-900 dark:text-white">
-                    Priority Seating Concierge
-                  </h3>
-                  <p className="mt-2 text-xs sm:text-sm text-stone-600 leading-relaxed dark:text-[#9A8878]">
-                    Enjoy relaxed dining with zero wait times. Whether you require a quiet velvet armchair for deep focus or an open table for weekend brunch, we prepare your seat with care.
-                  </p>
-
-                  {/* Dynamic Pre-selected Order Pill if coming from Menu or Hero */}
-                  {form.note && (
-                    <div className="mt-6 rounded-2xl border border-amber-900/20 bg-white/80 p-4 shadow-sm backdrop-blur-md dark:border-white/[0.09] dark:bg-black/60">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-bold text-amber-800 flex items-center gap-1.5 dark:text-[#C8956A]">
-                          <UtensilsCrossed className="h-3.5 w-3.5" />
-                          Pre-selected Order:
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setForm((prev) => ({ ...prev, note: "" }))}
-                          className="text-[10px] text-stone-500 hover:text-stone-900 dark:text-[#5C504A] dark:hover:text-white"
-                        >
-                          Clear
-                        </button>
-                      </div>
-                      <p className="mt-1 text-xs font-semibold text-stone-800 dark:text-white">{form.note}</p>
+                )}
+                <dl className="mt-4 space-y-2.5 text-sm text-stone-700 dark:text-[#C4B9AD]">
+                  <div className="flex justify-between gap-4">
+                    <dt>Date</dt>
+                    <dd className="text-right font-semibold text-stone-900 dark:text-[#EDE8DF]">
+                      {formatDate(bookingFeedback.date) || bookingFeedback.date}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <dt>Time</dt>
+                    <dd className="font-semibold text-stone-900 dark:text-[#EDE8DF]">
+                      {formatTime(bookingFeedback.time) || bookingFeedback.time}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <dt>Party size</dt>
+                    <dd className="font-semibold text-stone-900 dark:text-[#EDE8DF]">
+                      {bookingFeedback.guests}{" "}
+                      {Number(bookingFeedback.guests) === 1 ? "guest" : "guests"}
+                    </dd>
+                  </div>
+                  {bookingFeedback.note && (
+                    <div className="flex justify-between gap-4">
+                      <dt>Request</dt>
+                      <dd className="min-w-0 break-words text-right font-semibold text-stone-900 dark:text-[#EDE8DF]">
+                        {bookingFeedback.note}
+                      </dd>
                     </div>
                   )}
-
-                  {/* Key Benefits with Clear Spacing */}
-                  <div className="mt-8 space-y-3.5 text-xs text-stone-700 dark:text-cream/85">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-200/80 text-amber-900 dark:bg-gold/20 dark:text-[#C8956A]">
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                      </div>
-                      <span>Zero booking or reservation cancellation fees</span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-200/80 text-amber-900 dark:bg-gold/20 dark:text-[#C8956A]">
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                      </div>
-                      <span>Complimentary fresh cardamom tea biscuit on arrival</span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-200/80 text-amber-900 dark:bg-gold/20 dark:text-[#C8956A]">
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                      </div>
-                      <span>Dedicated quiet booth held for up to 2 hours</span>
-                    </div>
+                  <div className="flex justify-between items-center gap-4 pt-1">
+                    <dt>Current Status</dt>
+                    <dd>
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${
+                          bookingFeedback.status === "confirmed"
+                            ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25"
+                            : bookingFeedback.status === "rejected"
+                            ? "bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/25"
+                            : "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25"
+                        }`}
+                      >
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            bookingFeedback.status === "confirmed"
+                              ? "bg-emerald-500"
+                              : bookingFeedback.status === "rejected"
+                              ? "bg-rose-500"
+                              : "bg-amber-500 animate-pulse"
+                          }`}
+                        />
+                        {bookingFeedback.status}
+                      </span>
+                    </dd>
                   </div>
-                </div>
+                </dl>
 
-                <div className="mt-8 pt-5 border-t border-amber-900/10 flex items-center justify-between text-xs text-stone-600 dark:border-white/10 dark:text-[#7A6A5A]">
-                  <span className="flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                    Kitchen Open Until 11:30 PM
-                  </span>
-                  <a
-                    href="tel:+923001234567"
-                    className="text-amber-800 font-semibold hover:underline flex items-center gap-1 dark:text-[#C8956A]"
+                {bookingFeedback.adminMessage && (
+                  <div className="mt-5 rounded-2xl border border-amber-900/15 bg-amber-50/80 p-4 dark:border-white/10 dark:bg-white/5">
+                    <span className="block text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-[#C8956A]">
+                      Message from ChaiBean Desk
+                    </span>
+                    <p className="mt-1 text-xs text-stone-800 dark:text-[#EDE8DF] leading-relaxed">
+                      {bookingFeedback.adminMessage}
+                    </p>
+                  </div>
+                )}
+
+                <div className="mt-7 flex flex-wrap justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      refreshBookingStatus(
+                        bookingFeedback.bookingRef,
+                        bookingFeedback.phone,
+                        bookingFeedback.email
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-full border border-amber-900/20 bg-amber-50/80 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-stone-800 transition hover:bg-amber-100 dark:border-white/20 dark:bg-white/5 dark:text-[#EDE8DF]"
                   >
-                    <Phone className="h-3 w-3" /> Call Cafe
-                  </a>
+                    <RefreshCw className="h-3.5 w-3.5" />
+                    <span>Refresh Status</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBookingFeedback(null)}
+                    className="rounded-full bg-linear-to-r from-amber-700 to-amber-900 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg transition hover:scale-105 dark:from-[#C8956A] dark:to-[#A9774C] dark:text-[#13100C]"
+                  >
+                    Book another table
+                  </button>
                 </div>
               </div>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="form"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.45, delay: 0.1 }}
+              className="mt-12 grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8"
+            >
+              {/* ---------- Wizard card ---------- */}
+              <div
+                ref={cardRef}
+                className={`${cardClass} min-w-0 scroll-mt-28 p-6 sm:p-9 lg:col-span-7`}
+              >
+                {/* Progress */}
+                <ol className="flex items-center" aria-label="Booking progress">
+                  {STEPS.map((s, index) => {
+                    const done = step > s.id;
+                    const current = step === s.id;
+                    const Icon = s.icon;
+                    return (
+                      <li key={s.id} className="flex flex-1 items-center last:flex-none">
+                        <button
+                          type="button"
+                          disabled={!done}
+                          onClick={() => showStep(s.id, -1)}
+                          aria-current={current ? "step" : undefined}
+                          className="group flex items-center gap-2.5 disabled:cursor-default"
+                        >
+                          <span
+                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 transition-all ${
+                              done
+                                ? "border-amber-800 bg-amber-800 text-white dark:border-[#C8956A] dark:bg-[#C8956A] dark:text-[#13100C]"
+                                : current
+                                  ? "border-amber-800 bg-amber-100 text-amber-900 shadow-md shadow-amber-900/15 dark:border-[#C8956A] dark:bg-[#2A201A] dark:text-[#C8956A]"
+                                  : "border-amber-900/20 bg-transparent text-stone-400 dark:border-white/15 dark:text-[#5C504A]"
+                            }`}
+                          >
+                            {done ? <Check className="h-5 w-5" /> : <Icon className="h-5 w-5" />}
+                          </span>
+                          <span
+                            className={`hidden text-xs font-bold uppercase tracking-wider sm:block ${
+                              current || done
+                                ? "text-stone-900 dark:text-[#EDE8DF]"
+                                : "text-stone-400 dark:text-[#5C504A]"
+                            }`}
+                          >
+                            {s.label}
+                          </span>
+                        </button>
+                        {index < STEPS.length - 1 && (
+                          <span
+                            className={`mx-3 h-0.5 flex-1 rounded-full transition-colors ${
+                              done
+                                ? "bg-amber-800 dark:bg-[#C8956A]"
+                                : "bg-amber-900/15 dark:bg-white/10"
+                            }`}
+                          />
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
 
-              {/* Right Column: Clean, Non-overlapping Form (7 cols) */}
-              <div className="lg:col-span-7 p-6 sm:p-10 bg-white/95 text-stone-900 dark:bg-[#180B06]/95 dark:text-[#EDE8DF]">
-                <form onSubmit={handleSubmit} noValidate className="space-y-5">
-                  {/* Honeypot Field */}
+                <form onSubmit={handleSubmit} noValidate className="mt-8">
+                  {/* Honeypot */}
                   <input
                     type="text"
                     name="_gotcha"
                     value={form._gotcha}
                     onChange={handleFormChange}
                     tabIndex={-1}
+                    autoComplete="off"
                     className="hidden"
                     aria-hidden="true"
                   />
 
-                  {/* Row 1: Full Name & Phone Number */}
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    <div>
-                      <label
-                        htmlFor="booking-name"
-                        className="block text-xs font-bold uppercase tracking-wider text-stone-800 dark:text-amber-200"
+                  {/* Server / network error box */}
+                  <AnimatePresence>
+                    {submitError && (
+                      <motion.div
+                        initial={{ opacity: 0, y: -8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                        role="alert"
+                        className="mb-6 flex items-start gap-3 rounded-2xl border border-rose-500/40 bg-rose-50 p-4 text-sm text-rose-800 dark:border-rose-400/40 dark:bg-rose-950/40 dark:text-rose-200"
                       >
-                        Full Name *
-                      </label>
-                      <div className="relative mt-2 flex items-center">
-                        <User className="pointer-events-none absolute left-4 h-5 w-5 text-amber-700 shrink-0 z-10 dark:text-[#C8956A]" />
-                        <input
-                          id="booking-name"
-                          name="name"
-                          type="text"
-                          required
-                          value={form.name}
-                          onChange={handleFormChange}
-                          placeholder="e.g. Talha Khan"
-                          className="field-icon-input"
-                        />
-                      </div>
-                      {errors.name && (
-                        <p className="mt-1.5 text-xs font-semibold text-rose-500 dark:text-rose-400">
-                          {errors.name}
-                        </p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="booking-phone"
-                        className="block text-xs font-bold uppercase tracking-wider text-stone-800 dark:text-amber-200"
-                      >
-                        Phone Number *
-                      </label>
-                      <div className="relative mt-2 flex items-center">
-                        <Phone className="pointer-events-none absolute left-4 h-5 w-5 text-amber-700 shrink-0 z-10 dark:text-[#C8956A]" />
-                        <input
-                          id="booking-phone"
-                          name="phone"
-                          type="tel"
-                          required
-                          value={form.phone}
-                          onChange={handleFormChange}
-                          placeholder="+92 300 1234567"
-                          className="field-icon-input"
-                        />
-                      </div>
-                      {errors.phone && (
-                        <p className="mt-1.5 text-xs font-semibold text-rose-500 dark:text-rose-400">
-                          {errors.phone}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Row 2: Date Picker & Redesigned Time Picker */}
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    <div>
-                      <label
-                        htmlFor="booking-date"
-                        className="block text-xs font-bold uppercase tracking-wider text-stone-800 dark:text-amber-200"
-                      >
-                        Date of Visit *
-                      </label>
-                      <div className="relative mt-2 flex items-center">
-                        <Calendar className="pointer-events-none absolute left-4 h-5 w-5 text-amber-700 shrink-0 z-10 dark:text-[#C8956A]" />
-                        <input
-                          id="booking-date"
-                          name="date"
-                          type="date"
-                          min={minDate}
-                          required
-                          value={form.date}
-                          onChange={handleFormChange}
-                          className="field-icon-input [color-scheme:light] dark:[color-scheme:dark]"
-                        />
-                      </div>
-                      {errors.date && (
-                        <p className="mt-1.5 text-xs font-semibold text-rose-500 dark:text-rose-400">
-                          {errors.date}
-                        </p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-stone-800 dark:text-amber-200">
-                        Reservation Time *
-                      </label>
-                      <div className="mt-2">
-                        <TimePicker
-                          value={form.time}
-                          onChange={handleFormChange}
-                          error={errors.time}
-                        />
-                      </div>
-                      {errors.time && (
-                        <p className="mt-1.5 text-xs font-semibold text-rose-500 dark:text-rose-400">
-                          {errors.time}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Row 3: Party Size Touch Chips */}
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <label className="block text-xs font-bold uppercase tracking-wider text-stone-800 dark:text-amber-200">
-                        Party Size (Guests) *
-                      </label>
-                      <span className="text-[11px] text-stone-500 dark:text-[#7A6A5A]">
-                        Currently: {form.guests} {Number(form.guests) === 1 ? "Guest" : "Guests"}
-                      </span>
-                    </div>
-                    <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                      {[1, 2, 3, 4, 5, 6, 8, 10].map((size) => {
-                        const isSelected = Number(form.guests) === size;
-                        return (
-                          <button
-                            key={size}
-                            type="button"
-                            onClick={() => setPartySize(size)}
-                            className={`flex h-11 w-11 sm:w-12 items-center justify-center rounded-2xl text-xs font-bold transition-all ${
-                              isSelected
-                                ? "bg-amber-800 text-white shadow-md shadow-amber-900/20 scale-105 ring-2 ring-amber-700 dark:bg-gradient-to-r dark:from-gold dark:via-amber-500 dark:to-caramel dark:text-espresso dark:shadow-gold/25 dark:ring-gold"
-                                : "border border-amber-900/15 bg-amber-50/70 text-stone-800 hover:border-amber-600 hover:bg-amber-100 dark:border-white/[0.06] dark:bg-black/40 dark:text-[#EDE8DF] dark:hover:border-gold dark:hover:bg-gold/15"
-                            }`}
-                          >
-                            {size}
-                          </button>
-                        );
-                      })}
-                      <div className="relative ml-1 flex items-center">
-                        <Users className="pointer-events-none absolute left-3 h-4 w-4 text-amber-700 shrink-0 z-10 dark:text-[#C8956A]" />
-                        <select
-                          value={form.guests}
-                          onChange={handleFormChange}
-                          name="guests"
-                          aria-label="Custom Party Size"
-                          className="h-11 rounded-2xl border border-amber-900/20 bg-amber-50/70 pl-9 pr-6 text-xs font-medium text-stone-900 outline-none focus:border-amber-700 focus:ring-1 focus:ring-amber-700 dark:border-gold/25 dark:bg-black/40 dark:text-[#EDE8DF] dark:focus:border-gold dark:focus:ring-gold"
-                        >
-                          {[1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 16, 20].map((num) => (
-                            <option key={num} value={num} className="bg-white text-stone-900 dark:bg-[#180B06] dark:text-[#EDE8DF]">
-                              {num} {num === 1 ? "Person" : "People"}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-                    {errors.guests && (
-                      <p className="mt-1.5 text-xs font-semibold text-rose-500 dark:text-rose-400">
-                        {errors.guests}
-                      </p>
+                        <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
+                        <p>{submitError}</p>
+                      </motion.div>
                     )}
+                  </AnimatePresence>
+                  <div className="mb-6">
+                    <h2 className="font-display text-2xl font-bold text-stone-900 dark:text-[#EDE8DF]">
+                      {currentStep.title}
+                    </h2>
+                    <p className="mt-1 text-sm text-stone-500 dark:text-[#9A8878]">
+                      {currentStep.hint}
+                    </p>
                   </div>
 
-                  {/* Row 4: Special Request */}
-                  <div>
-                    <label
-                      htmlFor="booking-note"
-                      className="block text-xs font-bold uppercase tracking-wider text-stone-800 dark:text-amber-200"
+                  <AnimatePresence mode="wait" custom={direction} initial={false}>
+                    <motion.div
+                      key={step}
+                      custom={direction}
+                      variants={stepVariants}
+                      initial="enter"
+                      animate="center"
+                      exit="exit"
+                      transition={{ duration: 0.22, ease: "easeOut" }}
+                      className="space-y-6"
                     >
-                      Special Requests or Favorite Drinks (Optional)
-                    </label>
-                    <div className="mt-2">
-                      <input
-                        id="booking-note"
-                        name="note"
-                        type="text"
-                        value={form.note}
-                        onChange={handleFormChange}
-                        placeholder="e.g. Window booth, extra cardamom, anniversary celebration..."
-                        className="field"
-                      />
-                    </div>
-                    {errors.note && (
-                      <p className="mt-1.5 text-xs font-semibold text-rose-500 dark:text-rose-400">
-                        {errors.note}
-                      </p>
-                    )}
-                  </div>
+                      {/* Step 1: date and time */}
+                      {step === 1 && (
+                        <div className="grid gap-6 sm:grid-cols-2">
+                          <Field label="Date of visit *" htmlFor="booking-date" error={errors.date}>
+                            <div className="flex flex-wrap gap-2">
+                              {dateShortcuts.map((item) => (
+                                <Chip
+                                  key={item.value}
+                                  active={form.date === item.value}
+                                  onClick={() => setField("date", item.value)}
+                                  className="px-3.5 py-1.5"
+                                >
+                                  {item.label}
+                                </Chip>
+                              ))}
+                            </div>
+                            <DatePicker
+                              id="booking-date"
+                              value={form.date}
+                              onChange={handleFormChange}
+                              min={minDate}
+                              error={errors.date}
+                            />
+                          </Field>
 
-                  {/* Submit Button */}
-                  <div className="pt-2">
+                          <Field label="Reservation time *" htmlFor="booking-time" error={errors.time}>
+                            <div className="flex flex-wrap gap-2">
+                              {TIME_SLOTS.map((slot) => (
+                                <Chip
+                                  key={slot}
+                                  active={form.time === slot}
+                                  disabled={isSlotPast(slot)}
+                                  onClick={() => setField("time", slot)}
+                                  className="px-3 py-1.5"
+                                >
+                                  {formatTime(slot)}
+                                </Chip>
+                              ))}
+                            </div>
+                            <TimePicker
+                              id="booking-time"
+                              value={form.time}
+                              onChange={handleFormChange}
+                              error={errors.time}
+                            />
+                          </Field>
+                        </div>
+                      )}
+
+                      {/* Step 2: guests and seating */}
+                      {step === 2 && (
+                        <>
+                          <Field
+                            label="Party size *"
+                            labelId="booking-guests-label"
+                            error={errors.guests}
+                          >
+                            <div
+                              id="booking-guests"
+                              tabIndex={-1}
+                              role="group"
+                              aria-labelledby="booking-guests-label"
+                              className="flex flex-wrap items-center gap-4 outline-none"
+                            >
+                              <div className="inline-flex items-center rounded-2xl border border-amber-900/20 bg-amber-50/70 p-1 dark:border-white/10 dark:bg-black/40">
+                                <button
+                                  type="button"
+                                  onClick={() => setPartySize(guests - 1)}
+                                  disabled={guests <= MIN_GUESTS}
+                                  aria-label="Decrease number of guests"
+                                  className="flex h-11 w-11 items-center justify-center rounded-xl text-amber-900 transition hover:bg-amber-200/70 disabled:cursor-not-allowed disabled:opacity-35 dark:text-[#C8956A] dark:hover:bg-white/10"
+                                >
+                                  <Minus className="h-4 w-4" />
+                                </button>
+                                <output
+                                  aria-live="polite"
+                                  className="w-20 text-center text-xl font-bold leading-none text-stone-900 dark:text-[#EDE8DF]"
+                                >
+                                  {guests}
+                                  <span className="mt-1 block text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-[#9A8878]">
+                                    {guests === 1 ? "guest" : "guests"}
+                                  </span>
+                                </output>
+                                <button
+                                  type="button"
+                                  onClick={() => setPartySize(guests + 1)}
+                                  disabled={guests >= MAX_GUESTS}
+                                  aria-label="Increase number of guests"
+                                  className="flex h-11 w-11 items-center justify-center rounded-xl text-amber-900 transition hover:bg-amber-200/70 disabled:cursor-not-allowed disabled:opacity-35 dark:text-[#C8956A] dark:hover:bg-white/10"
+                                >
+                                  <Plus className="h-4 w-4" />
+                                </button>
+                              </div>
+
+                              <div className="flex flex-wrap gap-2">
+                                {QUICK_PARTY_SIZES.map((size) => (
+                                  <Chip
+                                    key={size}
+                                    active={guests === size}
+                                    onClick={() => setPartySize(size)}
+                                    className="flex h-10 w-10 items-center justify-center"
+                                  >
+                                    {size}
+                                  </Chip>
+                                ))}
+                              </div>
+                            </div>
+                          </Field>
+
+                          <div>
+                            <p id="booking-zone-label" className={labelClass}>
+                              Where would you like to sit? (optional)
+                            </p>
+                            <div
+                              role="radiogroup"
+                              aria-labelledby="booking-zone-label"
+                              className="mt-3 grid gap-3 sm:grid-cols-2"
+                            >
+                              {ZONES.map((item) => {
+                                const Icon = item.icon;
+                                const selected = zone === item.id;
+                                return (
+                                  <button
+                                    key={item.id}
+                                    type="button"
+                                    role="radio"
+                                    aria-checked={selected}
+                                    onClick={() => setZone(selected ? "" : item.id)}
+                                    className={`flex items-center gap-3 rounded-2xl border p-3.5 text-left transition-all ${
+                                      selected
+                                        ? "border-amber-800 bg-amber-100/80 shadow-md shadow-amber-900/10 dark:border-[#C8956A] dark:bg-[#2A201A]"
+                                        : "border-amber-900/15 bg-amber-50/50 hover:border-amber-600 dark:border-white/10 dark:bg-black/30 dark:hover:border-[#C8956A]/50"
+                                    }`}
+                                  >
+                                    <span
+                                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                                        selected
+                                          ? "bg-amber-800 text-white dark:bg-[#C8956A] dark:text-[#13100C]"
+                                          : "bg-amber-200/70 text-amber-900 dark:bg-white/10 dark:text-[#C8956A]"
+                                      }`}
+                                    >
+                                      <Icon className="h-5 w-5" />
+                                    </span>
+                                    <span className="min-w-0">
+                                      <span className="block text-sm font-bold text-stone-900 dark:text-[#EDE8DF]">
+                                        {item.id}
+                                      </span>
+                                      <span className="block text-xs text-stone-500 dark:text-[#9A8878]">
+                                        {item.hint}
+                                      </span>
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            <p className="mt-2 text-xs text-stone-500 dark:text-[#7A6A5A]">
+                              A seating wish is a request, not a guarantee. The cafe does its best.
+                            </p>
+                          </div>
+                        </>
+                      )}
+
+                      {/* Step 3: contact details and notes */}
+                      {step === 3 && (
+                        <>
+                          <div className="grid gap-5 sm:grid-cols-2">
+                            <Field label="Full name *" htmlFor="booking-name" error={errors.name}>
+                              <div className="relative flex items-center">
+                                <User className="pointer-events-none absolute left-4 z-10 h-5 w-5 shrink-0 text-amber-700 dark:text-[#C8956A]" />
+                                <input
+                                  id="booking-name"
+                                  name="name"
+                                  type="text"
+                                  required
+                                  maxLength={80}
+                                  autoComplete="name"
+                                  value={form.name}
+                                  onChange={handleFormChange}
+                                  aria-invalid={Boolean(errors.name)}
+                                  placeholder="e.g. Ahmed Khan"
+                                  className="field-icon-input"
+                                />
+                              </div>
+                            </Field>
+                            <Field label="Phone number *" htmlFor="booking-phone" error={errors.phone}>
+                              <div className="relative flex items-center">
+                                <Phone className="pointer-events-none absolute left-4 z-10 h-5 w-5 shrink-0 text-amber-700 dark:text-[#C8956A]" />
+                                <input
+                                  id="booking-phone"
+                                  name="phone"
+                                  type="tel"
+                                  required
+                                  maxLength={20}
+                                  autoComplete="tel"
+                                  value={form.phone}
+                                  onChange={handleFormChange}
+                                  aria-invalid={Boolean(errors.phone)}
+                                  placeholder="+92 300 1234567"
+                                  className="field-icon-input"
+                                />
+                              </div>
+                            </Field>
+                          </div>
+
+                          <Field label="Email address (optional, for booking confirmation)" htmlFor="booking-email" error={errors.email}>
+                            <div className="relative flex items-center">
+                              <Mail className="pointer-events-none absolute left-4 z-10 h-5 w-5 shrink-0 text-amber-700 dark:text-[#C8956A]" />
+                              <input
+                                id="booking-email"
+                                name="email"
+                                type="email"
+                                maxLength={120}
+                                autoComplete="email"
+                                value={form.email || ""}
+                                onChange={handleFormChange}
+                                aria-invalid={Boolean(errors.email)}
+                                placeholder="e.g. ahmed@example.com"
+                                className="field-icon-input"
+                              />
+                            </div>
+                          </Field>
+
+                          <Field
+                            label="Special requests (optional)"
+                            htmlFor="booking-note"
+                            error={errors.note}
+                          >
+                            <div className="flex flex-wrap gap-2">
+                              {NOTE_CHIPS.map((chip) => (
+                                <Chip
+                                  key={chip}
+                                  active={noteParts.some(
+                                    (part) => part.toLowerCase() === chip.toLowerCase()
+                                  )}
+                                  onClick={() => toggleNoteChip(chip)}
+                                  className="px-3.5 py-1.5"
+                                >
+                                  {chip}
+                                </Chip>
+                              ))}
+                            </div>
+                            <div className="relative flex items-center">
+                              <StickyNote className="pointer-events-none absolute left-4 z-10 h-5 w-5 shrink-0 text-amber-700 dark:text-[#C8956A]" />
+                              <input
+                                id="booking-note"
+                                name="note"
+                                type="text"
+                                maxLength={NOTE_INPUT_MAX}
+                                value={form.note}
+                                onChange={handleFormChange}
+                                aria-invalid={Boolean(errors.note)}
+                                placeholder="e.g. Birthday cake at the table..."
+                                className="field-icon-input"
+                              />
+                            </div>
+                            <p className="text-right text-[11px] text-stone-500 dark:text-[#7A6A5A]">
+                              {form.note.length}/{NOTE_INPUT_MAX}
+                            </p>
+                          </Field>
+                        </>
+                      )}
+                    </motion.div>
+                  </AnimatePresence>
+                  {/* Navigation */}
+                  <div className="mt-8 flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    {step > 1 ? (
+                      <button
+                        type="button"
+                        onClick={() => showStep(step - 1, -1)}
+                        disabled={isLoading}
+                        className="inline-flex items-center justify-center gap-2 rounded-2xl border border-amber-900/20 bg-amber-50/70 px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-stone-800 transition hover:bg-amber-100 disabled:opacity-50 dark:border-white/15 dark:bg-white/5 dark:text-[#EDE8DF] dark:hover:bg-white/10"
+                      >
+                        <ArrowLeft className="h-4 w-4" />
+                        Back
+                      </button>
+                    ) : (
+                      <span className="hidden text-xs text-stone-500 sm:block dark:text-[#7A6A5A]">
+                        Step 1 of {STEPS.length}
+                      </span>
+                    )}
+
                     <button
                       type="submit"
-                      disabled={status === "loading"}
-                      className="group flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-700 via-amber-800 to-amber-900 py-4 text-center text-xs sm:text-sm font-bold uppercase tracking-widest text-white shadow-xl shadow-amber-950/20 transition-all duration-200 hover:scale-[1.01] hover:shadow-2xl disabled:opacity-50 dark:from-gold dark:via-amber-500 dark:to-caramel dark:text-espresso dark:shadow-gold/20"
+                      disabled={isLoading}
+                      aria-busy={isLoading}
+                      className="group inline-flex items-center justify-center gap-2 rounded-2xl bg-linear-to-r from-amber-700 via-amber-800 to-amber-900 px-8 py-3.5 text-xs font-bold uppercase tracking-widest text-white shadow-xl shadow-amber-950/20 transition-all duration-200 hover:scale-[1.02] hover:shadow-2xl disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100 sm:text-sm dark:from-[#C8956A] dark:via-[#B9855A] dark:to-[#A9774C] dark:text-[#13100C]"
                     >
-                      <span>
-                        {status === "loading"
-                          ? "Securing Your Reservation..."
-                          : "Confirm Free Table Reservation"}
-                      </span>
-                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                      {isLoading ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          <span>Sending your request...</span>
+                        </>
+                      ) : step < STEPS.length ? (
+                        <>
+                          <span>Continue</span>
+                          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                        </>
+                      ) : (
+                        <>
+                          <span>Request a table</span>
+                          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                        </>
+                      )}
                     </button>
                   </div>
 
-                  <div className="flex items-center justify-center gap-2 text-xs text-stone-500 dark:text-[#7A6A5A] pt-1">
-                    <ShieldCheck className="h-4 w-4 text-amber-700 dark:text-[#C8956A]" />
-                    <span>Instant digital confirmation · Free cancellation anytime</span>
-                  </div>
+                  <p className="mt-5 flex items-center justify-center gap-2 text-xs text-stone-600 dark:text-[#9A8878]">
+                    <ShieldCheck className="h-4 w-4 shrink-0 text-amber-700 dark:text-[#C8956A]" />
+                    <span>The cafe confirms every booking request.</span>
+                  </p>
                 </form>
               </div>
-            </div>
+
+              {/* ---------- Live booking pass ---------- */}
+              <aside className="min-w-0 lg:sticky lg:top-28 lg:col-span-5">
+                <div className={`${cardClass} overflow-hidden`}>
+                  <div className="relative h-40 w-full bg-linear-to-br from-[#2b140b] to-[#140804] sm:h-48">
+                    {!photoFailed && (
+                      <img
+                        src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=900&q=80"
+                        alt="A sunlit corner table at ChaiBean Cafe"
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        onError={() => setPhotoFailed(true)}
+                        className="absolute inset-0 h-full w-full object-cover"
+                      />
+                    )}
+                    <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/25 to-transparent" />
+                    <div className="absolute inset-x-0 bottom-0 flex items-center gap-3 p-5">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/15 text-white backdrop-blur-md">
+                        <Coffee className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <p className="font-display text-lg font-bold leading-tight text-white">
+                          ChaiBean Cafe
+                        </p>
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/75">
+                          Artisan roastery &amp; chai
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="p-6 sm:p-7">
+                    <h2 className="font-display text-xl font-bold text-stone-900 dark:text-[#EDE8DF]">
+                      Your booking pass
+                    </h2>
+                    <div className="mt-2 divide-y divide-dashed divide-amber-900/20 dark:divide-white/10">
+                      <SummaryRow icon={Calendar} label="Date" value={formatDate(form.date)} />
+                      <SummaryRow icon={Clock} label="Time" value={formatTime(form.time)} />
+                      <SummaryRow
+                        icon={Users}
+                        label="Guests"
+                        value={`${guests} ${guests === 1 ? "guest" : "guests"}`}
+                      />
+                      {zone && <SummaryRow icon={Armchair} label="Seating" value={zone} />}
+                      <SummaryRow icon={User} label="Name" value={form.name.trim()} />
+                      {form.note.trim() && (
+                        <SummaryRow icon={UtensilsCrossed} label="Request" value={form.note.trim()} />
+                      )}
+                    </div>
+
+                    <ul className="mt-5 space-y-3 border-t border-amber-900/10 pt-5 text-xs text-stone-700 dark:border-white/[0.07] dark:text-[#D9CDBF]">
+                      {PERKS.map((text) => (
+                        <li key={text} className="flex items-center gap-3">
+                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-200/80 text-amber-900 dark:bg-white/10 dark:text-[#C8956A]">
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                          </span>
+                          <span>{text}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-amber-900/10 pt-4 text-xs text-stone-600 dark:border-white/[0.07] dark:text-[#9A8878]">
+                      <span className="flex items-center gap-1.5">
+                        <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+                        Kitchen open until 11:30 PM
+                      </span>
+                      <a
+                        href="tel:+923001234567"
+                        className="flex items-center gap-1 font-semibold text-amber-800 hover:underline dark:text-[#C8956A]"
+                      >
+                        <Phone className="h-3 w-3" /> Call cafe
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </aside>
+            </motion.div>
           )}
-        </div>
+        </AnimatePresence>
+        )}
+
+        {/* ========================================================================= */}
+        {/* TAB 2: TAKEAWAY ORDERING SYSTEM (Phase 4)                                */}
+        {/* ========================================================================= */}
+        {activeTab === "takeaway" && (
+          <AnimatePresence mode="wait">
+            {takeawayFeedback ? (
+              <motion.div
+                key="takeaway-success"
+                initial={{ opacity: 0, scale: 0.96, y: 12 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.35 }}
+                className={`${cardClass} mx-auto mt-12 max-w-xl overflow-hidden`}
+              >
+                <div className="bg-linear-to-br from-[#3a1d0f] to-[#170a05] px-6 py-8 text-center text-white">
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.15 }}
+                    className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${
+                      takeawayFeedback.status === "confirmed"
+                        ? "bg-emerald-400/20 text-emerald-300"
+                        : takeawayFeedback.status === "rejected"
+                        ? "bg-rose-400/20 text-rose-300"
+                        : "bg-amber-400/20 text-amber-300"
+                    }`}
+                  >
+                    {takeawayFeedback.status === "confirmed" ? (
+                      <CheckCircle2 className="h-8 w-8" />
+                    ) : takeawayFeedback.status === "rejected" ? (
+                      <AlertTriangle className="h-8 w-8" />
+                    ) : (
+                      <ShoppingBag className="h-8 w-8" />
+                    )}
+                  </motion.div>
+                  <h2 className="mt-4 font-display text-2xl font-bold sm:text-3xl">
+                    Order Submitted, {takeawayFeedback.customerName}!
+                  </h2>
+                  <p className="mx-auto mt-2 max-w-sm text-sm text-white/85 leading-relaxed">
+                    {takeawayFeedback.status === "confirmed"
+                      ? "Great news! Your takeaway order has been CONFIRMED. Thank you for choosing us. We look forward to welcoming you!"
+                      : takeawayFeedback.status === "rejected"
+                      ? "Unfortunately, your takeaway order has been REJECTED. We apologize for the inconvenience. Please contact us or try booking another available time."
+                      : "Your takeaway order has been submitted successfully and is currently PENDING. We will notify you once your order is confirmed."}
+                  </p>
+                </div>
+
+                <div className="px-6 py-6 sm:px-8">
+                  <div className="flex items-center justify-between border-b border-dashed border-amber-900/25 pb-4 dark:border-white/15">
+                    <div>
+                      <span className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-[#C8956A]">
+                        Order Reference
+                      </span>
+                      <p className="text-[10px] text-stone-500 dark:text-[#9A8878] uppercase font-bold">
+                        Type: {takeawayFeedback.orderType || "TAKEAWAY"}
+                      </p>
+                    </div>
+                    <span className="rounded-full border border-amber-700/30 bg-amber-200/70 px-3.5 py-1 font-mono text-sm font-bold text-stone-900 dark:border-white/10 dark:bg-white/10 dark:text-[#EDE8DF]">
+                      {takeawayFeedback.orderNumber}
+                    </span>
+                  </div>
+
+                  <dl className="mt-4 space-y-2.5 text-sm text-stone-700 dark:text-[#C4B9AD]">
+                    <div className="flex justify-between gap-4">
+                      <dt>Pickup Date</dt>
+                      <dd className="font-semibold text-stone-900 dark:text-[#EDE8DF]">
+                        {formatDate(takeawayFeedback.pickupDate) || takeawayFeedback.pickupDate}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-4">
+                      <dt>Pickup Time</dt>
+                      <dd className="font-semibold text-stone-900 dark:text-[#EDE8DF]">
+                        {formatTime(takeawayFeedback.pickupTime) || takeawayFeedback.pickupTime}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-4">
+                      <dt>Customer Phone</dt>
+                      <dd className="font-semibold text-stone-900 dark:text-[#EDE8DF]">
+                        {takeawayFeedback.customerPhone}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between items-center gap-4 pt-1">
+                      <dt>Current Status</dt>
+                      <dd>
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${
+                            takeawayFeedback.status === "confirmed"
+                              ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25"
+                              : takeawayFeedback.status === "rejected"
+                              ? "bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/25"
+                              : "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25"
+                          }`}
+                        >
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              takeawayFeedback.status === "confirmed"
+                                ? "bg-emerald-500"
+                                : takeawayFeedback.status === "rejected"
+                                ? "bg-rose-500"
+                                : "bg-amber-500 animate-pulse"
+                            }`}
+                          />
+                          {takeawayFeedback.status}
+                        </span>
+                      </dd>
+                    </div>
+                  </dl>
+
+                  {/* Ordered Items Summary */}
+                  <div className="mt-5 rounded-2xl border border-amber-900/15 bg-amber-50/60 p-4 dark:border-white/10 dark:bg-white/5">
+                    <span className="block text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-[#C8956A] mb-2">
+                      Ordered Items
+                    </span>
+                    <div className="divide-y divide-amber-900/10 dark:divide-white/10 text-xs">
+                      {(takeawayFeedback.items || []).map((it, idx) => (
+                        <div key={idx} className="flex justify-between py-1.5">
+                          <span>
+                            {it.name} <strong className="text-stone-900 dark:text-[#EDE8DF]">× {it.quantity}</strong>
+                          </span>
+                          <span className="font-semibold text-stone-900 dark:text-[#EDE8DF]">
+                            Rs {it.price * it.quantity}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-3 pt-2 border-t border-amber-900/20 dark:border-white/10 flex justify-between font-bold text-sm text-stone-900 dark:text-[#EDE8DF]">
+                      <span>Total Amount</span>
+                      <span className="text-amber-800 dark:text-[#C8956A]">
+                        Rs {takeawayFeedback.totalAmount}
+                      </span>
+                    </div>
+                  </div>
+
+                  {takeawayFeedback.adminMessage && (
+                    <div className="mt-5 rounded-2xl border border-amber-900/15 bg-amber-50/80 p-4 dark:border-white/10 dark:bg-white/5">
+                      <span className="block text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-[#C8956A]">
+                        Message from ChaiBean Counter
+                      </span>
+                      <p className="mt-1 text-xs text-stone-800 dark:text-[#EDE8DF] leading-relaxed">
+                        {takeawayFeedback.adminMessage}
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="mt-7 flex flex-wrap justify-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        refreshTakeawayStatus(
+                          takeawayFeedback.orderNumber,
+                          takeawayFeedback.customerPhone,
+                          takeawayFeedback.customerEmail
+                        )
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-full border border-amber-900/20 bg-amber-50/80 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-stone-800 transition hover:bg-amber-100 dark:border-white/20 dark:bg-white/5 dark:text-[#EDE8DF]"
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" />
+                      <span>Refresh Status</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTakeawayFeedback(null)}
+                      className="rounded-full bg-linear-to-r from-amber-700 to-amber-900 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg transition hover:scale-105 dark:from-[#C8956A] dark:to-[#A9774C] dark:text-[#13100C]"
+                    >
+                      Order More Takeaway
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="takeaway-form"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.45 }}
+                className="mt-12 grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8"
+              >
+                {/* Takeaway Order Builder Form */}
+                <div className={`${cardClass} min-w-0 p-6 sm:p-9 lg:col-span-7`}>
+                  <div>
+                    <h2 className="font-display text-2xl font-bold text-stone-900 dark:text-[#EDE8DF]">
+                      Order Takeaway
+                    </h2>
+                    <p className="mt-1 text-sm text-stone-500 dark:text-[#9A8878]">
+                      Pick your artisanal brews and savory treats, select a pickup slot, and collect fresh at the counter.
+                    </p>
+                  </div>
+
+                  {takeawayError && (
+                    <div className="mt-4 flex items-start gap-3 rounded-2xl border border-rose-500/40 bg-rose-50 p-4 text-sm text-rose-800 dark:border-rose-400/40 dark:bg-rose-950/40 dark:text-rose-200">
+                      <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
+                      <p>{takeawayError}</p>
+                    </div>
+                  )}
+
+                  <form onSubmit={submitTakeaway} className="mt-6 space-y-6">
+                    {/* Customer Details */}
+                    <div className="space-y-4">
+                      <p className={labelClass}>1. Your Contact Information</p>
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <Field label="Full Name *" htmlFor="takeaway-name">
+                          <div className="relative flex items-center">
+                            <User className="pointer-events-none absolute left-4 z-10 h-5 w-5 shrink-0 text-amber-700 dark:text-[#C8956A]" />
+                            <input
+                              id="takeaway-name"
+                              type="text"
+                              required
+                              value={takeawayForm.name}
+                              onChange={(e) =>
+                                setTakeawayForm((p) => ({ ...p, name: e.target.value }))
+                              }
+                              placeholder="e.g. Fatima Ali"
+                              className="field-icon-input"
+                            />
+                          </div>
+                        </Field>
+
+                        <Field label="Phone Number *" htmlFor="takeaway-phone">
+                          <div className="relative flex items-center">
+                            <Phone className="pointer-events-none absolute left-4 z-10 h-5 w-5 shrink-0 text-amber-700 dark:text-[#C8956A]" />
+                            <input
+                              id="takeaway-phone"
+                              type="tel"
+                              required
+                              value={takeawayForm.phone}
+                              onChange={(e) =>
+                                setTakeawayForm((p) => ({ ...p, phone: e.target.value }))
+                              }
+                              placeholder="+92 300 1234567"
+                              className="field-icon-input"
+                            />
+                          </div>
+                        </Field>
+                      </div>
+
+                      <Field label="Email Address (optional, for status receipts)" htmlFor="takeaway-email">
+                        <div className="relative flex items-center">
+                          <Mail className="pointer-events-none absolute left-4 z-10 h-5 w-5 shrink-0 text-amber-700 dark:text-[#C8956A]" />
+                          <input
+                            id="takeaway-email"
+                            type="email"
+                            value={takeawayForm.email}
+                            onChange={(e) =>
+                              setTakeawayForm((p) => ({ ...p, email: e.target.value }))
+                            }
+                            placeholder="e.g. fatima@example.com"
+                            className="field-icon-input"
+                          />
+                        </div>
+                      </Field>
+                    </div>
+
+                    {/* Pickup Scheduling */}
+                    <div className="space-y-4 pt-2">
+                      <p className={labelClass}>2. Preferred Pickup Slot</p>
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <Field label="Pickup Date *" htmlFor="takeaway-date">
+                          <DatePicker
+                            id="takeaway-date"
+                            min={minDate}
+                            value={takeawayForm.pickupDate}
+                            onChange={(val) =>
+                              setTakeawayForm((p) => ({ ...p, pickupDate: val }))
+                            }
+                          />
+                        </Field>
+
+                        <Field label="Pickup Time *" htmlFor="takeaway-time">
+                          <input
+                            id="takeaway-time"
+                            type="time"
+                            required
+                            value={takeawayForm.pickupTime}
+                            onChange={(e) =>
+                              setTakeawayForm((p) => ({ ...p, pickupTime: e.target.value }))
+                            }
+                            className="w-full rounded-2xl border border-amber-900/15 bg-amber-50/50 p-3 text-xs font-semibold text-stone-900 outline-none transition focus:border-amber-700 dark:border-white/10 dark:bg-black/30 dark:text-[#EDE8DF]"
+                          />
+                        </Field>
+                      </div>
+                    </div>
+
+                    {/* Special Instructions */}
+                    <div className="space-y-2 pt-2">
+                      <Field label="Special Instructions (optional)" htmlFor="takeaway-instructions">
+                        <textarea
+                          id="takeaway-instructions"
+                          rows={2}
+                          maxLength={300}
+                          value={takeawayForm.specialInstructions}
+                          onChange={(e) =>
+                            setTakeawayForm((p) => ({ ...p, specialInstructions: e.target.value }))
+                          }
+                          placeholder="e.g. Extra hot milk, sugar on the side, pack separately…"
+                          className="w-full rounded-2xl border border-amber-900/15 bg-amber-50/50 p-3.5 text-xs text-stone-900 outline-none transition focus:border-amber-700 dark:border-white/10 dark:bg-black/30 dark:text-[#EDE8DF] resize-none"
+                        />
+                      </Field>
+                    </div>
+
+                    {/* Menu Items Selector */}
+                    <div className="space-y-4 pt-2">
+                      <div className="flex items-center justify-between">
+                        <p className={labelClass}>3. Select Menu Items</p>
+                        <span className="text-[11px] text-stone-500 dark:text-[#9A8878]">
+                          Trusted server pricing applied
+                        </span>
+                      </div>
+
+                      {menuLoading ? (
+                        <div className="py-8 text-center text-xs text-stone-500 dark:text-[#9A8878]">
+                          <Loader2 className="mx-auto h-6 w-6 animate-spin text-amber-700 dark:text-[#C8956A] mb-2" />
+                          Loading artisanal menu offerings…
+                        </div>
+                      ) : menuItems.length === 0 ? (
+                        <p className="text-xs text-stone-500 py-4">Menu items currently loading…</p>
+                      ) : (
+                        <div className="grid gap-3 sm:grid-cols-2 max-h-[380px] overflow-y-auto pr-1">
+                          {menuItems.map((item) => {
+                            const itemId = String(item._id);
+                            const currentQty = takeawayCart[itemId] || 0;
+                            const effectivePrice = item.discountedPrice || item.price;
+                            return (
+                              <div
+                                key={itemId}
+                                className={`flex items-center justify-between rounded-2xl border p-3.5 transition-all ${
+                                  currentQty > 0
+                                    ? "border-amber-800/40 bg-amber-100/60 dark:border-[#C8956A]/40 dark:bg-[#2A201A]"
+                                    : "border-amber-900/15 bg-amber-50/40 dark:border-white/10 dark:bg-black/20"
+                                }`}
+                              >
+                                <div className="min-w-0 flex-1 pr-2">
+                                  <div className="flex items-center gap-1.5">
+                                    <p className="text-xs font-bold text-stone-900 dark:text-[#EDE8DF] truncate">
+                                      {item.name}
+                                    </p>
+                                    {item.discountPercentage > 0 && (
+                                      <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.2 text-[9px] font-bold text-emerald-700 dark:text-emerald-400">
+                                        -{item.discountPercentage}%
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="mt-0.5 flex items-center gap-1.5">
+                                    <span className="text-xs font-bold text-amber-800 dark:text-[#C8956A]">
+                                      Rs {effectivePrice}
+                                    </span>
+                                    {item.discountedPrice && (
+                                      <span className="text-[10px] text-stone-400 line-through">
+                                        Rs {item.price}
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+
+                                <div className="flex items-center gap-2 shrink-0">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setTakeawayCart((prev) => {
+                                        const cur = prev[itemId] || 0;
+                                        if (cur <= 1) {
+                                          const next = { ...prev };
+                                          delete next[itemId];
+                                          return next;
+                                        }
+                                        return { ...prev, [itemId]: cur - 1 };
+                                      })
+                                    }
+                                    disabled={currentQty === 0}
+                                    className="flex h-7 w-7 items-center justify-center rounded-xl border border-amber-900/20 bg-white/80 text-stone-800 transition hover:bg-amber-200/60 disabled:opacity-30 dark:border-white/10 dark:bg-black/40 dark:text-[#EDE8DF]"
+                                  >
+                                    <Minus className="h-3.5 w-3.5" />
+                                  </button>
+
+                                  <span className="w-5 text-center text-xs font-bold text-stone-900 dark:text-[#EDE8DF]">
+                                    {currentQty}
+                                  </span>
+
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setTakeawayCart((prev) => ({
+                                        ...prev,
+                                        [itemId]: (prev[itemId] || 0) + 1,
+                                      }))
+                                    }
+                                    className="flex h-7 w-7 items-center justify-center rounded-xl border border-amber-900/20 bg-amber-800 text-white transition hover:bg-amber-900 dark:border-[#C8956A] dark:bg-[#C8956A] dark:text-[#13100C]"
+                                  >
+                                    <Plus className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  </form>
+                </div>
+
+                {/* Right Column: Live Takeaway Cart Summary */}
+                <aside className="min-w-0 lg:sticky lg:top-28 lg:col-span-5">
+                  <div className={`${cardClass} overflow-hidden p-6 sm:p-7`}>
+                    <div className="flex items-center gap-3 pb-4 border-b border-black/5 dark:border-white/10">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-800/10 dark:bg-amber-500/15 text-amber-800 dark:text-[#C8956A]">
+                        <ShoppingBag className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <h3 className="font-display text-lg font-bold text-stone-900 dark:text-[#EDE8DF]">
+                          Takeaway Order Summary
+                        </h3>
+                        <p className="text-[11px] text-stone-500 dark:text-[#9A8878]">
+                          Review selections before submission
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Selected items list */}
+                    <div className="mt-4 divide-y divide-dashed divide-amber-900/20 dark:divide-white/10 max-h-60 overflow-y-auto pr-1">
+                      {Object.keys(takeawayCart).length === 0 ? (
+                        <p className="py-6 text-center text-xs text-stone-500 dark:text-[#9A8878]">
+                          Your takeaway bag is empty. Please select items from the menu.
+                        </p>
+                      ) : (
+                        Object.entries(takeawayCart).map(([itemId, qty]) => {
+                          const item = menuItems.find((m) => String(m._id) === itemId);
+                          if (!item || qty === 0) return null;
+                          const effectivePrice = item.discountedPrice || item.price;
+                          return (
+                            <div key={itemId} className="flex justify-between py-2 text-xs">
+                              <span className="text-stone-700 dark:text-[#EDE8DF]">
+                                {item.name} × <strong>{qty}</strong>
+                              </span>
+                              <span className="font-semibold text-stone-900 dark:text-[#EDE8DF]">
+                                Rs {effectivePrice * qty}
+                              </span>
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+
+                    {/* Total Calculation */}
+                    {Object.keys(takeawayCart).length > 0 && (
+                      <div className="mt-4 pt-4 border-t border-amber-900/15 dark:border-white/10 space-y-2">
+                        <div className="flex justify-between items-center text-sm font-bold text-stone-900 dark:text-[#EDE8DF]">
+                          <span>Total Amount</span>
+                          <span className="text-lg text-amber-800 dark:text-[#C8956A]">
+                            Rs{" "}
+                            {Object.entries(takeawayCart).reduce((sum, [id, qty]) => {
+                              const it = menuItems.find((m) => String(m._id) === id);
+                              const price = it?.discountedPrice || it?.price || 0;
+                              return sum + price * qty;
+                            }, 0)}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Schedule Overview */}
+                    {takeawayForm.pickupDate && (
+                      <div className="mt-4 rounded-xl bg-amber-500/10 p-3 text-xs text-stone-700 dark:text-[#C4B9AD] space-y-1">
+                        <div className="flex justify-between">
+                          <span>Pickup Date:</span>
+                          <strong className="text-stone-900 dark:text-[#EDE8DF]">
+                            {takeawayForm.pickupDate}
+                          </strong>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Pickup Time:</span>
+                          <strong className="text-stone-900 dark:text-[#EDE8DF]">
+                            {takeawayForm.pickupTime}
+                          </strong>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Submit Order Action */}
+                    <button
+                      type="button"
+                      onClick={submitTakeaway}
+                      disabled={
+                        takeawayStatus === "loading" ||
+                        Object.keys(takeawayCart).length === 0 ||
+                        !takeawayForm.name.trim() ||
+                        !takeawayForm.phone.trim() ||
+                        !takeawayForm.pickupDate
+                      }
+                      className="mt-6 w-full rounded-2xl bg-linear-to-r from-amber-700 via-amber-800 to-amber-900 py-3.5 text-xs font-bold uppercase tracking-widest text-white shadow-xl shadow-amber-950/20 transition-all duration-200 hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 dark:from-[#C8956A] dark:via-[#B9855A] dark:to-[#A9774C] dark:text-[#13100C]"
+                    >
+                      {takeawayStatus === "loading" ? (
+                        <div className="flex items-center justify-center gap-2">
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          <span>Submitting Order…</span>
+                        </div>
+                      ) : (
+                        <span>Place Takeaway Order</span>
+                      )}
+                    </button>
+
+                    <p className="mt-3 text-center text-[11px] text-stone-500 dark:text-[#9A8878]">
+                      Orders are marked as PENDING until confirmed by kitchen concierge.
+                    </p>
+                  </div>
+                </aside>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        )}
+
+        {/* ========================================================================= */}
+        {/* TAB 3: CUSTOMER BOOKING & ORDER STATUS TRACKER                            */}
+        {/* ========================================================================= */}
+        {activeTab === "status" && (
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            className={`${cardClass} mx-auto mt-12 max-w-xl p-6 sm:p-9`}
+          >
+            <div className="text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-800 dark:bg-amber-500/15 dark:text-[#C8956A]">
+                <Search className="h-6 w-6" />
+              </div>
+              <h2 className="mt-3 font-display text-2xl font-bold text-stone-900 dark:text-[#EDE8DF]">
+                Check Reservation or Order Status
+              </h2>
+              <p className="mt-1 text-xs text-stone-500 dark:text-[#9A8878] leading-relaxed">
+                Enter your unique booking or order reference with your verification phone or email to view live confirmation status and messages from our team.
+              </p>
+            </div>
+
+            {/* Type selector: Table vs Takeaway */}
+            <div className="mt-6 flex rounded-full border border-amber-900/15 bg-amber-50/50 p-1 dark:border-white/10 dark:bg-black/30">
+              <button
+                type="button"
+                onClick={() => {
+                  setLookupKind("booking");
+                  setLookupResult(null);
+                  setLookupError("");
+                }}
+                className={`flex-1 rounded-full py-2 text-xs font-semibold capitalize transition ${
+                  lookupKind === "booking"
+                    ? "bg-amber-800 text-white shadow dark:bg-[#C8956A] dark:text-[#13100C]"
+                    : "text-stone-600 dark:text-[#EDE8DF]/70"
+                }`}
+              >
+                Table Reservation
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setLookupKind("takeaway");
+                  setLookupResult(null);
+                  setLookupError("");
+                }}
+                className={`flex-1 rounded-full py-2 text-xs font-semibold capitalize transition ${
+                  lookupKind === "takeaway"
+                    ? "bg-amber-800 text-white shadow dark:bg-[#C8956A] dark:text-[#13100C]"
+                    : "text-stone-600 dark:text-[#EDE8DF]/70"
+                }`}
+              >
+                Takeaway Order
+              </button>
+            </div>
+
+            {lookupError && (
+              <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-rose-500/40 bg-rose-50 p-3.5 text-xs text-rose-800 dark:border-rose-400/40 dark:bg-rose-950/40 dark:text-rose-200">
+                <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                <span>{lookupError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleLookupSubmit} className="mt-5 space-y-4">
+              <div>
+                <label className={labelClass}>
+                  {lookupKind === "booking" ? "Booking Reference *" : "Order Reference *"}
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={lookupRef}
+                  onChange={(e) => setLookupRef(e.target.value)}
+                  placeholder={lookupKind === "booking" ? "e.g. BK-2026-123456" : "e.g. CB-2026-101"}
+                  className="mt-2 w-full rounded-2xl border border-amber-900/15 bg-amber-50/50 p-3 text-xs font-mono font-semibold text-stone-900 outline-none transition focus:border-amber-700 dark:border-white/10 dark:bg-black/30 dark:text-[#EDE8DF]"
+                />
+              </div>
+
+              <div>
+                <label className={labelClass}>
+                  Verification Contact (Phone or Email) *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={lookupContact}
+                  onChange={(e) => setLookupContact(e.target.value)}
+                  placeholder="e.g. +92 300 1234567 or customer@email.com"
+                  className="mt-2 w-full rounded-2xl border border-amber-900/15 bg-amber-50/50 p-3 text-xs text-stone-900 outline-none transition focus:border-amber-700 dark:border-white/10 dark:bg-black/30 dark:text-[#EDE8DF]"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={lookupLoading}
+                className="mt-4 w-full rounded-2xl bg-amber-800 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-lg transition hover:bg-amber-900 disabled:opacity-50 dark:bg-[#C8956A] dark:text-[#13100C]"
+              >
+                {lookupLoading ? "Searching Records…" : "Check Status"}
+              </button>
+            </form>
+
+            {/* Lookup Result Card */}
+            {lookupResult && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="mt-6 rounded-2xl border border-amber-900/20 bg-amber-50/70 p-5 dark:border-white/10 dark:bg-white/5"
+              >
+                <div className="flex items-center justify-between pb-3 border-b border-amber-900/15 dark:border-white/10">
+                  <div>
+                    <span className="font-mono text-sm font-bold text-amber-800 dark:text-[#C8956A]">
+                      {lookupResult.bookingRef || lookupResult.orderNumber}
+                    </span>
+                    <p className="text-[10px] text-stone-500 uppercase font-semibold">
+                      {lookupResult.kind === "booking" ? "Table Reservation" : "Takeaway Order"}
+                    </p>
+                  </div>
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${
+                      lookupResult.status === "confirmed"
+                        ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25"
+                        : lookupResult.status === "rejected"
+                        ? "bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/25"
+                        : "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25"
+                    }`}
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        lookupResult.status === "confirmed"
+                          ? "bg-emerald-500"
+                          : lookupResult.status === "rejected"
+                          ? "bg-rose-500"
+                          : "bg-amber-500 animate-pulse"
+                      }`}
+                    />
+                    {lookupResult.status}
+                  </span>
+                </div>
+
+                <div className="mt-3 space-y-2 text-xs text-stone-700 dark:text-[#EDE8DF]">
+                  <p className="text-sm font-semibold text-stone-900 dark:text-[#f7eedf]">
+                    Guest: {lookupResult.name || lookupResult.customerName}
+                  </p>
+                  <p>
+                    Schedule:{" "}
+                    <strong>
+                      {lookupResult.date || lookupResult.pickupDate} at {lookupResult.time || lookupResult.pickupTime}
+                    </strong>
+                  </p>
+                  {lookupResult.guests && (
+                    <p>Party Size: <strong>{lookupResult.guests} Guests</strong></p>
+                  )}
+                  {lookupResult.totalAmount && (
+                    <p>Total Amount: <strong>Rs {lookupResult.totalAmount}</strong></p>
+                  )}
+                  {lookupResult.items && (
+                    <div className="mt-2 pt-2 border-t border-amber-900/10 dark:border-white/10">
+                      <p className="font-semibold mb-1">Items:</p>
+                      {lookupResult.items.map((it, i) => (
+                        <p key={i} className="text-stone-600 dark:text-[#C4B9AD]">
+                          • {it.name} × {it.quantity} (Rs {it.price * it.quantity})
+                        </p>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Status Message */}
+                <div className="mt-4 rounded-xl bg-white/70 p-3.5 text-xs text-stone-800 dark:bg-black/30 dark:text-[#EDE8DF] leading-relaxed">
+                  <p className="font-semibold text-amber-800 dark:text-[#C8956A] mb-1">Status Summary</p>
+                  {lookupResult.status === "confirmed" ? (
+                    <p>Great news! Your {lookupResult.kind === "booking" ? "table reservation" : "takeaway order"} has been CONFIRMED. Thank you for choosing ChaiBean!</p>
+                  ) : lookupResult.status === "rejected" ? (
+                    <p>Unfortunately, your {lookupResult.kind === "booking" ? "table reservation" : "takeaway order"} has been REJECTED. We apologize for the inconvenience. Please contact us or try booking another available time.</p>
+                  ) : (
+                    <p>Your {lookupResult.kind === "booking" ? "table reservation" : "takeaway order"} is currently PENDING. Our concierge is reviewing your request.</p>
+                  )}
+                </div>
+
+                {lookupResult.adminMessage && (
+                  <div className="mt-3 rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-xs">
+                    <p className="font-bold text-amber-800 dark:text-[#C8956A]">Latest Message from ChaiBean:</p>
+                    <p className="mt-1 text-stone-800 dark:text-[#EDE8DF]">{lookupResult.adminMessage}</p>
+                  </div>
+                )}
+              </motion.div>
+            )}
+          </motion.div>
+        )}
       </div>
     </div>
   );

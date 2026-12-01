@@ -8,27 +8,119 @@
   /* Light palette */
   --color-espresso: #24140e;
   --color-roast: #4a2c1d;
-  --color-caramel: #c68b59;
-  --color-gold: #d4a24a;
+  --color-caramel: #c4956a;
+  --color-gold: #c4956a;
   --color-cream: #f6efe4;
   --color-latte: #ead9c2;
 
-  /* Dark palette design tokens — gold is accent ONLY */
-  --dk-bg-base: #0d0905;        /* deepest background */
-  --dk-bg-surface: #13100c;     /* section surfaces */
-  --dk-bg-card: #1c1510;        /* card & input backgrounds */
-  --dk-bg-elevated: #242018;    /* hover / elevated cards */
-  --dk-border-soft: rgba(255,255,255,0.07);   /* subtle borders */
-  --dk-border-mid: rgba(196,160,100,0.18);    /* bronze-tinted borders */
-  --dk-text-primary: #ede8df;   /* primary text — warm ivory */
-  --dk-text-secondary: #9a8878; /* secondary / muted text */
-  --dk-text-muted: #5c504a;     /* disabled / placeholder */
-  --dk-accent: #c8956a;         /* copper hover, non-gold accent */
-  --dk-gold: #d4a24a;           /* gold — sparingly, key CTAs only */
+  /* Dark palette design tokens — refined espresso, charcoal & single bronze accent */
+  --dk-bg-base: #0d0906;        /* deepest background */
+  --dk-bg-surface: #130e0a;     /* section surfaces */
+  --dk-bg-card: #1a130e;        /* card & input backgrounds */
+  --dk-bg-elevated: #221a14;    /* hover / elevated cards */
+  --dk-border-soft: rgba(255,255,255,0.08);   /* subtle borders */
+  --dk-border-mid: rgba(196,149,106,0.18);    /* bronze-tinted borders */
+  --dk-text-primary: #f5f0e8;   /* primary text — warm ivory */
+  --dk-text-secondary: #a69587; /* secondary / muted text */
+  --dk-text-muted: #8c7b70;     /* disabled / placeholder (accessible contrast) */
+  --dk-accent: #c4956a;         /* single warm bronze roast accent */
+  --dk-gold: #c4956a;           /* aliased to single bronze accent */
+}
+
+@theme inline {
+  --color-surface: var(--cb-surface);
+  --color-surface-elevated: var(--cb-surface-elevated);
+  --color-border-soft: var(--cb-border-soft);
+  --color-text-primary: var(--cb-text-primary);
+  --color-text-muted: var(--cb-text-muted);
+  --color-accent: var(--cb-accent);
+  --color-success: var(--cb-success);
+  --color-warning: var(--cb-warning);
+  --color-danger: var(--cb-danger);
+  --radius-card: var(--cb-radius);
+  --shadow-card: var(--cb-shadow);
+}
+
+:root {
+  color-scheme: light;
+  accent-color: #b45309;
+  --cb-surface: #faf6f0;
+  --cb-surface-elevated: #ffffff;
+  --cb-border-soft: rgba(120, 53, 15, 0.12);
+  --cb-text-primary: #24140e;
+  --cb-text-muted: #57534e;
+  --cb-accent: #b45309;
+  --cb-success: #047857;
+  --cb-warning: #b45309;
+  --cb-danger: #be123c;
+  --cb-radius: 1.5rem;
+  --cb-shadow: 0 4px 20px -4px rgba(36, 20, 14, 0.06);
 }
 
 html {
   scroll-behavior: smooth;
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+  accent-color: #c4956a;
+  --cb-surface: #0d0906;
+  --cb-surface-elevated: #16100b;
+  --cb-border-soft: rgba(255, 255, 255, 0.1);
+  --cb-text-primary: #f5f0e8;
+  --cb-text-muted: #b5a699;
+  --cb-accent: #c4956a;
+  --cb-success: #34d399;
+  --cb-warning: #fbbf24;
+  --cb-danger: #fb7185;
+  --cb-shadow: 0 8px 30px -6px rgba(0, 0, 0, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+select option {
+  background-color: #ffffff;
+  color: #24140e;
+}
+
+html.dark select option {
+  background-color: #1a130e;
+  color: #f5f0e8;
+}
+
+html.dark input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.85);
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: #1c1917;
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+html.dark input:-webkit-autofill,
+html.dark input:-webkit-autofill:hover,
+html.dark input:-webkit-autofill:focus,
+html.dark textarea:-webkit-autofill,
+html.dark select:-webkit-autofill {
+  -webkit-text-fill-color: #f5f0e8;
+  -webkit-box-shadow: 0 0 0 1000px #1a130e inset;
 }
 
 body {

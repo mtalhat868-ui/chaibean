@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
-import Button from "../components/Button";
+import Button from "../components/ui/Button";
+import { handleImageFallback } from "../lib/imagePlaceholders";
 
 const ease = [0.22, 1, 0.36, 1];
 
@@ -88,6 +89,9 @@ export default function About() {
           <img
             src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1600&q=80"
             alt="Sunlit cafe interior with wooden tables and warm light"
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            onError={(e) => handleImageFallback(e, "sanctuary interior")}
             className="h-[340px] w-full rounded-[1.75rem] object-cover sm:h-[440px]"
           />
           <figcaption className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-4 rounded-2xl bg-[#1C1510]/75 px-4 py-3 text-cream backdrop-blur-sm sm:bottom-5 sm:left-5 sm:right-auto sm:max-w-xs">
@@ -103,11 +107,17 @@ export default function About() {
           <img
             src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=1000&q=80"
             alt="Close view of a coffee grinder and beans on the bar"
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            onError={(e) => handleImageFallback(e, "coffee beans roast")}
             className="h-[420px] w-[86%] rounded-[1.75rem] object-cover sm:h-[520px]"
           />
           <img
             src="https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=700&q=80"
             alt="Espresso pouring into a demitasse"
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            onError={(e) => handleImageFallback(e, "espresso pour")}
             className="absolute bottom-6 right-0 h-40 w-36 rounded-2xl border-4 border-[#FAF6F0] object-cover shadow-xl dark:border-[#0D0905] sm:h-52 sm:w-44"
           />
         </motion.div>
@@ -171,6 +181,9 @@ export default function About() {
                 <img
                   src={chapter.image}
                   alt={chapter.alt}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  onError={(e) => handleImageFallback(e, `${chapter.title} ${chapter.alt}`)}
                   className="h-56 w-full object-cover transition duration-700 group-hover:scale-[1.04] sm:h-64"
                 />
               </div>
@@ -199,6 +212,9 @@ export default function About() {
               <img
                 src={frame.src}
                 alt={frame.alt}
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                onError={(e) => handleImageFallback(e, `${frame.label} ${frame.alt}`)}
                 className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
               />
               <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1C1510]/80 to-transparent px-4 pb-4 pt-12 text-sm text-cream">
@@ -217,6 +233,9 @@ export default function About() {
           <img
             src="https://images.unsplash.com/photo-1453614512568-c4024d13c247?auto=format&fit=crop&w=1200&q=80"
             alt="Evening cafe with warm lamps and occupied tables"
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            onError={(e) => handleImageFallback(e, "evening cafe sanctuary")}
             className="h-64 w-full object-cover md:col-span-2 md:h-full"
           />
           <div className="flex flex-col justify-center px-6 py-8 sm:px-10 md:col-span-3">

@@ -1,63 +1,59 @@
 const express = require("express");
-const mongoose = require("mongoose");
-const Booking = require("../models/Booking");
-const { parseBooking, parseStatus, parseId } = require("../utils/sanitize");
+const { parseBooking } = require("../utils/sanitize");
+const { createBooking, lookupBooking } = require("../services/cafeData");
 
 const router = express.Router();
 
-router.get("/", async (req, res) => {
-  try {
-    if (mongoose.connection.readyState === 1) {
-      const bookings = await Booking.find().sort({ createdAt: -1 });
-      return res.json(bookings);
-    }
-    return res.json([]);
-  } catch (err) {
-    res.status(500).json({ message: "Could not load bookings." });
-  }
-});
-
+// Public Table Reservation Booking Submission
 router.post("/", async (req, res) => {
   const parsed = parseBooking(req.body);
-  if (parsed.error) return res.status(400).json({ message: parsed.error });
+  if (parsed.isSpam) {
+    return res.status(201).json({
+      success: true,
+      message: "Table reservation request received. Our concierge will review and confirm your table.",
+      booking: { _id: "cb_silent_" + Date.now(), name: req.body?.name || "Guest", status: "pending", bookingRef: "PENDING" },
+    });
+  }
+  if (parsed.error) {
+    return res.status(400).json({ message: parsed.error });
+  }
 
   try {
-    if (mongoose.connection.readyState === 1) {
-      const booking = await Booking.create(parsed.value);
-      return res.status(201).json(booking);
-    }
-    // Graceful offline fallback record with unique confirmation ID
-    const offlineBooking = {
-      _id: `OFFLINE-${Date.now().toString(36).toUpperCase()}`,
-      ...parsed.value,
-      status: "pending",
-      createdAt: new Date().toISOString(),
-    };
-    return res.status(201).json(offlineBooking);
+    const booking = await createBooking(parsed.value);
+    res.status(201).json({
+      success: true,
+      message: "Table reservation request received. Our concierge will review and confirm your table.",
+      booking: {
+        _id: booking._id,
+        bookingRef: booking.bookingRef,
+        name: booking.name,
+        email: booking.email,
+        date: booking.date,
+        time: booking.time,
+        guests: booking.guests,
+        status: booking.status,
+      },
+    });
   } catch (err) {
-    res.status(400).json({ message: "Could not create booking." });
+    const status = err.status || 400;
+    res.status(status).json({ message: err.message || "Could not complete reservation at this time." });
   }
 });
 
-router.patch("/:id", async (req, res) => {
-  const id = parseId(req.params.id);
-  if (id.error) return res.status(400).json({ message: id.error });
+// Public Booking Status Lookup (customer checks their own booking)
+router.get("/lookup", async (req, res) => {
+  const ref = typeof req.query?.ref === "string" ? req.query.ref.trim() : "";
+  const email = typeof req.query?.email === "string" ? req.query.email.trim() : "";
+  const phone = typeof req.query?.phone === "string" ? req.query.phone.trim() : "";
 
-  const parsed = parseStatus(req.body);
-  if (parsed.error) return res.status(400).json({ message: parsed.error });
+  if (!ref) return res.status(400).json({ message: "Booking reference (ref) is required." });
+  if (!email && !phone) return res.status(400).json({ message: "Please provide email or phone to verify your booking." });
 
   try {
-    if (mongoose.connection.readyState === 1) {
-      const booking = await Booking.findByIdAndUpdate(id.value, parsed.value, {
-        new: true,
-        runValidators: true,
-      });
-      if (!booking) return res.status(404).json({ message: "Booking not found." });
-      return res.json(booking);
-    }
-    return res.status(503).json({ message: "Database offline" });
+    const booking = await lookupBooking(ref, email, phone);
+    res.json({ success: true, booking });
   } catch (err) {
-    res.status(400).json({ message: "Could not update booking." });
+    res.status(err.status || 500).json({ message: err.message || "Could not look up booking." });
   }
 });
 

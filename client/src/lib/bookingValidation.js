@@ -38,9 +38,12 @@ function isRealDate(value) {
   );
 }
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
 export function sanitizeBooking(form) {
   return {
     name: stripTags(form.name).slice(0, 80),
+    email: stripTags(form.email || "").slice(0, 120),
     phone: stripTags(form.phone).replace(/[^\d+\-\s]/g, "").slice(0, 20),
     date: stripTags(form.date).slice(0, 10),
     time: stripTags(form.time).slice(0, 5),
@@ -54,6 +57,10 @@ export function validateBooking(form) {
 
   if (!NAME_PATTERN.test(form.name)) {
     errors.name = "Use 2-80 letters. No symbols or HTML.";
+  }
+
+  if (form.email && !EMAIL_PATTERN.test(form.email)) {
+    errors.email = "Please provide a valid email address.";
   }
 
   if (!PHONE_PATTERN.test(form.phone)) {
