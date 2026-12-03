@@ -350,44 +350,44 @@ export default function DiscountsPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex rounded-full border border-amber-900/10 dark:border-white/10 p-1 text-xs font-semibold max-w-md bg-white/90 dark:bg-[#16100b]/90 shadow-sm">
+      <div className="flex flex-wrap sm:flex-nowrap rounded-2xl sm:rounded-full border border-amber-900/10 dark:border-white/10 p-1 text-[11px] sm:text-xs font-semibold w-full max-w-lg bg-white/90 dark:bg-[#16100b]/90 shadow-sm gap-1">
         <button
           type="button"
           onClick={() => setTab("all")}
-          className={`flex-1 min-h-[36px] rounded-full py-1.5 transition outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a] ${
+          className={`flex-1 whitespace-nowrap min-h-[36px] rounded-full px-3 py-1.5 transition outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a] ${
             tab === "all"
               ? "bg-linear-to-r from-amber-800 to-amber-950 text-white font-bold shadow-sm dark:from-[#c4956a] dark:to-[#b88655] dark:text-[#0d0906]"
               : "text-stone-600 dark:text-[#ede8df]/70 hover:text-stone-900 dark:hover:text-[#f5f0e8]"
           }`}
         >
-          All Offers ({discounts.length})
+          All ({discounts.length})
         </button>
         <button
           type="button"
           onClick={() => setTab("active")}
-          className={`flex-1 min-h-[36px] rounded-full py-1.5 transition outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a] ${
+          className={`flex-1 whitespace-nowrap min-h-[36px] rounded-full px-3 py-1.5 transition outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a] ${
             tab === "active"
               ? "bg-linear-to-r from-amber-800 to-amber-950 text-white font-bold shadow-sm dark:from-[#c4956a] dark:to-[#b88655] dark:text-[#0d0906]"
               : "text-stone-600 dark:text-[#ede8df]/70 hover:text-stone-900 dark:hover:text-[#f5f0e8]"
           }`}
         >
-          Active Now ({activeDiscounts.length})
+          Active ({activeDiscounts.length})
         </button>
         <button
           type="button"
           onClick={() => setTab("history")}
-          className={`flex-1 min-h-[36px] rounded-full py-1.5 transition outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a] ${
+          className={`flex-1 whitespace-nowrap min-h-[36px] rounded-full px-3 py-1.5 transition outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a] ${
             tab === "history"
               ? "bg-linear-to-r from-amber-800 to-amber-950 text-white font-bold shadow-sm dark:from-[#c4956a] dark:to-[#b88655] dark:text-[#0d0906]"
               : "text-stone-600 dark:text-[#ede8df]/70 hover:text-stone-900 dark:hover:text-[#f5f0e8]"
           }`}
         >
-          Historical Archive ({historicalDiscounts.length})
+          Archive ({historicalDiscounts.length})
         </button>
       </div>
 
       {/* Table */}
-      <section className="rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 p-6 sm:p-8 backdrop-blur-xl shadow-sm">
+      <section className="rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 p-4 sm:p-8 backdrop-blur-xl shadow-sm">
         {displayList.length === 0 ? (
           <div className="py-12 text-center text-stone-600 dark:text-[#ede8df]/65 text-xs">
             <Percent className="mx-auto h-8 w-8 text-amber-700 dark:text-[#c4956a] mb-2" />

@@ -25,7 +25,7 @@ import SmokeSteamCanvas from "./SmokeSteamCanvas";
 import { getInitialLoginTheme, setSessionTheme } from "./theme";
 import { CAFE_CONFIG } from "../lib/cafeConfig";
 
-const LOGO_SRC = "/chaibean-logo.svg";
+const LOGO_SRC = `${import.meta.env.BASE_URL}chaibean-logo.svg`;
 
 function BeanEmblem() {
   return (
@@ -237,27 +237,16 @@ export default function LoginPage() {
 
   return (
     <div
-      className={`relative min-h-screen w-full overflow-hidden transition-colors duration-300 flex items-center justify-center p-4 sm:p-6 lg:p-8 ${
+      className={`relative min-h-screen w-full overflow-x-hidden transition-colors duration-300 flex items-center justify-center px-4 pt-20 pb-8 sm:p-6 lg:p-8 ${
         isDark ? "bg-[#0d0906] text-[#ede8df]" : "bg-[#f5ede2] text-[#24140e]"
       }`}
     >
-      {/* Background Image Prominence */}
-      <div
-        className="pointer-events-none absolute inset-0 bg-cover bg-center bg-no-repeat transition-all duration-700"
-        style={{
-          backgroundImage: `url('${import.meta.env.BASE_URL}images/dashboard-bg.jpg')`,
-          filter: isDark
-            ? "brightness(0.82) contrast(1.05) saturate(1.1)"
-            : "brightness(0.98) contrast(1.02) saturate(1.04)",
-        }}
-      />
-
-      {/* Atmospheric Theme-Specific Overlay */}
+      {/* Subtle Ambient Radial Glow (replaces distracting background photo) */}
       <div
         className={`pointer-events-none absolute inset-0 transition-colors duration-500 ${
           isDark
-            ? "bg-linear-to-b from-[#0c0805]/55 via-[#120c08]/40 to-[#0c0805]/65"
-            : "bg-linear-to-b from-white/40 via-[#faf6f0]/30 to-[#f5ede2]/45"
+            ? "bg-[radial-gradient(circle_at_25%_20%,rgba(196,149,106,0.14),transparent_55%),radial-gradient(circle_at_80%_80%,rgba(120,53,15,0.18),transparent_60%)]"
+            : "bg-[radial-gradient(circle_at_25%_20%,rgba(180,83,9,0.10),transparent_55%),radial-gradient(circle_at_80%_80%,rgba(196,149,106,0.16),transparent_60%)]"
         }`}
       />
 
@@ -348,7 +337,7 @@ export default function LoginPage() {
               initial={{ opacity: 0, scale: 0.96, y: 14 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-              className={`w-full max-w-[430px] rounded-3xl p-7 sm:p-9 shadow-2xl backdrop-blur-xl border transition-all duration-300 ${
+              className={`w-full max-w-[430px] rounded-3xl p-5 sm:p-9 shadow-2xl backdrop-blur-xl border transition-all duration-300 ${
                 isDark
                   ? "border-white/10 bg-[#16100b]/92 text-[#ede8df] shadow-[0_25px_65px_rgba(0,0,0,0.65)]"
                   : "border-amber-900/15 bg-white/94 text-stone-900 shadow-[0_20px_50px_rgba(70,40,20,0.14)]"
@@ -368,7 +357,7 @@ export default function LoginPage() {
                       src={LOGO_SRC}
                       alt="ChaiBean Logo"
                       onError={() => setLogoFailed(true)}
-                      className="h-full w-full object-contain p-1.5 transition-transform duration-300 group-hover/logo:scale-110"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover/logo:scale-105"
                     />
                   )}
                 </Link>
@@ -597,7 +586,7 @@ export default function LoginPage() {
               </form>
 
               {/* Security Footnote */}
-              <div className="mt-6 border-t border-black/5 dark:border-white/10 pt-4 flex items-center justify-center gap-1.5 text-[11px] opacity-60">
+              <div className="mt-6 border-t border-black/5 dark:border-white/10 pt-4 flex flex-wrap items-center justify-center gap-1.5 text-center text-[11px] opacity-60">
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
                 <span>ChaiBean Protection · 30-min auto-timeout &amp; rate limit active</span>
               </div>

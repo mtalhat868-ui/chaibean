@@ -97,14 +97,14 @@ export default function Menu() {
   return (
     <div className="w-full transition-colors duration-300">
       {/* Generous top padding so the fixed floating navbar NEVER collides with or obscures the header */}
-      <section className="mx-auto w-full max-w-7xl px-6 pt-44 pb-24 sm:pt-48 md:pt-52 sm:px-10 lg:px-12">
+      <section className="mx-auto w-full max-w-7xl px-4 pt-32 pb-20 sm:px-10 sm:pt-36 sm:pb-24 lg:px-12">
         {/* Header */}
         <div className="text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-amber-900/15 bg-amber-100/70 px-4 py-1 text-xs font-bold uppercase tracking-[0.25em] text-amber-900 shadow-xs dark:border-white/[0.08] dark:bg-[#2A201A] dark:text-[#C8956A]">
             <Sparkles className="h-3.5 w-3.5" />
             <span>The Artisan Board</span>
           </div>
-          <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-stone-900 sm:text-6xl dark:text-[#EDE8DF]">
+          <h1 className="mt-4 font-display text-3xl font-bold tracking-tight text-stone-900 sm:text-5xl lg:text-6xl dark:text-[#EDE8DF]">
             Our Handcrafted Menu
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-stone-600 sm:text-base dark:text-[#9A8878]">
@@ -185,7 +185,7 @@ export default function Menu() {
 
         {/* Error state with Retry button */}
         {status === "error" && (
-          <div className="mt-16 rounded-3xl border border-rose-500/25 bg-rose-500/5 p-10 text-center">
+          <div className="mt-16 rounded-3xl border border-rose-500/25 bg-rose-500/5 p-6 sm:p-10 text-center">
             <AlertCircle className="mx-auto h-8 w-8 text-rose-500" />
             <p className="mt-3 text-base font-semibold text-stone-900 dark:text-[#EDE8DF]">
               {errorMessage || "Unable to load menu right now."}
@@ -203,7 +203,7 @@ export default function Menu() {
 
         {/* Empty state when no items match filters */}
         {status === "ready" && visible.length === 0 && (
-          <div className="mt-16 rounded-3xl border border-amber-900/15 bg-white/60 p-12 text-center dark:border-white/[0.06] dark:bg-[#1C1510]">
+          <div className="mt-16 rounded-3xl border border-amber-900/15 bg-white/60 p-6 sm:p-12 text-center dark:border-white/[0.06] dark:bg-[#1C1510]">
             <p className="text-base font-semibold text-stone-800 dark:text-[#EDE8DF]">
               No menu items match your search.
             </p>
@@ -233,7 +233,7 @@ export default function Menu() {
         )}
 
         {/* Booking banner */}
-        <div className="mt-20 rounded-[2.5rem] border border-amber-900/15 bg-gradient-to-r from-[#edd9c0] to-[#f7eedf] p-8 text-center shadow-lg dark:border-white/[0.08] dark:bg-gradient-to-r dark:from-[#24120a] dark:to-[#120804] sm:p-12">
+        <div className="mt-16 sm:mt-20 rounded-[2rem] sm:rounded-[2.5rem] border border-amber-900/15 bg-gradient-to-r from-[#edd9c0] to-[#f7eedf] p-6 text-center shadow-lg dark:border-white/[0.08] dark:bg-gradient-to-r dark:from-[#24120a] dark:to-[#120804] sm:p-12">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-200/60 text-amber-900 dark:bg-[#2A201A] dark:text-[#C8956A]">
             <Coffee className="h-6 w-6" />
           </div>

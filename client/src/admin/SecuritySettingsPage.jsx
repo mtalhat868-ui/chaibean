@@ -221,7 +221,7 @@ export default function SecuritySettingsPage() {
           <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-[#8c7b6d]">
             Active Login Username
           </p>
-          <p className="mt-1.5 font-display text-xl font-bold text-stone-900 dark:text-[#f5f0e8]">
+          <p className="mt-1.5 font-display text-xl font-bold text-stone-900 dark:text-[#f5f0e8] truncate">
             {loadingProfile ? "Loading..." : currentUsername || "—"}
           </p>
           <p className="mt-1 text-xs text-stone-500 dark:text-[#8c7b6d]">
@@ -245,7 +245,7 @@ export default function SecuritySettingsPage() {
           <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-[#8c7b6d]">
             Session Protection
           </p>
-          <p className="mt-1.5 font-display text-xl font-bold text-stone-900 dark:text-[#f5f0e8]">
+          <p className="mt-1.5 font-display text-xl font-bold text-stone-900 dark:text-[#f5f0e8] truncate">
             HttpOnly · 30m TTL
           </p>
           <p className="mt-1 text-xs text-stone-500 dark:text-[#8c7b6d]">
@@ -523,8 +523,8 @@ export default function SecuritySettingsPage() {
               Verify after deploy that your real client IP is detected (not Vercel&apos;s proxy IP). If wrong, adjust <code>TRUST_PROXY</code>.
             </p>
           </div>
-          <div className="flex items-center gap-3 text-xs">
-            <span className="rounded-xl border border-stone-200 bg-stone-50 px-3 py-1.5 font-mono font-semibold text-stone-800 dark:border-white/10 dark:bg-white/5 dark:text-[#f5efe6]">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
+            <span className="rounded-xl border border-stone-200 bg-stone-50 px-3 py-1.5 font-mono font-semibold text-stone-800 dark:border-white/10 dark:bg-white/5 dark:text-[#f5efe6] break-all">
               Detected IP: {detectedIp || "Loading..."}
             </span>
             {trustProxy !== null && (

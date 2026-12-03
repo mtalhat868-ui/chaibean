@@ -106,10 +106,10 @@ export default function TimePicker({ value, onChange, id = "time-picker", error 
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
-            className="absolute left-0 right-0 z-50 mt-2 max-h-95 overflow-y-auto rounded-3xl border border-amber-900/20 bg-white p-5 shadow-2xl backdrop-blur-xl dark:border-gold/30 dark:bg-[#1a0c06]"
+            className="absolute left-0 right-0 z-50 mt-2 max-h-95 overflow-y-auto rounded-3xl border border-amber-900/20 bg-white p-3.5 sm:p-5 shadow-2xl backdrop-blur-xl dark:border-gold/30 dark:bg-[#1a0c06]"
           >
             {/* Header */}
-            <div className="mb-3 flex items-center justify-between border-b border-amber-900/10 pb-3 dark:border-gold/15">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-1.5 border-b border-amber-900/10 pb-3 dark:border-gold/15">
               <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-gold">
                 <Sparkles className="h-3.5 w-3.5" />
                 Select Table Slot
@@ -129,7 +129,7 @@ export default function TimePicker({ value, onChange, id = "time-picker", error 
                     <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-400 dark:text-cream/40">
                       {period}
                     </p>
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                       {slots.map((slot) => {
                         const isSelected = value === slot.value;
                         return (
@@ -155,7 +155,7 @@ export default function TimePicker({ value, onChange, id = "time-picker", error 
             </div>
 
             {/* Custom Input Fallback for exact minute preference */}
-            <div className="mt-4 flex items-center justify-between border-t border-amber-900/10 pt-3 text-xs dark:border-gold/15">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-amber-900/10 pt-3 text-xs dark:border-gold/15">
               <span className="text-stone-500 dark:text-cream/60">Custom time:</span>
               <input
                 type="time"

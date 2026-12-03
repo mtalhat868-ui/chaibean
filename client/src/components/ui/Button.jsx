@@ -30,7 +30,7 @@ export const Button = forwardRef(function Button(
 
   const variantStyles = {
     primary:
-      "bg-gradient-to-r from-amber-700 to-amber-900 text-white shadow-md hover:from-amber-800 hover:to-amber-950 hover:shadow-lg focus-visible:ring-amber-700 dark:from-[#C4956A] dark:to-[#B88655] dark:text-[#0D0906] dark:hover:from-[#B88655] dark:hover:to-[#A77545] dark:focus-visible:ring-[#c4956a]",
+      "bg-gradient-to-r from-amber-800 to-amber-950 text-white shadow-md shadow-amber-950/20 hover:-translate-y-0.5 hover:from-amber-900 hover:to-[#24140e] hover:shadow-lg focus-visible:ring-amber-700 dark:from-[#C8956A] dark:to-[#A77545] dark:text-[#0D0906] dark:shadow-black/30 dark:hover:from-[#D4A276] dark:hover:to-[#B88655] dark:focus-visible:ring-[#c4956a]",
     secondary:
       "bg-stone-100 text-stone-800 hover:bg-stone-200 border border-stone-200 focus-visible:ring-amber-700 dark:bg-[#1A130E] dark:text-[#F5F0E8] dark:border-white/10 dark:hover:bg-[#221A14] dark:focus-visible:ring-[#c4956a]",
     outline:

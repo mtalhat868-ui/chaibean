@@ -75,7 +75,7 @@ export default function About() {
           <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-stone-500 dark:text-[#9A8878]">
             ChaiBean · since the first kettle
           </p>
-          <h1 className="mt-4 font-display text-5xl font-semibold leading-[0.95] tracking-tight text-stone-900 sm:text-7xl dark:text-[#EDE8DF]">
+          <h1 className="mt-4 font-display text-4xl font-semibold leading-[0.95] tracking-tight text-stone-900 sm:text-6xl lg:text-7xl dark:text-[#EDE8DF]">
             Our
             <span className="block italic font-medium text-stone-700 dark:text-[#C4B4A4]">
               Story
@@ -115,7 +115,7 @@ export default function About() {
             loading="lazy"
             referrerPolicy="no-referrer"
             onError={(e) => handleImageFallback(e, "coffee beans roast")}
-            className="h-[420px] w-[86%] rounded-[1.75rem] object-cover sm:h-[520px]"
+            className="h-[340px] w-[88%] rounded-[1.75rem] object-cover sm:h-[480px] lg:h-[520px]"
           />
           <img
             src="https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=700&q=80"
@@ -123,7 +123,7 @@ export default function About() {
             loading="lazy"
             referrerPolicy="no-referrer"
             onError={(e) => handleImageFallback(e, "espresso pour")}
-            className="absolute bottom-6 right-0 h-40 w-36 rounded-2xl border-4 border-[#FAF6F0] object-cover shadow-xl dark:border-[#0D0905] sm:h-52 sm:w-44"
+            className="absolute bottom-4 right-0 h-32 w-28 rounded-2xl border-4 border-[#FAF6F0] object-cover shadow-xl dark:border-[#0D0905] sm:bottom-6 sm:h-48 sm:w-40"
           />
         </motion.div>
 
@@ -144,14 +144,14 @@ export default function About() {
               like cardamom, not like a timer going off.
             </p>
           </div>
-          <dl className="mt-8 grid grid-cols-3 gap-4 border-t border-stone-300/80 pt-6 dark:border-white/10">
+          <dl className="mt-8 grid grid-cols-3 gap-2.5 sm:gap-4 border-t border-stone-300/80 pt-6 dark:border-white/10">
             {[
               ["12", "cups on the board"],
               ["9 bar", "espresso, every shot"],
               ["11pm", "last kettle of the day"],
             ].map(([value, label]) => (
               <div key={label}>
-                <dt className="font-display text-2xl text-stone-900 dark:text-[#EDE8DF]">
+                <dt className="font-display text-xl sm:text-2xl text-stone-900 dark:text-[#EDE8DF]">
                   {value}
                 </dt>
                 <dd className="mt-1 text-xs leading-snug text-stone-500 dark:text-[#9A8878]">

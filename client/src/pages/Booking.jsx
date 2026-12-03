@@ -684,11 +684,11 @@ export default function Booking() {
         </motion.div>
 
         {/* Navigation Selector: Reserve a Table / Order Takeaway / Check Status */}
-        <div className="mx-auto mt-8 flex max-w-md items-center justify-center rounded-full border border-amber-900/20 bg-white/80 p-1.5 shadow-md backdrop-blur-xl dark:border-white/10 dark:bg-[#16100b]/80">
+        <div className="mx-auto mt-8 flex w-full max-w-md items-center justify-center rounded-full border border-amber-900/20 bg-white/80 p-1 sm:p-1.5 shadow-md backdrop-blur-xl dark:border-white/10 dark:bg-[#16100b]/80">
           <button
             type="button"
             onClick={() => { setActiveTab("reserve"); setSubmitError(""); }}
-            className={`flex-1 rounded-full py-2.5 px-4 text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
+            className={`flex-1 whitespace-nowrap rounded-full py-2 px-2 sm:py-2.5 sm:px-4 text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
               activeTab === "reserve"
                 ? "bg-amber-800 text-white shadow-md dark:bg-[#C8956A] dark:text-[#13100C]"
                 : "text-stone-600 hover:text-stone-900 dark:text-[#EDE8DF]/70 dark:hover:text-[#EDE8DF]"
@@ -699,18 +699,18 @@ export default function Booking() {
           <button
             type="button"
             onClick={() => { setActiveTab("takeaway"); setTakeawayError(""); }}
-            className={`flex-1 rounded-full py-2.5 px-4 text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
+            className={`flex-1 whitespace-nowrap rounded-full py-2 px-2 sm:py-2.5 sm:px-4 text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
               activeTab === "takeaway"
                 ? "bg-amber-800 text-white shadow-md dark:bg-[#C8956A] dark:text-[#13100C]"
                 : "text-stone-600 hover:text-stone-900 dark:text-[#EDE8DF]/70 dark:hover:text-[#EDE8DF]"
             }`}
           >
-            Order Takeaway
+            Takeaway
           </button>
           <button
             type="button"
             onClick={() => { setActiveTab("status"); setLookupError(""); }}
-            className={`flex-1 rounded-full py-2.5 px-4 text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
+            className={`flex-1 whitespace-nowrap rounded-full py-2 px-2 sm:py-2.5 sm:px-4 text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
               activeTab === "status"
                 ? "bg-amber-800 text-white shadow-md dark:bg-[#C8956A] dark:text-[#13100C]"
                 : "text-stone-600 hover:text-stone-900 dark:text-[#EDE8DF]/70 dark:hover:text-[#EDE8DF]"
@@ -767,7 +767,7 @@ export default function Booking() {
 
               <div className="px-6 py-6 sm:px-8">
                 {bookingFeedback.bookingRef && (
-                  <div className="flex items-center justify-between border-b border-dashed border-amber-900/25 pb-4 dark:border-white/15">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-amber-900/25 pb-4 dark:border-white/15">
                     <span className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-[#C8956A]">
                       Booking reference
                     </span>
@@ -1420,7 +1420,7 @@ export default function Booking() {
                 </div>
 
                 <div className="px-6 py-6 sm:px-8">
-                  <div className="flex items-center justify-between border-b border-dashed border-amber-900/25 pb-4 dark:border-white/15">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-amber-900/25 pb-4 dark:border-white/15">
                     <div>
                       <span className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-[#C8956A]">
                         Order Reference
@@ -1487,8 +1487,8 @@ export default function Booking() {
                     </span>
                     <div className="divide-y divide-amber-900/10 dark:divide-white/10 text-xs">
                       {(takeawayFeedback.items || []).map((it, idx) => (
-                        <div key={idx} className="flex justify-between py-1.5">
-                          <span>
+                        <div key={idx} className="flex items-center justify-between gap-3 py-1.5">
+                          <span className="min-w-0">
                             {it.name} <strong className="text-stone-900 dark:text-[#EDE8DF]">× {it.quantity}</strong>
                           </span>
                           <span className="font-semibold text-stone-900 dark:text-[#EDE8DF]">
@@ -1568,11 +1568,11 @@ export default function Booking() {
                     </div>
                   )}
 
-                  <form onSubmit={submitTakeaway} className="mt-6 space-y-6">
+                  <form onSubmit={submitTakeaway} className="mt-4 sm:mt-6 space-y-4 sm:space-y-6">
                     {/* Customer Details */}
-                    <div className="space-y-4">
+                    <div className="space-y-3 sm:space-y-4">
                       <p className={labelClass}>1. Your Contact Information</p>
-                      <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="grid gap-3.5 sm:gap-4 sm:grid-cols-2">
                         <Field label="Full Name *" htmlFor="takeaway-name">
                           <div className="relative flex items-center">
                             <User className="pointer-events-none absolute left-4 z-10 h-5 w-5 shrink-0 text-amber-700 dark:text-[#C8956A]" />
@@ -1626,9 +1626,9 @@ export default function Booking() {
                     </div>
 
                     {/* Pickup Scheduling */}
-                    <div className="space-y-4 pt-2">
+                    <div className="space-y-3 sm:space-y-4 pt-1 sm:pt-2">
                       <p className={labelClass}>2. Preferred Pickup Slot</p>
-                      <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="grid grid-cols-2 gap-3 sm:gap-4">
                         <Field label="Pickup Date *" htmlFor="takeaway-date">
                           <DatePicker
                             id="takeaway-date"
@@ -1649,7 +1649,7 @@ export default function Booking() {
                             onChange={(e) =>
                               setTakeawayForm((p) => ({ ...p, pickupTime: e.target.value }))
                             }
-                            className="w-full rounded-2xl border border-amber-900/15 bg-amber-50/50 p-3 text-xs font-semibold text-stone-900 outline-none transition focus:border-amber-700 dark:border-white/10 dark:bg-black/30 dark:text-[#EDE8DF]"
+                            className="w-full min-h-[52px] rounded-2xl border border-amber-900/15 bg-amber-50/50 px-4 py-3 text-xs font-semibold text-stone-900 outline-none transition focus:border-amber-700 dark:border-white/10 dark:bg-black/30 dark:text-[#EDE8DF]"
                           />
                         </Field>
                       </div>
@@ -1705,7 +1705,7 @@ export default function Booking() {
                       ) : menuItems.length === 0 ? (
                         <p className="text-xs text-stone-500 py-4">No menu items available right now.</p>
                       ) : (
-                        <div className="grid gap-3 sm:grid-cols-2 max-h-[380px] overflow-y-auto pr-1">
+                        <div className="grid gap-2.5 sm:gap-3 sm:grid-cols-2 max-h-[280px] sm:max-h-[380px] overflow-y-auto pr-1">
                           {menuItems.map((item) => {
                             const itemId = String(item._id);
                             const currentQty = takeawayCart[itemId] || 0;
@@ -1822,8 +1822,8 @@ export default function Booking() {
                           if (!item || qty === 0) return null;
                           const effectivePrice = item.discountedPrice || item.price;
                           return (
-                            <div key={itemId} className="flex justify-between py-2 text-xs">
-                              <span className="text-stone-700 dark:text-[#EDE8DF]">
+                            <div key={itemId} className="flex items-center justify-between gap-3 py-2 text-xs">
+                              <span className="min-w-0 text-stone-700 dark:text-[#EDE8DF]">
                                 {item.name} × <strong>{qty}</strong>
                               </span>
                               <span className="font-semibold text-stone-900 dark:text-[#EDE8DF]">
@@ -2010,7 +2010,7 @@ export default function Booking() {
                 animate={{ opacity: 1, scale: 1 }}
                 className="mt-6 rounded-2xl border border-amber-900/20 bg-amber-50/70 p-5 dark:border-white/10 dark:bg-white/5"
               >
-                <div className="flex items-center justify-between pb-3 border-b border-amber-900/15 dark:border-white/10">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-amber-900/15 dark:border-white/10">
                   <div>
                     <span className="font-mono text-sm font-bold text-amber-800 dark:text-[#C8956A]">
                       {lookupResult.bookingRef || lookupResult.orderNumber}

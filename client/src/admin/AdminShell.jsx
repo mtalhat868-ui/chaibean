@@ -323,7 +323,7 @@ export default function AdminShell() {
       >
         {title}
       </p>
-      <nav className="mt-2 space-y-1">
+      <nav className="mt-1.5 space-y-0.5">
         {items.map((item) => (
           <NavLink
             key={item.to}
@@ -331,14 +331,14 @@ export default function AdminShell() {
             end={item.end}
             onClick={() => setMobileMenuOpen(false)}
             className={({ isActive }) =>
-              `group relative flex items-center justify-between rounded-2xl px-3.5 py-3 text-sm font-semibold transition-all duration-200 ${
+              `group relative flex items-center justify-between rounded-xl px-3 py-2.5 text-[13px] font-semibold transition-all duration-200 ${
                 isActive
                   ? isDark
-                    ? "bg-[#221811] text-[#f5f0e8] border border-white/10 shadow-[0_4px_16px_rgba(0,0,0,0.3)] font-bold"
+                    ? "bg-linear-to-r from-[#281b12] to-[#1d140d] text-[#f5f0e8] border border-[#c4956a]/30 shadow-[0_4px_14px_rgba(0,0,0,0.35)] font-bold"
                     : "bg-linear-to-r from-amber-800 to-amber-950 text-white shadow-md font-bold"
                   : isDark
-                  ? "text-[#ede8df]/75 hover:bg-white/[0.05] hover:text-[#f5f0e8]"
-                  : "text-stone-600 hover:bg-amber-900/5 hover:text-stone-900"
+                  ? "text-[#ede8df]/75 hover:bg-white/[0.06] hover:text-[#f5f0e8] border border-transparent"
+                  : "text-stone-600 hover:bg-amber-900/5 hover:text-stone-900 border border-transparent"
               }`
             }
           >
@@ -383,7 +383,7 @@ export default function AdminShell() {
 
   return (
     <div
-      className={`relative min-h-screen transition-colors duration-300 flex flex-col ${
+      className={`relative min-h-screen lg:h-screen lg:overflow-hidden transition-colors duration-300 flex flex-col ${
         isDark ? "bg-[#120c08] text-[#ede8df]" : "bg-[#faf6f0] text-[#24140e]"
       }`}
     >
@@ -402,7 +402,7 @@ export default function AdminShell() {
 
       {/* TOP HEADER BAR */}
       <header
-        className={`sticky top-0 z-40 flex h-20 items-center justify-between border-b px-4 sm:px-8 backdrop-blur-xl transition-colors duration-300 ${
+        className={`sticky top-0 z-40 flex h-20 shrink-0 items-center justify-between border-b px-4 sm:px-8 backdrop-blur-xl transition-colors duration-300 ${
           isDark
             ? "border-white/10 bg-[#120d09]/90 text-[#ede8df]"
             : "border-amber-900/10 bg-white/90 text-[#24140e] shadow-sm"
@@ -432,13 +432,13 @@ export default function AdminShell() {
                 />
               )}
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2 leading-tight">
-                <span className="font-display text-xl sm:text-2xl font-bold tracking-tight text-stone-900 dark:text-[#f5f0e8]">
+                <span className="font-display text-lg sm:text-2xl font-bold tracking-tight text-stone-900 dark:text-[#f5f0e8]">
                   Chai<span className="text-amber-800 dark:text-[#c4956a]">Bean</span>
                 </span>
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
+                  className={`hidden sm:inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
                     isDark
                       ? "bg-white/[0.08] text-[#c4956a] border border-white/10"
                       : "bg-amber-100 text-amber-900 border border-amber-900/15"
@@ -449,7 +449,7 @@ export default function AdminShell() {
                 {overviewData?.isDemo && (
                   <span
                     title="Simulated fallback records active"
-                    className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-700 dark:text-[#C4956A]"
+                    className="hidden sm:inline-flex whitespace-nowrap items-center gap-1 rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-700 dark:text-[#C4956A]"
                   >
                     <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
                     Demo Mode
@@ -627,7 +627,7 @@ export default function AdminShell() {
                   initial={{ opacity: 0, y: 10, scale: 0.95 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                  className={`absolute right-0 top-full mt-2 w-80 sm:w-96 rounded-3xl p-4 shadow-2xl border backdrop-blur-2xl z-50 ${
+                  className={`absolute right-0 top-full mt-2 w-[calc(100vw-2rem)] sm:w-96 rounded-3xl p-4 shadow-2xl border backdrop-blur-2xl z-50 ${
                     isDark
                       ? "border-white/10 bg-[#17100b]/95 text-[#ede8df]"
                       : "border-stone-200 bg-white/95 text-stone-800 shadow-xl"
@@ -735,29 +735,25 @@ export default function AdminShell() {
         </div>
       </header>
 
-      {/* MAIN LAYOUT: SIDEBAR + CONTENT AREA */}
-      <div className="relative z-10 flex flex-1 overflow-hidden">
-        {/* Requirement 9: DESKTOP SIDEBAR - COMPLETE REDESIGN */}
+      {/* MAIN LAYOUT: SIDEBAR + CONTENT AREA (Independent scrolling containers on desktop) */}
+      <div className="relative z-10 flex flex-1 min-h-0 overflow-hidden">
+        {/* DESKTOP SIDEBAR - Constant height, independent scroll (no visible scrollbar), full nav + bottom profile */}
         <aside
-          className={`hidden lg:flex w-72 shrink-0 flex-col justify-between border-r p-5 backdrop-blur-xl transition-colors duration-300 ${
+          className={`hidden lg:flex h-full w-72 shrink-0 flex-col border-r px-4 py-4 backdrop-blur-xl transition-colors duration-300 ${
             isDark
-              ? "border-white/10 bg-[#110c08]/92 text-[#ede8df]"
-              : "border-amber-900/10 bg-white/88 text-[#24140e] shadow-sm"
+              ? "border-white/10 bg-linear-to-b from-[#130d09]/95 to-[#0e0906]/95 text-[#ede8df]"
+              : "border-amber-900/10 bg-linear-to-b from-white/95 to-[#fbf7f1]/95 text-[#24140e] shadow-sm"
           }`}
         >
-          {/* Navigation Items */}
-          <div className="space-y-6 overflow-y-auto pr-1">
+          <div className="admin-scroll flex-1 min-h-0 overflow-y-auto space-y-4 pb-2">
+            {/* Navigation Items */}
             {renderNavGroup("Operations", OPERATIONS_NAV)}
             {renderNavGroup("Catalogue", CATALOGUE_NAV)}
             {renderNavGroup("Patrons & Service", PATRON_NAV)}
             {renderNavGroup("Security & System", SECURITY_NAV)}
-          </div>
 
-          {/* 
-            Requirement 9: Refined Owner Profile Area at Bottom
-            Consistent proportions, circular photo, online presence indicator, change photo modal, sign out.
-          */}
-          <div className="pt-4 border-t border-black/5 dark:border-white/10 space-y-2">
+            {/* Refined Owner Profile Area below navigation with clean spacing */}
+            <div className="mt-6 pt-4 border-t border-amber-900/10 dark:border-white/10 space-y-2">
             <div
               className={`group relative flex items-center justify-between rounded-2xl p-2.5 border transition-all ${
                 isDark
@@ -840,61 +836,71 @@ export default function AdminShell() {
               <LogOut className="h-5 w-5" />
               <span>Sign Out</span>
             </button>
+            </div>
           </div>
         </aside>
 
         {/* MOBILE NAVIGATION DRAWER */}
         <AnimatePresence>
           {mobileMenuOpen && (
-            <motion.div
-              initial={{ opacity: 0, x: -300 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -300 }}
-              transition={{ duration: 0.25 }}
-              className={`fixed inset-y-0 left-0 z-50 w-72 p-6 shadow-2xl flex flex-col justify-between backdrop-blur-2xl lg:hidden ${
-                isDark ? "bg-[#140e09] text-[#ede8df]" : "bg-white text-stone-900"
-              }`}
-            >
-              <div>
-                <div className="flex items-center justify-between pb-6 border-b border-black/10 dark:border-white/10">
-                  <div className="flex items-center gap-3">
-                    <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-amber-700/30 bg-linear-to-br from-[#edd9c0] to-[#f7eedf] shadow-sm dark:border-white/15 dark:from-[#2a1a10] dark:to-[#1a0e08]">
-                      {logoFailed ? (
-                        <BeanEmblem />
-                      ) : (
-                        <img
-                          src={LOGO_SRC}
-                          alt="ChaiBean Logo"
-                          onError={() => setLogoFailed(true)}
-                          className="h-full w-full object-contain p-1"
-                        />
-                      )}
+            <>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setMobileMenuOpen(false)}
+                aria-hidden="true"
+                className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs lg:hidden"
+              />
+              <motion.div
+                initial={{ opacity: 0, x: -300 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -300 }}
+                transition={{ duration: 0.25 }}
+                className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] p-5 sm:p-6 shadow-2xl flex flex-col justify-between overflow-hidden backdrop-blur-2xl lg:hidden ${
+                  isDark ? "bg-[#140e09] text-[#ede8df]" : "bg-white text-stone-900"
+                }`}
+              >
+                <div className="flex min-h-0 flex-1 flex-col">
+                  <div className="flex shrink-0 items-center justify-between pb-5 border-b border-black/10 dark:border-white/10">
+                    <div className="flex items-center gap-3">
+                      <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-amber-700/30 bg-linear-to-br from-[#edd9c0] to-[#f7eedf] shadow-sm dark:border-white/15 dark:from-[#2a1a10] dark:to-[#1a0e08]">
+                        {logoFailed ? (
+                          <BeanEmblem />
+                        ) : (
+                          <img
+                            src={LOGO_SRC}
+                            alt="ChaiBean Logo"
+                            onError={() => setLogoFailed(true)}
+                            className="h-full w-full object-contain p-1"
+                          />
+                        )}
+                      </div>
+                      <div>
+                        <h2 className="font-display text-lg font-bold">
+                          Chai<span className="text-amber-800 dark:text-[#c4956a]">Bean</span>
+                        </h2>
+                        <p className="text-[10px] uppercase tracking-wider text-amber-600 dark:text-[#c4956a]">
+                          Admin Desk
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <h2 className="font-display text-lg font-bold">
-                        Chai<span className="text-amber-800 dark:text-[#c4956a]">Bean</span>
-                      </h2>
-                      <p className="text-[10px] uppercase tracking-wider text-amber-600 dark:text-[#c4956a]">
-                        Admin Desk
-                      </p>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="p-1 opacity-70 hover:opacity-100"
+                    >
+                      <X className="h-5 w-5" />
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="p-1 opacity-70 hover:opacity-100"
-                  >
-                    <X className="h-5 w-5" />
-                  </button>
-                </div>
 
-                <div className="mt-6 space-y-6 overflow-y-auto max-h-[calc(100vh-220px)] pr-1">
-                  {renderNavGroup("Operations", OPERATIONS_NAV)}
-                  {renderNavGroup("Catalogue", CATALOGUE_NAV)}
-                  {renderNavGroup("Patrons & Service", PATRON_NAV)}
-                  {renderNavGroup("Security & System", SECURITY_NAV)}
+                  <div className="admin-scroll mt-5 flex-1 min-h-0 space-y-6 overflow-y-auto pr-1">
+                    {renderNavGroup("Operations", OPERATIONS_NAV)}
+                    {renderNavGroup("Catalogue", CATALOGUE_NAV)}
+                    {renderNavGroup("Patrons & Service", PATRON_NAV)}
+                    {renderNavGroup("Security & System", SECURITY_NAV)}
+                  </div>
                 </div>
-              </div>
 
               {/* Mobile Profile & Logout */}
               <div className="pt-6 border-t border-black/10 dark:border-white/10 space-y-2.5">
@@ -942,11 +948,12 @@ export default function AdminShell() {
                 </button>
               </div>
             </motion.div>
+            </>
           )}
         </AnimatePresence>
 
-        {/* MAIN OUTLET CONTAINER */}
-        <main className="min-w-0 flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8 lg:px-10">
+        {/* MAIN OUTLET CONTAINER (scrolls independently from sidebar) */}
+        <main className="admin-scroll h-full min-w-0 flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8 lg:px-10">
           {authChecked ? (
             <Outlet />
           ) : (
@@ -1111,7 +1118,7 @@ export default function AdminShell() {
 
       {/* Session Expiry Warning Banner (H10) */}
       {sessionWarningSeconds !== null && (
-        <div className="fixed bottom-5 right-5 z-50 flex max-w-sm items-center gap-3 rounded-2xl border border-amber-500/40 bg-[#1f130c]/95 px-4 py-3 text-xs text-amber-50 shadow-2xl backdrop-blur-xl">
+        <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-5 sm:right-5 z-50 flex sm:max-w-sm items-center gap-3 rounded-2xl border border-amber-500/40 bg-[#1f130c]/95 px-4 py-3 text-xs text-amber-50 shadow-2xl backdrop-blur-xl">
           <div className="flex-1">
             <p className="font-bold text-amber-300">
               Your session ends in {Math.floor(sessionWarningSeconds / 60)}:

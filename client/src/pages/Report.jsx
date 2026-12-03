@@ -128,7 +128,7 @@ export default function Report() {
   return (
     <article className="min-h-screen bg-[#FAF7F2] text-stone-900 transition-colors duration-300 dark:bg-[#0D0906] dark:text-[#EDE8DF]">
       {/* Header Banner */}
-      <section className="relative overflow-hidden border-b border-amber-900/10 px-6 py-16 sm:px-8 sm:py-20 dark:border-white/5">
+      <section className="relative overflow-hidden border-b border-amber-900/10 px-4 pt-32 pb-16 sm:px-8 sm:pt-36 sm:pb-20 dark:border-white/5">
         <div className="mx-auto max-w-4xl text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-700/20 bg-amber-700/5 px-3.5 py-1 text-xs font-semibold tracking-wider text-amber-800 uppercase dark:border-[#C4956A]/30 dark:bg-[#C4956A]/10 dark:text-[#C4956A]">
             <HeartHandshake className="h-3.5 w-3.5" /> Patron Care & Feedback
@@ -151,7 +151,7 @@ export default function Report() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="rounded-3xl border border-emerald-500/30 bg-emerald-500/5 p-8 text-center dark:bg-emerald-950/20 sm:p-12"
+              className="rounded-3xl border border-emerald-500/30 bg-emerald-500/5 p-6 text-center dark:bg-emerald-950/20 sm:p-12"
             >
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400">
                 <CheckCircle2 className="h-8 w-8" />
@@ -301,7 +301,7 @@ export default function Report() {
 
               {/* Message field with Character Count */}
               <div>
-                <div className="flex items-center justify-between mb-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                   <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300">
                     Your Message / Reflection <span className="text-amber-700 dark:text-[#C4956A]">*</span>
                   </label>

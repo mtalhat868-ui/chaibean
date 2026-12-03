@@ -173,7 +173,7 @@ export default function TakeawayPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={handleExportCsv}
@@ -434,7 +434,7 @@ export default function TakeawayPage() {
           </span>
         </div>
 
-        <div className="mt-6 flex items-center gap-3">
+        <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
           <button
             type="button"
             disabled={busyId === showActionModal?.id}
@@ -491,9 +491,9 @@ export default function TakeawayPage() {
               </div>
 
               {selectedOrder.customerEmail && (
-                <div className="flex items-center justify-between rounded-xl bg-stone-50 dark:bg-white/[0.03] p-3 border border-amber-900/10 dark:border-white/10">
-                  <span className="text-stone-600 dark:text-[#ede8df]/65">Customer Email</span>
-                  <span className="font-semibold text-stone-900 dark:text-[#fcf9f5]">
+                <div className="flex items-center justify-between gap-3 rounded-xl bg-stone-50 dark:bg-white/[0.03] p-3 border border-amber-900/10 dark:border-white/10">
+                  <span className="text-stone-600 dark:text-[#ede8df]/65 shrink-0">Customer Email</span>
+                  <span className="font-semibold text-stone-900 dark:text-[#fcf9f5] truncate text-right">
                     {selectedOrder.customerEmail}
                   </span>
                 </div>
@@ -577,7 +577,7 @@ export default function TakeawayPage() {
             </div>
 
             {/* Action Buttons */}
-            <div className="mt-6 flex items-center gap-3">
+            <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               {selectedOrder.status !== "confirmed" && (
                 <button
                   type="button"

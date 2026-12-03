@@ -8,7 +8,7 @@ import Footer from "./Footer";
 
 const THEME_KEY = "theme";
 
-// Saved choice first, then the device setting, then light.
+// Saved choice first, otherwise always default to Light Mode (even in Incognito).
 function getInitialDark() {
   try {
     const saved = localStorage.getItem(THEME_KEY);
@@ -16,7 +16,7 @@ function getInitialDark() {
   } catch {
     // Storage can be blocked. Use the default below.
   }
-  return window.matchMedia?.("(prefers-color-scheme: dark)")?.matches ?? false;
+  return false;
 }
 
 export default function Layout() {

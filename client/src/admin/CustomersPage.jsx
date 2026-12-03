@@ -139,7 +139,7 @@ export default function CustomersPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={handleExportCsv}
@@ -197,13 +197,13 @@ export default function CustomersPage() {
       </div>
 
       {/* Tabs & Search Controls */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/88 dark:bg-[#16100b]/88 p-4 backdrop-blur-xl shadow-sm">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/88 dark:bg-[#16100b]/88 p-4 backdrop-blur-xl shadow-sm">
         {/* Tabs */}
-        <div className="flex rounded-full border border-black/10 dark:border-white/10 p-1 text-xs font-semibold bg-black/2 dark:bg-white/2">
+        <div className="flex flex-wrap rounded-2xl sm:rounded-full border border-black/10 dark:border-white/10 p-1 text-xs font-semibold bg-black/2 dark:bg-white/2 gap-1">
           <button
             type="button"
             onClick={() => setActiveTab("current")}
-            className={`rounded-full px-4 py-1.5 transition ${
+            className={`rounded-full px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs transition ${
               activeTab === "current"
                 ? "bg-linear-to-r from-amber-800 to-amber-950 text-white font-bold shadow-sm"
                 : "opacity-65 hover:opacity-100"
@@ -214,18 +214,18 @@ export default function CustomersPage() {
           <button
             type="button"
             onClick={() => setActiveTab("historical")}
-            className={`rounded-full px-4 py-1.5 transition ${
+            className={`rounded-full px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs transition ${
               activeTab === "historical"
                 ? "bg-linear-to-r from-amber-800 to-amber-950 text-white font-bold shadow-sm"
                 : "opacity-65 hover:opacity-100"
             }`}
           >
-            Archived Historical ({historicalCustomers.length})
+            Archived ({historicalCustomers.length})
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("all")}
-            className={`rounded-full px-4 py-1.5 transition ${
+            className={`rounded-full px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs transition ${
               activeTab === "all"
                 ? "bg-linear-to-r from-amber-800 to-amber-950 text-white font-bold shadow-sm"
                 : "opacity-65 hover:opacity-100"
@@ -236,7 +236,7 @@ export default function CustomersPage() {
         </div>
 
         {/* Search */}
-        <div className="relative max-w-xs w-full">
+        <div className="relative lg:max-w-xs w-full">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 opacity-50" />
           <input
             type="text"
@@ -249,15 +249,63 @@ export default function CustomersPage() {
       </div>
 
       {/* Customer Table */}
-      <section className="rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/88 dark:bg-[#16100b]/88 p-6 sm:p-8 backdrop-blur-xl shadow-sm">
+      <section className="rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/88 dark:bg-[#16100b]/88 p-4 sm:p-8 backdrop-blur-xl shadow-sm">
         {filtered.length === 0 ? (
           <div className="py-12 text-center opacity-65 text-xs">
             <Users className="mx-auto h-8 w-8 text-amber-700 dark:text-[#c4956a] mb-2" />
             No customer records found matching current view.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+          <>
+          {/* Mobile Card View */}
+          <div className="space-y-3 md:hidden">
+            {filtered.map((c) => (
+              <div
+                key={c.id}
+                className="rounded-2xl border border-black/5 dark:border-white/10 bg-stone-50/70 dark:bg-white/[0.03] p-4 space-y-3 text-xs"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-700/15 text-amber-800 dark:text-[#c4956a] font-bold text-xs">
+                      {c.name.charAt(0).toUpperCase()}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-bold text-stone-900 dark:text-[#f5f0e8] truncate">{c.name}</p>
+                      {c.phone && <p className="text-[11px] opacity-70 font-mono">{c.phone}</p>}
+                    </div>
+                  </div>
+                  <span className="shrink-0 font-bold text-sm text-emerald-600 dark:text-emerald-400">
+                    Rs {c.totalSpent.toLocaleString()}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] opacity-75">
+                  <span>{c.totalOrders} orders · {c.reservationsCount || 0} tables</span>
+                  <span>
+                    {new Date(c.mostRecentDate).toLocaleDateString([], {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    })}
+                  </span>
+                </div>
+
+                <div className="pt-2 border-t border-black/5 dark:border-white/10 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCustomer(c)}
+                    className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-[11px] font-bold text-amber-800 dark:text-[#c4956a] hover:bg-amber-500/20 transition"
+                  >
+                    View History
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table View */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full min-w-[700px] text-left text-xs">
               <thead>
                 <tr className="border-b border-black/5 dark:border-white/10 text-[10px] font-bold uppercase tracking-wider opacity-60">
                   <th className="py-3 px-4">Customer Name</th>
@@ -276,7 +324,7 @@ export default function CustomersPage() {
                     className="transition hover:bg-black/2 dark:hover:bg-white/2"
                   >
                     <td className="py-4 px-4">
-                      <div className="flex items-center gap-3">
+                      <div className="flex flex-wrap items-center gap-3">
                         <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-700/15 text-amber-800 dark:text-[#c4956a] font-bold text-xs">
                           {c.name.charAt(0).toUpperCase()}
                         </div>
@@ -323,6 +371,7 @@ export default function CustomersPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </section>
 

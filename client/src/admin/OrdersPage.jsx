@@ -250,7 +250,7 @@ export default function OrdersPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={handleExportCsv}
@@ -275,14 +275,14 @@ export default function OrdersPage() {
       </div>
 
       {/* Tabs & Search */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/88 dark:bg-[#16100b]/88 p-4 backdrop-blur-xl shadow-sm">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/88 dark:bg-[#16100b]/88 p-4 backdrop-blur-xl shadow-sm">
         <div className="flex flex-wrap items-center gap-1.5">
           {STATUS_TABS.map((tab) => (
             <button
               key={tab.key}
               type="button"
               onClick={() => setActiveTab(tab.key)}
-              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+              className={`rounded-full px-3.5 sm:px-4 py-1.5 text-xs font-semibold transition ${
                 activeTab === tab.key
                   ? "bg-linear-to-r from-amber-800 to-amber-950 text-white font-bold shadow-sm"
                   : "opacity-65 hover:opacity-100 hover:bg-black/5 dark:hover:bg-white/5"
@@ -293,7 +293,7 @@ export default function OrdersPage() {
           ))}
         </div>
 
-        <div className="relative max-w-xs w-full">
+        <div className="relative lg:max-w-xs w-full">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 opacity-50" />
           <input
             type="text"
@@ -306,15 +306,128 @@ export default function OrdersPage() {
       </div>
 
       {/* Orders Table */}
-      <section className="rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/88 dark:bg-[#16100b]/88 p-6 sm:p-8 backdrop-blur-xl shadow-sm">
+      <section className="rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/88 dark:bg-[#16100b]/88 p-4 sm:p-8 backdrop-blur-xl shadow-sm">
         {filteredOrders.length === 0 ? (
           <div className="py-12 text-center opacity-65 text-xs">
             <ShoppingBag className="mx-auto h-8 w-8 text-amber-700 dark:text-[#c4956a] mb-2" />
             No orders found under {activeTab} status.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+          <>
+          {/* Mobile Card View */}
+          <div className="space-y-3 md:hidden">
+            {filteredOrders.map((ord) => {
+              const allowed = Array.isArray(ord.allowedNext) ? ord.allowedNext : [];
+              return (
+                <div
+                  key={ord._id}
+                  className="rounded-2xl border border-black/5 dark:border-white/10 bg-stone-50/70 dark:bg-white/[0.03] p-4 space-y-3 text-xs"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono font-bold text-amber-800 dark:text-[#c4956a]">
+                      {ord.orderNumber}
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold capitalize ${
+                        ord.status === "completed"
+                          ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400"
+                          : ord.status === "confirmed"
+                          ? "bg-blue-500/20 text-blue-600 dark:text-blue-400"
+                          : ord.status === "pending"
+                          ? "bg-amber-500/20 text-amber-600 dark:text-amber-400"
+                          : "bg-red-500/20 text-red-500"
+                      }`}
+                    >
+                      <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                      {ord.status}
+                    </span>
+                  </div>
+
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-bold truncate">{ord.customerName}</p>
+                      <p className="text-[11px] opacity-60 font-mono">{ord.customerPhone}</p>
+                    </div>
+                    <span className="shrink-0 rounded-lg bg-black/5 dark:bg-white/5 px-2 py-1 text-[11px] font-medium">
+                      {ord.tableNumber}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <span className="opacity-70">
+                      {new Date(ord.createdAt).toLocaleDateString([], {
+                        month: "short",
+                        day: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </span>
+                    <span className="font-bold text-sm text-emerald-600 dark:text-emerald-400">
+                      Rs {ord.totalAmount}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-black/5 dark:border-white/10">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedOrder(ord)}
+                      className="rounded-lg border border-black/10 dark:border-white/10 px-2.5 py-1.5 text-[11px] font-semibold hover:bg-black/5 dark:hover:bg-white/5"
+                    >
+                      Details
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openMessagingModal(ord)}
+                      className="rounded-lg border border-teal-500/30 bg-teal-500/10 px-2.5 py-1.5 text-[11px] font-bold text-teal-600 dark:text-teal-400 hover:bg-teal-500/20"
+                    >
+                      <MessageSquare className="h-3 w-3 inline mr-1" />
+                      Note
+                    </button>
+                    {allowed.includes("confirmed") && (
+                      <button
+                        type="button"
+                        onClick={() => handleStatusChange(ord._id, "confirmed")}
+                        className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20"
+                      >
+                        Confirm
+                      </button>
+                    )}
+                    {allowed.includes("ready") && (
+                      <button
+                        type="button"
+                        onClick={() => handleStatusChange(ord._id, "ready")}
+                        className="rounded-lg border border-sky-500/30 bg-sky-500/10 px-2.5 py-1.5 text-[11px] font-bold text-sky-600 dark:text-sky-400 hover:bg-sky-500/20"
+                      >
+                        Mark Ready
+                      </button>
+                    )}
+                    {allowed.includes("completed") && (
+                      <button
+                        type="button"
+                        onClick={() => handleStatusChange(ord._id, "completed")}
+                        className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-2.5 py-1.5 text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:bg-blue-500/20"
+                      >
+                        Complete
+                      </button>
+                    )}
+                    {allowed.includes("rejected") && (
+                      <button
+                        type="button"
+                        onClick={() => setOrderToReject(ord)}
+                        className="rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1.5 text-[11px] font-bold text-red-500 hover:bg-red-500/20"
+                      >
+                        Reject
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop Table View */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full min-w-[720px] text-left text-xs">
               <thead>
                 <tr className="border-b border-black/5 dark:border-white/10 text-[10px] font-bold uppercase tracking-wider opacity-60">
                   <th className="py-3 px-4">Order #</th>
@@ -372,7 +485,7 @@ export default function OrdersPage() {
                       })}
                     </td>
                     <td className="py-4 px-4 text-right">
-                      <div className="inline-flex items-center gap-1.5">
+                      <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
                         {/* View Details */}
                         <button
                           type="button"
@@ -445,6 +558,7 @@ export default function OrdersPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
 
         {/* Server Pagination Controls (M8) */}
@@ -517,22 +631,22 @@ export default function OrdersPage() {
 
               {/* Customer info */}
               <div className="mt-4 rounded-2xl border border-black/5 dark:border-white/5 p-4 space-y-2">
-                <div className="flex justify-between">
-                  <span className="opacity-60">Customer:</span>
-                  <span className="font-bold">{selectedOrder.customerName}</span>
+                <div className="flex justify-between gap-3">
+                  <span className="opacity-60 shrink-0">Customer:</span>
+                  <span className="font-bold text-right truncate">{selectedOrder.customerName}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="opacity-60">Phone:</span>
-                  <span className="font-bold">{selectedOrder.customerPhone}</span>
+                <div className="flex justify-between gap-3">
+                  <span className="opacity-60 shrink-0">Phone:</span>
+                  <span className="font-bold text-right">{selectedOrder.customerPhone}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="opacity-60">Table / Counter:</span>
-                  <span className="font-bold">{selectedOrder.tableNumber}</span>
+                <div className="flex justify-between gap-3">
+                  <span className="opacity-60 shrink-0">Table / Counter:</span>
+                  <span className="font-bold text-right">{selectedOrder.tableNumber}</span>
                 </div>
                 {selectedOrder.notes && (
-                  <div className="flex justify-between">
-                    <span className="opacity-60">Notes:</span>
-                    <span className="font-medium italic">"{selectedOrder.notes}"</span>
+                  <div className="flex justify-between gap-3">
+                    <span className="opacity-60 shrink-0">Notes:</span>
+                    <span className="font-medium italic text-right break-words">"{selectedOrder.notes}"</span>
                   </div>
                 )}
               </div>
@@ -627,7 +741,7 @@ export default function OrdersPage() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="relative w-full max-w-md rounded-[2.5rem] border border-teal-500/30 bg-white dark:bg-[#17100b] p-6 sm:p-8 shadow-2xl backdrop-blur-2xl text-xs"
+              className="relative w-full max-w-md max-h-[85vh] overflow-y-auto rounded-[2rem] sm:rounded-[2.5rem] border border-teal-500/30 bg-white dark:bg-[#17100b] p-5 sm:p-8 shadow-2xl backdrop-blur-2xl text-xs"
             >
               <div className="flex items-center justify-between pb-4 border-b border-black/10 dark:border-white/10">
                 <div className="flex items-center gap-2">

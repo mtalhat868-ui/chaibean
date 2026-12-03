@@ -184,10 +184,10 @@ export default function DatePicker({
             transition={{ duration: 0.18, ease: "easeOut" }}
             role="dialog"
             aria-label="Choose a date"
-            className="absolute left-0 right-0 z-50 mt-2 rounded-3xl border border-amber-900/20 bg-white p-5 shadow-2xl backdrop-blur-xl dark:border-gold/30 dark:bg-[#1a0c06]"
+            className="absolute left-0 right-0 z-50 mt-2 rounded-3xl border border-amber-900/20 bg-white p-3.5 sm:p-5 shadow-2xl backdrop-blur-xl dark:border-gold/30 dark:bg-[#1a0c06]"
           >
             {/* Header */}
-            <div className="mb-3 flex items-center justify-between border-b border-amber-900/10 pb-3 dark:border-gold/15">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-amber-900/10 pb-3 dark:border-gold/15">
               <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-gold">
                 <Sparkles className="h-3.5 w-3.5" />
                 Pick Your Day

@@ -306,7 +306,7 @@ export default function BookingsPage() {
             ))}
           </div>
 
-          <div className="relative flex-1 sm:flex-initial">
+          <div className="relative w-full sm:w-auto">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-stone-400 dark:text-[#ede8df]/60" />
             <input
               type="text"
@@ -589,7 +589,7 @@ export default function BookingsPage() {
           </span>
         </div>
 
-        <div className="mt-6 flex items-center gap-3">
+        <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
           <button
             type="button"
             disabled={busyId === showMessageModal?.id}
@@ -646,9 +646,9 @@ export default function BookingsPage() {
               </div>
 
               {selectedBooking.email && (
-                <div className="flex items-center justify-between rounded-xl bg-stone-50 dark:bg-white/[0.03] p-3 border border-amber-900/10 dark:border-white/10">
-                  <span className="text-stone-600 dark:text-[#ede8df]/65">Email</span>
-                  <span className="font-semibold text-stone-900 dark:text-[#fcf9f5]">
+                <div className="flex items-center justify-between gap-3 rounded-xl bg-stone-50 dark:bg-white/[0.03] p-3 border border-amber-900/10 dark:border-white/10">
+                  <span className="text-stone-600 dark:text-[#ede8df]/65 shrink-0">Email</span>
+                  <span className="font-semibold text-stone-900 dark:text-[#fcf9f5] truncate text-right">
                     {selectedBooking.email}
                   </span>
                 </div>
@@ -714,7 +714,7 @@ export default function BookingsPage() {
             </div>
 
             {/* Status Action Buttons */}
-            <div className="mt-6 flex items-center gap-3">
+            <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               {selectedBooking.status !== "confirmed" && (
                 <button
                   type="button"

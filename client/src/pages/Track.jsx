@@ -100,7 +100,7 @@ export default function Track() {
   return (
     <article className="min-h-screen bg-[#FAF7F2] text-stone-900 transition-colors duration-300 dark:bg-[#0D0906] dark:text-[#EDE8DF]">
       {/* Header Banner */}
-      <section className="relative overflow-hidden border-b border-amber-900/10 px-6 py-16 sm:px-8 sm:py-20 dark:border-white/5">
+      <section className="relative overflow-hidden border-b border-amber-900/10 px-4 pt-32 pb-16 sm:px-8 sm:pt-36 sm:pb-20 dark:border-white/5">
         <div className="mx-auto max-w-4xl text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-700/20 bg-amber-700/5 px-3.5 py-1 text-xs font-semibold tracking-wider text-amber-800 uppercase dark:border-[#C4956A]/30 dark:bg-[#C4956A]/10 dark:text-[#C4956A]">
             <Package className="h-3.5 w-3.5" /> Live Order Concierge
@@ -113,8 +113,8 @@ export default function Track() {
           </p>
 
           {/* Search Form */}
-          <form onSubmit={handleSearch} className="mx-auto mt-8 max-w-lg">
-            <div className="flex flex-col gap-3 sm:flex-row">
+          <form onSubmit={handleSearch} className="mx-auto mt-8 max-w-2xl">
+            <div className="flex flex-col gap-3 md:flex-row">
               <div className="relative flex-1">
                 <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400 dark:text-stone-500" />
                 <input
@@ -136,7 +136,7 @@ export default function Track() {
                   if (clientError) setClientError("");
                 }}
                 placeholder="Phone or Email"
-                className="sm:w-48 rounded-2xl border border-stone-300 bg-white py-3.5 px-4 text-sm placeholder:text-stone-400 focus:border-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-700/20 dark:border-white/10 dark:bg-[#1A130E] dark:text-[#EDE8DF] dark:placeholder:text-stone-600 dark:focus:border-[#C4956A]"
+                className="w-full md:w-48 rounded-2xl border border-stone-300 bg-white py-3.5 px-4 text-sm placeholder:text-stone-400 focus:border-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-700/20 dark:border-white/10 dark:bg-[#1A130E] dark:text-[#EDE8DF] dark:placeholder:text-stone-600 dark:focus:border-[#C4956A]"
               />
               <Button
                 type="submit"
@@ -266,7 +266,7 @@ export default function Track() {
                     </div>
                   </div>
                 ) : (
-                  <div className="grid gap-4 sm:grid-cols-3">
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     {TIMELINE_STEPS.map((step, idx) => {
                       const isDone = currentStep >= idx;
                       const isCurrent = currentStep === idx;
@@ -313,7 +313,7 @@ export default function Track() {
 
               <div className="divide-y divide-stone-100 dark:divide-white/5">
                 {(order.items || []).map((item, index) => (
-                  <div key={index} className="flex items-center justify-between py-3.5 text-xs sm:text-sm">
+                  <div key={index} className="flex items-center justify-between gap-3 py-3.5 text-xs sm:text-sm">
                     <div className="flex items-center gap-3">
                       <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-stone-100 font-bold text-stone-600 dark:bg-white/5 dark:text-[#EDE8DF]">
                         {item.quantity}×

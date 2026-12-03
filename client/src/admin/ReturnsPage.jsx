@@ -176,7 +176,7 @@ export default function ReturnsPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={handleExportCsv}
@@ -201,7 +201,7 @@ export default function ReturnsPage() {
       </div>
 
       {/* Filter and Search */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 p-4 backdrop-blur-xl shadow-sm">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 p-4 backdrop-blur-xl shadow-sm">
         <div className="flex flex-wrap items-center gap-1.5">
           {["all", "cancelled", "returned", "pending"].map((st) => (
             <button
@@ -219,7 +219,7 @@ export default function ReturnsPage() {
           ))}
         </div>
 
-        <div className="relative max-w-xs w-full">
+        <div className="relative lg:max-w-xs w-full">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-stone-400 dark:text-[#ede8df]/60" />
           <input
             type="text"
@@ -233,7 +233,7 @@ export default function ReturnsPage() {
       </div>
 
       {/* Table */}
-      <section className="rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 p-6 sm:p-8 backdrop-blur-xl shadow-sm">
+      <section className="rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 p-4 sm:p-8 backdrop-blur-xl shadow-sm">
         {filtered.length === 0 ? (
           <div className="py-12 text-center text-stone-600 dark:text-[#ede8df]/65 text-xs">
             <CheckCircle className="mx-auto h-8 w-8 text-emerald-500 mb-2" />

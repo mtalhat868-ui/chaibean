@@ -66,7 +66,7 @@ export default function MenuCard({ item, index = 0, onOrder }) {
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, delay: index * 0.04 }}
-      className={`group relative flex flex-col overflow-hidden rounded-4xl border transition-all duration-300 ${
+      className={`group relative flex h-full flex-col overflow-hidden rounded-4xl border transition-all duration-300 ${
         isAvailable
           ? "border-amber-900/15 bg-white shadow-sm hover:-translate-y-1 hover:border-amber-700 hover:shadow-xl dark:border-white/6 dark:bg-[#1C1510] dark:hover:border-[#C8956A]/40"
           : "border-stone-300/40 bg-stone-100/80 opacity-75 dark:border-white/3 dark:bg-[#140e0b]/80"
@@ -81,7 +81,7 @@ export default function MenuCard({ item, index = 0, onOrder }) {
           referrerPolicy="no-referrer"
           onError={(e) => handleImageFallback(e, `${item?.name || ""} ${item?.category || ""}`)}
           className={`h-full w-full object-cover transition-transform duration-700 ${
-            isAvailable ? "group-hover:scale-108" : "grayscale-40"
+            isAvailable ? "group-hover:scale-[1.08]" : "grayscale-40"
           }`}
         />
 

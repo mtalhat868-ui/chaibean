@@ -164,7 +164,7 @@ export default function ReportsPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={handleExportCsv}
@@ -189,7 +189,7 @@ export default function ReportsPage() {
       </div>
 
       {/* Filter and Search */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 p-4 backdrop-blur-xl shadow-sm">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 p-4 backdrop-blur-xl shadow-sm">
         <div className="flex flex-wrap items-center gap-1.5">
           {STATUS_FILTERS.map((st) => (
             <button
@@ -207,7 +207,7 @@ export default function ReportsPage() {
           ))}
         </div>
 
-        <div className="relative max-w-xs w-full">
+        <div className="relative lg:max-w-xs w-full">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-stone-400 dark:text-[#ede8df]/60" />
           <input
             type="text"
@@ -221,7 +221,7 @@ export default function ReportsPage() {
       </div>
 
       {/* Reports Table */}
-      <section className="rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 p-6 sm:p-8 backdrop-blur-xl shadow-sm">
+      <section className="rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 p-4 sm:p-8 backdrop-blur-xl shadow-sm">
         {filtered.length === 0 ? (
           <div className="py-12 text-center text-stone-600 dark:text-[#ede8df]/65 text-xs">
             <CheckCircle className="mx-auto h-8 w-8 text-emerald-500 mb-2" />
@@ -320,9 +320,9 @@ export default function ReportsPage() {
                 <span className="text-stone-600 dark:text-[#ede8df]/65">Customer:</span>
                 <span className="font-bold text-stone-900 dark:text-[#f5f0e8]">{reviewingReport.customerName}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-stone-600 dark:text-[#ede8df]/65">Contact:</span>
-                <span className="text-stone-800 dark:text-[#ede8df]/85">{reviewingReport.customerPhone || reviewingReport.customerEmail || "Not provided"}</span>
+              <div className="flex justify-between gap-3">
+                <span className="text-stone-600 dark:text-[#ede8df]/65 shrink-0">Contact:</span>
+                <span className="text-stone-800 dark:text-[#ede8df]/85 truncate text-right">{reviewingReport.customerPhone || reviewingReport.customerEmail || "Not provided"}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-stone-600 dark:text-[#ede8df]/65">Category:</span>

@@ -210,7 +210,7 @@ export default function SalesPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={handleExportCsv}
@@ -235,7 +235,7 @@ export default function SalesPage() {
       </div>
 
       {/* 5 REDESIGNED SALES CARDS (Requirement 7) */}
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+      <div className="grid gap-4 sm:gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
         {/* 1. Lifetime Sales */}
         <SalesMetricCard
           label="Lifetime Sales"
@@ -287,8 +287,8 @@ export default function SalesPage() {
       {/* 
         REDESIGNED INCOME & SALES TRENDS VISUALIZATION (Requirement 7)
       */}
-      <section className="rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/88 dark:bg-[#16100b]/88 p-6 sm:p-8 backdrop-blur-xl shadow-sm">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-6 border-b border-black/5 dark:border-white/10">
+      <section className="rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/88 dark:bg-[#16100b]/88 p-4 sm:p-8 backdrop-blur-xl shadow-sm">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between pb-6 border-b border-black/5 dark:border-white/10">
           <div>
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-800 dark:text-[#c4956a]">
@@ -304,11 +304,11 @@ export default function SalesPage() {
           </div>
 
           {/* Period Toggle */}
-          <div className="flex rounded-full border border-black/10 dark:border-white/10 p-1 text-xs font-semibold bg-black/2 dark:bg-white/2">
+          <div className="flex w-full sm:w-auto rounded-full border border-black/10 dark:border-white/10 p-1 text-[11px] sm:text-xs font-semibold bg-black/2 dark:bg-white/2">
             <button
               type="button"
               onClick={() => setChartPeriod("monthly")}
-              className={`rounded-full px-4 py-1.5 transition ${
+              className={`flex-1 sm:flex-initial rounded-full px-3 sm:px-4 py-1.5 transition ${
                 chartPeriod === "monthly"
                   ? "bg-linear-to-r from-amber-800 to-amber-950 text-white font-bold shadow-sm"
                   : "opacity-60 hover:opacity-100"
@@ -319,7 +319,7 @@ export default function SalesPage() {
             <button
               type="button"
               onClick={() => setChartPeriod("orders")}
-              className={`rounded-full px-4 py-1.5 transition ${
+              className={`flex-1 sm:flex-initial rounded-full px-3 sm:px-4 py-1.5 transition ${
                 chartPeriod === "orders"
                   ? "bg-linear-to-r from-amber-800 to-amber-950 text-white font-bold shadow-sm"
                   : "opacity-60 hover:opacity-100"
@@ -331,8 +331,8 @@ export default function SalesPage() {
         </div>
 
         {/* Chart Visualization Canvas with Y-Axis Milestones */}
-        <div className="mt-8">
-          <div className="flex h-72 items-end justify-between gap-3 sm:gap-6 border-b border-black/10 dark:border-white/10 pb-4 px-2 sm:px-6">
+        <div className="mt-8 overflow-x-auto">
+          <div className="flex h-72 min-w-[420px] items-end justify-between gap-3 sm:gap-6 border-b border-black/10 dark:border-white/10 pb-4 px-2 sm:px-6">
             {trendData.map((item, idx) => {
               const value = chartPeriod === "monthly" ? item.sales : item.orders;
               const maxVal = chartPeriod === "monthly" ? maxSales : maxOrders;

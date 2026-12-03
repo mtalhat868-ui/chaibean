@@ -50,14 +50,14 @@ export default function StatusTimeline({ status = "pending", mode = "order" }) {
   );
 
   return (
-    <div aria-label="Status timeline" className="rounded-2xl border border-amber-900/10 dark:border-white/10 bg-stone-50/70 dark:bg-white/[0.03] p-4">
-      <div className="flex items-center justify-between gap-2">
+    <div aria-label="Status timeline" className="overflow-x-auto rounded-2xl border border-amber-900/10 dark:border-white/10 bg-stone-50/70 dark:bg-white/[0.03] p-3 sm:p-4">
+      <div className="flex min-w-[260px] items-center justify-between gap-2">
         {steps.map((step, idx) => {
           const done = idx <= activeIdx;
           const isCurrent = idx === activeIdx;
           return (
             <div key={step.key} className="flex flex-1 items-center">
-              <div className="flex flex-col items-center text-center min-w-[64px]">
+              <div className="flex flex-col items-center text-center min-w-[52px] sm:min-w-[64px]">
                 <div
                   className={`flex h-7 w-7 items-center justify-center rounded-full border text-xs font-bold transition ${
                     done

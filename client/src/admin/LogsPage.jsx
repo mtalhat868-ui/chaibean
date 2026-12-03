@@ -239,7 +239,7 @@ export default function LogsPage() {
       )}
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between rounded-3xl border border-amber-900/10 dark:border-[#d4a24a]/20 bg-white/85 dark:bg-[#150f0b] p-4 shadow-sm backdrop-blur-xl">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between rounded-3xl border border-amber-900/10 dark:border-[#d4a24a]/20 bg-white/85 dark:bg-[#150f0b] p-4 shadow-sm backdrop-blur-xl">
         {/* Category Pills */}
         <div className="flex flex-wrap items-center gap-1.5">
           {CATEGORIES.map((cat) => (

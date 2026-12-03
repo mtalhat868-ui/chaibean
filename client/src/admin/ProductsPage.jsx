@@ -633,7 +633,7 @@ export default function ProductsPage() {
           </div>
 
           {/* Availability Toggle in Form */}
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-stone-50 dark:bg-white/[0.03] p-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-stone-50 dark:bg-white/[0.03] p-3">
             <div>
               <span className="font-bold text-stone-900 dark:text-[#f5f0e8]">Product Availability</span>
               <p className="text-[11px] text-stone-600 dark:text-[#ede8df]/65">

@@ -148,7 +148,7 @@ export default function ChangePasswordModal({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
           transition={{ duration: 0.2 }}
-          className={`relative w-full max-w-md overflow-hidden rounded-3xl border shadow-2xl p-6 sm:p-7 z-10 ${
+          className={`relative w-full max-w-md max-h-[85vh] overflow-y-auto rounded-3xl border shadow-2xl p-5 sm:p-7 z-10 ${
             isDark
               ? "border-white/10 bg-[#16100b] text-[#ede8df]"
               : "border-stone-200 bg-white text-stone-900"
@@ -296,7 +296,7 @@ export default function ChangePasswordModal({
                     />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-1 pt-1 opacity-80">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1 opacity-80">
                     <span className={`inline-flex items-center gap-1 ${hasMinLength ? "text-emerald-500" : ""}`}>
                       <CheckCircle2 className="h-3 w-3" /> 8–72 characters
                     </span>

@@ -1,4 +1,13 @@
 @import "tailwindcss";
+
+/* Hide visible scrollbar tracks/sliders while keeping independent scrolling smooth */
+.admin-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.admin-scroll::-webkit-scrollbar {
+  display: none;
+}
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
@@ -59,6 +68,7 @@
 html {
   scroll-behavior: smooth;
   color-scheme: light;
+  overflow-x: clip;
 }
 
 html.dark {
@@ -126,6 +136,7 @@ body {
   font-family: var(--font-body);
   background-color: #FAF6F0;
   color: #2B1810;
+  overflow-x: clip;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 

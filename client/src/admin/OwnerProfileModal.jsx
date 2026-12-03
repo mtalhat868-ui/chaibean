@@ -161,7 +161,7 @@ export default function OwnerProfileModal({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
           transition={{ duration: 0.25 }}
-          className={`relative z-10 w-full max-w-lg overflow-hidden rounded-3xl border p-6 sm:p-8 shadow-2xl backdrop-blur-xl ${
+          className={`relative z-10 w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-3xl border p-5 sm:p-8 shadow-2xl backdrop-blur-xl ${
             isDark
               ? "border-amber-500/20 bg-[#16100b]/95 text-[#ede8df]"
               : "border-amber-900/15 bg-white/95 text-stone-900"
