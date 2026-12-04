@@ -7,9 +7,11 @@ An enterprise-grade, full-stack café operations platform and digital roastery s
 ## 1. Project Overview & Brand Story
 
 ### Brand Story
+
 ChaiBean celebrates the harmonious union of authentic South Asian chai heritage and contemporary third-wave specialty coffee roasting. From small-batch cold-brewed glacé espressos and micro-textured oat flat whites to royal saffron doodh patti and crushed-pistachio Himalayan pink noon chai, every offering reflects artisanal dedication.
 
 The digital platform bridges the physical café counter and online patrons:
+
 - **Public Concierge**: Artisanal menu explorer with live pricing, table reservation concierge with opening-hour and past-date validation, interactive Glacé drinks showcase, real-time order tracking, and a customer quality feedback system.
 - **Executive Operations Console**: A secured, audited administrative suite for live order preparation workflows, floor table reservations, catalog curation, promotional pricing engines, return/refund auditing, and financial telemetry.
 
@@ -71,20 +73,21 @@ flowchart TD
 
 ## 3. Technology Stack Matrix
 
-| Layer | Technology | Version | Rationale & Architectural Choice |
-| :--- | :--- | :--- | :--- |
-| **Frontend Framework** | React | 19.x | Leverages React 19 concurrent features, transition hooks, modern JSX transform, and high-performance DOM reconciliation. |
-| **Build Tool** | Vite | 8.x | Next-generation bundling with instant HMR, native ES modules, Rolldown runtime, and optimized multi-chunk code splitting. |
-| **Styling & Tokens** | Tailwind CSS | 4.x | Next-gen CSS-first theme configuration (`@theme`), CSS variables for tokens, reduced bundle overhead, and zero configuration drift. |
-| **Icons & Media** | Lucide React | Latest | Consistent 24px/16px vector icon set across both public and admin interfaces with tree-shaking support. |
-| **Animation** | Motion / AOS | Latest | High frame-rate hardware-accelerated animations with automatic `prefers-reduced-motion` compliance. |
-| **Backend Server** | Express | 5.x | Modern asynchronous route handlers, improved error propagation, native Promise support, and battle-tested middleware ecosystem. |
-| **Database ODM** | Mongoose | 8.x | Strictly typed schemas, indexing, validation rules, sequence generators, and atomic document updates for MongoDB. |
-| **Database** | MongoDB | 7.x+ | Document database ideally suited for nested order items, dynamic discount schedules, and TTL index-based session revocations. |
-| **Security Suite** | Helmet / Bcrypt / RateLimit | Latest | Defense-in-depth: CSP headers, bcrypt password hashing, token revocation, IP rate limiting, and NoSQL sanitization. |
-| **Testing** | Vitest & Supertest | Latest | Automated ESM test runner with native module support and end-to-end HTTP integration assertion. |
+| Layer                  | Technology                  | Version | Rationale & Architectural Choice                                                                                                    |
+| :--------------------- | :-------------------------- | :------ | :---------------------------------------------------------------------------------------------------------------------------------- |
+| **Frontend Framework** | React                       | 19.x    | Leverages React 19 concurrent features, transition hooks, modern JSX transform, and high-performance DOM reconciliation.            |
+| **Build Tool**         | Vite                        | 8.x     | Next-generation bundling with instant HMR, native ES modules, Rolldown runtime, and optimized multi-chunk code splitting.           |
+| **Styling & Tokens**   | Tailwind CSS                | 4.x     | Next-gen CSS-first theme configuration (`@theme`), CSS variables for tokens, reduced bundle overhead, and zero configuration drift. |
+| **Icons & Media**      | Lucide React                | Latest  | Consistent 24px/16px vector icon set across both public and admin interfaces with tree-shaking support.                             |
+| **Animation**          | Motion / AOS                | Latest  | High frame-rate hardware-accelerated animations with automatic `prefers-reduced-motion` compliance.                                 |
+| **Backend Server**     | Express                     | 5.x     | Modern asynchronous route handlers, improved error propagation, native Promise support, and battle-tested middleware ecosystem.     |
+| **Database ODM**       | Mongoose                    | 8.x     | Strictly typed schemas, indexing, validation rules, sequence generators, and atomic document updates for MongoDB.                   |
+| **Database**           | MongoDB                     | 7.x+    | Document database ideally suited for nested order items, dynamic discount schedules, and TTL index-based session revocations.       |
+| **Security Suite**     | Helmet / Bcrypt / RateLimit | Latest  | Defense-in-depth: CSP headers, bcrypt password hashing, token revocation, IP rate limiting, and NoSQL sanitization.                 |
+| **Testing**            | Vitest & Supertest          | Latest  | Automated ESM test runner with native module support and end-to-end HTTP integration assertion.                                     |
 
 ### React Concepts & Hooks Used
+
 - **`useState`**: Local UI state for menu filters, booking form steps, theme toggles, modal visibility, and credential forms.
 - **`useEffect`**: Lifecycle synchronization for API fetching, theme class toggling, session expiry checks, scroll-to-top on route change, and AOS initialization.
 - **`useMemo`**: Memoized category counts and filtered menu search results in `Menu.jsx` to avoid unnecessary recalculations.
@@ -97,6 +100,7 @@ flowchart TD
 ## 4. Setup & Installation Guide
 
 ### Prerequisites
+
 - **Node.js**: `v20.x` or `v22.x` LTS recommended (`v18.x` minimum).
 - **npm**: `v9.x` or `v10.x`.
 - **MongoDB**: Local MongoDB instance or MongoDB Atlas cluster connection URI.
@@ -206,31 +210,31 @@ npm run build
 
 ### Public Storefront
 
-| Page URL | Access Level | Description | Key Components & Features |
-| :--- | :--- | :--- | :--- |
-| `/` | Public | Brand landing page and coffee experience showcase. | Hero drink switcher (Glacé collection), floating beans canvas, live menu preview, interactive table booking concierge, customer spotlight quotes, and roastery credentials. |
-| `/menu` | Public | Full craft beverages and snacks catalog. | Category filtering (Coffee, Chai, Cold Drinks, Snacks), live promotional discount badges, item ingredients modal, and instant reservation pre-fill. |
-| `/booking` | Public | Dedicated table reservation portal. | Real-time date picker (rejects past dates), opening-hour selector (08:00–23:00), guest count counter, honeypot bot trap, and confirmation ticket generator. |
-| `/track` | Public | Order status tracker for takeaway and floor orders. | Real-time status lookup by Order Number (`CB-YYYY-XXXXXX`) and customer phone/email, itemized receipt, preparation stage timeline, and customer notes. |
-| `/report` | Public | Quality assurance, inquiries, and customer feedback. | Category selector (Service, Quality, Delivery, Suggestion), email/phone validation, honeypot spam protection, and unique report tracking ID. |
-| `/about` | Public | Roastery heritage, philosophy, and artisan team. | Coffee bean origins, brewing rituals, sustainability commitments, master roaster biography, and physical location maps. |
-| `*` (404) | Public | Branded fallback for nonexistent routes. | Custom coffee-themed 404 illustration, clear navigation links back to the home page or menu. |
+| Page URL   | Access Level | Description                                          | Key Components & Features                                                                                                                                                   |
+| :--------- | :----------- | :--------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`        | Public       | Brand landing page and coffee experience showcase.   | Hero drink switcher (Glacé collection), floating beans canvas, live menu preview, interactive table booking concierge, customer spotlight quotes, and roastery credentials. |
+| `/menu`    | Public       | Full craft beverages and snacks catalog.             | Category filtering (Coffee, Chai, Cold Drinks, Snacks), live promotional discount badges, item ingredients modal, and instant reservation pre-fill.                         |
+| `/booking` | Public       | Dedicated table reservation portal.                  | Real-time date picker (rejects past dates), opening-hour selector (08:00–23:00), guest count counter, honeypot bot trap, and confirmation ticket generator.                 |
+| `/track`   | Public       | Order status tracker for takeaway and floor orders.  | Real-time status lookup by Order Number (`CB-YYYY-XXXXXX`) and customer phone/email, itemized receipt, preparation stage timeline, and customer notes.                      |
+| `/report`  | Public       | Quality assurance, inquiries, and customer feedback. | Category selector (Service, Quality, Delivery, Suggestion), email/phone validation, honeypot spam protection, and unique report tracking ID.                                |
+| `/about`   | Public       | Roastery heritage, philosophy, and artisan team.     | Coffee bean origins, brewing rituals, sustainability commitments, master roaster biography, and physical location maps.                                                     |
+| `*` (404)  | Public       | Branded fallback for nonexistent routes.             | Custom coffee-themed 404 illustration, clear navigation links back to the home page or menu.                                                                                |
 
 ### Administrative Command Desk
 
-| Page URL | Access Level | Description | Key Components & Features |
-| :--- | :--- | :--- | :--- |
-| `/admin/login` | Public / Admin Guard | Hardened administrative access gateway. | Split-screen branding, show/hide password toggle, Caps Lock warning indicator, "Remember Username" toggle, lockout cooldown timer, and session expiry alerts. |
-| `/admin/dashboard` | Protected (Admin) | Executive overview and live telemetry desk. | Real-time database telemetry stream, lifetime & monthly gross sales KPI cards, active floor order queue with one-click status transitions, and security audit log feed. |
-| `/admin/orders` | Protected (Admin) | Floor, counter, and online orders command. | Multi-status filtering (Pending, Confirmed, Completed, Rejected, Cancelled), CSV data export, customer SMS dispatch modal, and ConfirmDialog status updates. |
-| `/admin/bookings` | Protected (Admin) | Floor seating and reservation management. | Cloud sync badge, table/cards view mode switch, date range filter (All, Today, Upcoming), status toggles, and CSV reservation export. |
-| `/admin/products` | Protected (Admin) | Menu catalog curation desk. | Add/edit modal with image preview and sample gallery, availability toggle switch, ConfirmDialog item deletion, and CSV catalog export. |
-| `/admin/discounts` | Protected (Admin) | Promotional campaign engine. | Percentage discount calculator, start/end date validation, campaign notes, active offer revoking with ConfirmDialog, and CSV export. |
-| `/admin/customers` | Protected (Admin) | Patron directory and lifetime value registry. | Current month active guests vs historical archive, total visits, total spend tracking, and CSV patron export. |
-| `/admin/returns` | Protected (Admin) | Order reversal and refund audit ledger. | Cancellation tracking, return reason logging, refund authorization workflow, and CSV export. |
-| `/admin/sales` | Protected (Admin) | Financial reporting and revenue trends. | 5 redesigned metric cards (Lifetime, Current Month, Previous Month, Daily Average, Active Month Orders), SVG monthly sales trend graph, and CSV export. |
-| `/admin/security` | Protected (Admin) | Account & Security settings console. | View and update MongoDB-backed login username, change password with strength meter & current password verification, and inspect active session security. |
-| `/admin/logs` | Protected (Admin) | Tamper-resistant security audit log stream. | Category filtering (Auth, Menu, Booking, Security), event severity badges, client IP tracking, expandable detail payloads, and CSV audit export. |
+| Page URL           | Access Level         | Description                                   | Key Components & Features                                                                                                                                               |
+| :----------------- | :------------------- | :-------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/admin/login`     | Public / Admin Guard | Hardened administrative access gateway.       | Split-screen branding, show/hide password toggle, Caps Lock warning indicator, "Remember Username" toggle, lockout cooldown timer, and session expiry alerts.           |
+| `/admin/dashboard` | Protected (Admin)    | Executive overview and live telemetry desk.   | Real-time database telemetry stream, lifetime & monthly gross sales KPI cards, active floor order queue with one-click status transitions, and security audit log feed. |
+| `/admin/orders`    | Protected (Admin)    | Floor, counter, and online orders command.    | Multi-status filtering (Pending, Confirmed, Completed, Rejected, Cancelled), CSV data export, customer SMS dispatch modal, and ConfirmDialog status updates.            |
+| `/admin/bookings`  | Protected (Admin)    | Floor seating and reservation management.     | Cloud sync badge, table/cards view mode switch, date range filter (All, Today, Upcoming), status toggles, and CSV reservation export.                                   |
+| `/admin/products`  | Protected (Admin)    | Menu catalog curation desk.                   | Add/edit modal with image preview and sample gallery, availability toggle switch, ConfirmDialog item deletion, and CSV catalog export.                                  |
+| `/admin/discounts` | Protected (Admin)    | Promotional campaign engine.                  | Percentage discount calculator, start/end date validation, campaign notes, active offer revoking with ConfirmDialog, and CSV export.                                    |
+| `/admin/customers` | Protected (Admin)    | Patron directory and lifetime value registry. | Current month active guests vs historical archive, total visits, total spend tracking, and CSV patron export.                                                           |
+| `/admin/returns`   | Protected (Admin)    | Order reversal and refund audit ledger.       | Cancellation tracking, return reason logging, refund authorization workflow, and CSV export.                                                                            |
+| `/admin/sales`     | Protected (Admin)    | Financial reporting and revenue trends.       | 5 redesigned metric cards (Lifetime, Current Month, Previous Month, Daily Average, Active Month Orders), SVG monthly sales trend graph, and CSV export.                 |
+| `/admin/security`  | Protected (Admin)    | Account & Security settings console.          | View and update MongoDB-backed login username, change password with strength meter & current password verification, and inspect active session security.                |
+| `/admin/logs`      | Protected (Admin)    | Tamper-resistant security audit log stream.   | Category filtering (Auth, Menu, Booking, Security), event severity badges, client IP tracking, expandable detail payloads, and CSV audit export.                        |
 
 ---
 
@@ -240,46 +244,46 @@ All protected administrative endpoints require a valid `Bearer <token>` HTTP hea
 
 ### Public Endpoints
 
-| Method | Endpoint | Description | Request Payload | Response Codes |
-| :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/api/menu` | Retrieve active public menu offerings. | None | `200 OK` |
-| `POST` | `/api/bookings` | Submit a table reservation request. | `{ name, phone, date, time, guests, note?, _gotcha? }` | `201 Created`, `400 Bad Request` |
-| `POST` | `/api/orders` | Place a customer online order. | `{ customerName, customerPhone, tableNumber, items: [...] }` | `201 Created`, `400 Bad Request` |
-| `GET` | `/api/orders/:orderNumber` | Track an active order by public sequence ID. | None | `200 OK`, `404 Not Found` |
-| `POST` | `/api/reports` | Submit quality feedback or complaint. | `{ customerName, customerEmail?, customerPhone?, category, message, _gotcha? }` | `201 Created`, `400 Bad Request` |
-| `GET` | `/api/health` | Service and MongoDB health probe. | None | `200 OK` |
+| Method | Endpoint                   | Description                                  | Request Payload                                                                 | Response Codes                   |
+| :----- | :------------------------- | :------------------------------------------- | :------------------------------------------------------------------------------ | :------------------------------- |
+| `GET`  | `/api/menu`                | Retrieve active public menu offerings.       | None                                                                            | `200 OK`                         |
+| `POST` | `/api/bookings`            | Submit a table reservation request.          | `{ name, phone, date, time, guests, note?, _gotcha? }`                          | `201 Created`, `400 Bad Request` |
+| `POST` | `/api/orders`              | Place a customer online order.               | `{ customerName, customerPhone, tableNumber, items: [...] }`                    | `201 Created`, `400 Bad Request` |
+| `GET`  | `/api/orders/:orderNumber` | Track an active order by public sequence ID. | None                                                                            | `200 OK`, `404 Not Found`        |
+| `POST` | `/api/reports`             | Submit quality feedback or complaint.        | `{ customerName, customerEmail?, customerPhone?, category, message, _gotcha? }` | `201 Created`, `400 Bad Request` |
+| `GET`  | `/api/health`              | Service and MongoDB health probe.            | None                                                                            | `200 OK`                         |
 
 ### Protected Administrative Endpoints
 
-| Method | Endpoint | Description | Request Payload | Response Codes |
-| :--- | :--- | :--- | :--- | :--- |
-| `POST` | `/api/admin/login` | Authenticate administrator and establish session. | `{ username, password }` | `200 OK`, `400 Bad Request`, `429 Too Many Requests` |
-| `POST` | `/api/admin/logout` | Invalidate token and blacklist server-side. | None | `200 OK` |
-| `GET` | `/api/admin/verify` | Verify active session status and token validity. | None | `200 OK`, `401 Unauthorized` |
-| `GET` | `/api/admin/profile` | Retrieve owner profile data and avatar. | None | `200 OK`, `401 Unauthorized` |
-| `PUT` | `/api/admin/profile` | Update owner profile and upload new avatar. | `{ ownerName, designation, email, avatarUrl }` | `200 OK`, `400 Bad Request` |
-| `POST` | `/api/admin/credentials/username` | Update owner login username in MongoDB (requires current password). | `{ currentPassword, newUsername }` | `200 OK`, `400 Bad Request`, `401 Unauthorized` |
-| `POST` | `/api/admin/change-password` | Change owner password (bcrypt hashed) and revoke active session. | `{ currentPassword, newPassword }` | `200 OK`, `400 Bad Request`, `401 Unauthorized`, `429 Locked` |
-| `GET` | `/api/admin/orders` | List café orders with optional status filter. | Query: `?status=pending&search=...` | `200 OK`, `401 Unauthorized` |
-| `PATCH` | `/api/admin/orders/:id/status` | Advance order state via strict transition machine. | `{ status: "confirmed" \| "completed" \| "rejected" }` | `200 OK`, `400 Bad Request` |
-| `POST` | `/api/admin/orders/:id/message` | Dispatch verified SMS notice to customer. | `{ message: string }` | `200 OK`, `400 Bad Request` |
-| `GET` | `/api/admin/bookings` | List table reservations. | Query: `?limit=100` | `200 OK`, `401 Unauthorized` |
-| `PATCH` | `/api/admin/bookings/:id` | Update reservation status. | `{ status: "confirmed" \| "cancelled" }` | `200 OK`, `400 Bad Request` |
-| `GET` | `/api/admin/menu` | List complete catalog including hidden items. | None | `200 OK`, `401 Unauthorized` |
-| `POST` | `/api/admin/menu` | Create a new artisan menu item. | `{ name, category, price, description, image, isAvailable }` | `201 Created`, `400 Bad Request` |
-| `PUT` | `/api/admin/menu/:id` | Update an existing menu item. | Whitelisted item fields | `200 OK`, `400 Bad Request` |
-| `PATCH` | `/api/admin/menu/:id/toggle` | Toggle item availability on/off. | None | `200 OK`, `404 Not Found` |
-| `DELETE` | `/api/admin/menu/:id` | Remove an item from the menu. | None | `200 OK`, `404 Not Found` |
-| `GET` | `/api/admin/discounts` | List active and historical discounts. | None | `200 OK`, `401 Unauthorized` |
-| `POST` | `/api/admin/discounts` | Apply scheduled promotional discount. | `{ menuItemId, discountPercentage, startDate, endDate, note }` | `201 Created`, `400 Bad Request` |
-| `PATCH` | `/api/admin/discounts/:id/revoke` | Revoke active discount and restore pricing. | None | `200 OK`, `404 Not Found` |
-| `GET` | `/api/admin/sales` | Compute audited revenue and order statistics. | None | `200 OK`, `401 Unauthorized` |
-| `GET` | `/api/admin/customers` | Retrieve patron directory and visit metrics. | None | `200 OK`, `401 Unauthorized` |
-| `GET` | `/api/admin/reports` | List feedback and complaint tickets. | None | `200 OK`, `401 Unauthorized` |
-| `PATCH` | `/api/admin/reports/:id` | Resolve report with management notes. | `{ status: "in-review" \| "resolved", adminNotes }` | `200 OK`, `400 Bad Request` |
-| `GET` | `/api/admin/returns` | List cancelled or returned order tickets. | None | `200 OK`, `401 Unauthorized` |
-| `PATCH` | `/api/admin/returns/:id` | Update return status and refund authorization. | `{ status, returnStatus, returnReason }` | `200 OK`, `400 Bad Request` |
-| `GET` | `/api/admin/logs` | Query security telemetry audit stream. | Query: `?limit=100&category=...` | `200 OK`, `401 Unauthorized` |
+| Method   | Endpoint                          | Description                                                         | Request Payload                                                | Response Codes                                                |
+| :------- | :-------------------------------- | :------------------------------------------------------------------ | :------------------------------------------------------------- | :------------------------------------------------------------ |
+| `POST`   | `/api/admin/login`                | Authenticate administrator and establish session.                   | `{ username, password }`                                       | `200 OK`, `400 Bad Request`, `429 Too Many Requests`          |
+| `POST`   | `/api/admin/logout`               | Invalidate token and blacklist server-side.                         | None                                                           | `200 OK`                                                      |
+| `GET`    | `/api/admin/verify`               | Verify active session status and token validity.                    | None                                                           | `200 OK`, `401 Unauthorized`                                  |
+| `GET`    | `/api/admin/profile`              | Retrieve owner profile data and avatar.                             | None                                                           | `200 OK`, `401 Unauthorized`                                  |
+| `PUT`    | `/api/admin/profile`              | Update owner profile and upload new avatar.                         | `{ ownerName, designation, email, avatarUrl }`                 | `200 OK`, `400 Bad Request`                                   |
+| `POST`   | `/api/admin/credentials/username` | Update owner login username in MongoDB (requires current password). | `{ currentPassword, newUsername }`                             | `200 OK`, `400 Bad Request`, `401 Unauthorized`               |
+| `POST`   | `/api/admin/change-password`      | Change owner password (bcrypt hashed) and revoke active session.    | `{ currentPassword, newPassword }`                             | `200 OK`, `400 Bad Request`, `401 Unauthorized`, `429 Locked` |
+| `GET`    | `/api/admin/orders`               | List café orders with optional status filter.                       | Query: `?status=pending&search=...`                            | `200 OK`, `401 Unauthorized`                                  |
+| `PATCH`  | `/api/admin/orders/:id/status`    | Advance order state via strict transition machine.                  | `{ status: "confirmed" \| "completed" \| "rejected" }`         | `200 OK`, `400 Bad Request`                                   |
+| `POST`   | `/api/admin/orders/:id/message`   | Dispatch verified SMS notice to customer.                           | `{ message: string }`                                          | `200 OK`, `400 Bad Request`                                   |
+| `GET`    | `/api/admin/bookings`             | List table reservations.                                            | Query: `?limit=100`                                            | `200 OK`, `401 Unauthorized`                                  |
+| `PATCH`  | `/api/admin/bookings/:id`         | Update reservation status.                                          | `{ status: "confirmed" \| "cancelled" }`                       | `200 OK`, `400 Bad Request`                                   |
+| `GET`    | `/api/admin/menu`                 | List complete catalog including hidden items.                       | None                                                           | `200 OK`, `401 Unauthorized`                                  |
+| `POST`   | `/api/admin/menu`                 | Create a new artisan menu item.                                     | `{ name, category, price, description, image, isAvailable }`   | `201 Created`, `400 Bad Request`                              |
+| `PUT`    | `/api/admin/menu/:id`             | Update an existing menu item.                                       | Whitelisted item fields                                        | `200 OK`, `400 Bad Request`                                   |
+| `PATCH`  | `/api/admin/menu/:id/toggle`      | Toggle item availability on/off.                                    | None                                                           | `200 OK`, `404 Not Found`                                     |
+| `DELETE` | `/api/admin/menu/:id`             | Remove an item from the menu.                                       | None                                                           | `200 OK`, `404 Not Found`                                     |
+| `GET`    | `/api/admin/discounts`            | List active and historical discounts.                               | None                                                           | `200 OK`, `401 Unauthorized`                                  |
+| `POST`   | `/api/admin/discounts`            | Apply scheduled promotional discount.                               | `{ menuItemId, discountPercentage, startDate, endDate, note }` | `201 Created`, `400 Bad Request`                              |
+| `PATCH`  | `/api/admin/discounts/:id/revoke` | Revoke active discount and restore pricing.                         | None                                                           | `200 OK`, `404 Not Found`                                     |
+| `GET`    | `/api/admin/sales`                | Compute audited revenue and order statistics.                       | None                                                           | `200 OK`, `401 Unauthorized`                                  |
+| `GET`    | `/api/admin/customers`            | Retrieve patron directory and visit metrics.                        | None                                                           | `200 OK`, `401 Unauthorized`                                  |
+| `GET`    | `/api/admin/reports`              | List feedback and complaint tickets.                                | None                                                           | `200 OK`, `401 Unauthorized`                                  |
+| `PATCH`  | `/api/admin/reports/:id`          | Resolve report with management notes.                               | `{ status: "in-review" \| "resolved", adminNotes }`            | `200 OK`, `400 Bad Request`                                   |
+| `GET`    | `/api/admin/returns`              | List cancelled or returned order tickets.                           | None                                                           | `200 OK`, `401 Unauthorized`                                  |
+| `PATCH`  | `/api/admin/returns/:id`          | Update return status and refund authorization.                      | `{ status, returnStatus, returnReason }`                       | `200 OK`, `400 Bad Request`                                   |
+| `GET`    | `/api/admin/logs`                 | Query security telemetry audit stream.                              | Query: `?limit=100&category=...`                               | `200 OK`, `401 Unauthorized`                                  |
 
 ---
 
@@ -312,11 +316,12 @@ ChaiBean implements defense-in-depth principles across the entire application li
 
 ---
 
-## 9. Production Deployment Guide (Atlas, Render, Vercel)
+## 9. Production Deployment Guide (Atlas, Railway, Vercel)
 
 Follow these end-to-end instructions to deploy ChaiBean safely to production.
 
 ### A. MongoDB Atlas Configuration
+
 1. **Cluster Creation**: Create a MongoDB Atlas cluster (M0 Free tier or dedicated cluster).
 2. **Database User**:
    - Go to **Security > Database Access > Add New Database User**.
@@ -325,7 +330,7 @@ Follow these end-to-end instructions to deploy ChaiBean safely to production.
    - Generate a strong password (minimum 24 characters).
 3. **Network Access**:
    - Go to **Security > Network Access > Add IP Address**.
-   - Add `0.0.0.0/0` (Allow access from anywhere) so that Render's dynamic IP ranges can connect, or specify Render's outbound IP ranges if using dedicated instances.
+   - Add `0.0.0.0/0` (Allow access from anywhere) so that Railway's dynamic IP ranges can connect, or specify Railway's outbound IP ranges if using dedicated instances.
 4. **Connection String**:
    - In Atlas, click **Connect > Drivers (Node.js)** and copy the connection string.
    - Format: `mongodb+srv://<username>:<password>@<cluster>.mongodb.net/chaibean?retryWrites=true&w=majority`
@@ -335,68 +340,75 @@ Follow these end-to-end instructions to deploy ChaiBean safely to production.
 
 ---
 
-### B. Backend Deployment on Render
+### B. Backend Deployment on Railway
 
-1. Create a new **Web Service** on Render and link your ChaiBean repository.
+1. Create a new **Service** on Railway and link your ChaiBean repository.
 2. Set configuration:
    - **Root Directory**: `server`
-   - **Environment**: `Node`
    - **Build Command**: `npm install`
    - **Start Command**: `npm start`
-3. Configure the **Environment Variables** in Render's dashboard:
+   - **Healthcheck Path**: `/health` (Railway probes `GET /health` to verify the Express server is up before routing traffic)
+3. Configure the **Environment Variables** in Railway's dashboard:
 
-| Variable | Recommended Production Value | Description |
-| :--- | :--- | :--- |
-| `NODE_ENV` | `production` | Enables strict production guards, secure cookies, and disabled file fallbacks |
-| `PORT` | `10000` | Port automatically assigned by Render |
-| `MONGO_URI` | `mongodb+srv://...` | MongoDB Atlas cluster connection URI |
-| `SESSION_SECRET` | *(64-character hex string)* | Generate with: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
-| `ADMIN_USERNAME` | `admin` | Bootstrap owner username when no `AdminProfile` exists in MongoDB |
-| `ADMIN_PASSWORD_HASH` | *(Optional initial fallback)* | Fallback hash if DB has no hash set; can be set via `npm run set-admin-password` |
-| `DEMO_MODE` | `false` | **MUST** be `false`. The server refuses to start if `true` in production |
-| `ALLOWED_ORIGINS` | `https://your-frontend.vercel.app` | Comma-separated list of permitted `https://` frontend origins (add Vercel preview URLs if previews are used) |
-| `TRUST_PROXY` | `2` | **Crucial**: Safe hop count (`0`–`5`, never `true`); set to `2` behind Vercel edge rewrites + Render |
-| `ADMIN_RECOVERY_KEY` | *(Optional, 32+ chars)* | Dedicated secret for `/api/admin/unlock` emergency lockout recovery (separate from `SESSION_SECRET`) |
-| `CAFE_TIMEZONE` | `Asia/Karachi` | Timezone for business operating hours validation |
-| `CLOUDINARY_CLOUD_NAME` | *(from Cloudinary)* | **Required in production** for persistent media uploads |
-| `CLOUDINARY_API_KEY` | *(from Cloudinary)* | **Required in production** for Cloudinary API auth |
-| `CLOUDINARY_API_SECRET` | *(from Cloudinary)* | **Required in production** for Cloudinary signed uploads (`ALLOW_LOCAL_UPLOADS=true` is dev-only) |
+| Variable                | Recommended Production Value       | Description                                                                                                  |
+| :---------------------- | :--------------------------------- | :----------------------------------------------------------------------------------------------------------- |
+| `NODE_ENV`              | `production`                       | Enables strict production guards, secure cookies, and disabled file fallbacks                                |
+| `PORT`                  | `5000`                             | Port automatically assigned by Railway                                                                       |
+| `MONGO_URI`             | `mongodb+srv://...`                | MongoDB Atlas cluster connection URI                                                                         |
+| `SESSION_SECRET`        | _(64-character hex string)_        | Generate with: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`                    |
+| `ADMIN_USERNAME`        | `admin`                            | Bootstrap owner username when no `AdminProfile` exists in MongoDB                                            |
+| `ADMIN_PASSWORD_HASH`   | _(Optional initial fallback)_      | Fallback hash if DB has no hash set; can be set via `npm run set-admin-password`                             |
+| `DEMO_MODE`             | `false`                            | **MUST** be `false`. The server refuses to start if `true` in production                                     |
+| `ALLOWED_ORIGINS`       | `https://your-frontend.vercel.app` | Comma-separated list of permitted `https://` frontend origins (add Vercel preview URLs if previews are used) |
+| `TRUST_PROXY`           | `2`                                | **Crucial**: Safe hop count (`0`–`5`, never `true`); set to `2` behind Vercel edge rewrites + Railway        |
+| `ADMIN_RECOVERY_KEY`    | _(Optional, 32+ chars)_            | Dedicated secret for `/api/admin/unlock` emergency lockout recovery (separate from `SESSION_SECRET`)         |
+| `CAFE_TIMEZONE`         | `Asia/Karachi`                     | Timezone for business operating hours validation                                                             |
+| `CLOUDINARY_CLOUD_NAME` | _(from Cloudinary)_                | **Required in production** for persistent media uploads                                                      |
+| `CLOUDINARY_API_KEY`    | _(from Cloudinary)_                | **Required in production** for Cloudinary API auth                                                           |
+| `CLOUDINARY_API_SECRET` | _(from Cloudinary)_                | **Required in production** for Cloudinary signed uploads (`ALLOW_LOCAL_UPLOADS=true` is dev-only)            |
 
-4. Deploy the service. Note your Render service URL (e.g., `https://chaibean-api.onrender.com`).
+4. Deploy the service. Note your Railway service URL (e.g., `https://chaibean-production.up.railway.app`).
 
 ---
 
 ### C. Frontend Deployment on Vercel
 
 1. **Verify Rewrites**:
-   Open `client/vercel.json` and ensure `https://chaibean-api.onrender.com` matches your real Render backend service URL:
+   Open `client/vercel.json` and ensure `https://chaibean-production.up.railway.app` matches your real Railway backend service URL:
    ```json
    {
      "rewrites": [
-       { "source": "/api/:path*", "destination": "https://chaibean-api.onrender.com/api/:path*" },
-       { "source": "/uploads/:path*", "destination": "https://chaibean-api.onrender.com/uploads/:path*" },
+       {
+         "source": "/api/:path*",
+         "destination": "https://chaibean-production.up.railway.app/api/:path*"
+       },
+       {
+         "source": "/uploads/:path*",
+         "destination": "https://chaibean-production.up.railway.app/uploads/:path*"
+       },
        { "source": "/(.*)", "destination": "/index.html" }
      ]
    }
    ```
 2. In Vercel, import the repository and select:
    - **Root Directory**: `client`
-   - **Important (`VITE_API_URL`)**: Leave `VITE_API_URL` **empty/unset** on Vercel so `/api/*` uses same-origin `vercel.json` rewrites. Setting it to the Render URL makes admin requests cross-site and breaks `SameSite=Strict` session cookies (`401` after login).
+   - **Important (`VITE_API_URL`)**: Leave `VITE_API_URL` **empty/unset** on Vercel so `/api/*` uses same-origin `vercel.json` rewrites. Setting it to the Railway URL makes admin requests cross-site and breaks `SameSite=Strict` session cookies (`401` after login).
    - **Framework Preset**: `Vite`
    - **Build Command**: `npm run build`
    - **Output Directory**: `dist`
 3. Configure the **Vercel Environment Variables**:
 
-| Variable | Recommended Production Value | Description |
-| :--- | :--- | :--- |
-| `VITE_API_URL` | *(empty / unset)* | **Must be empty** when using `vercel.json` rewrites so `SameSite=Strict` cookies work |
+| Variable        | Recommended Production Value       | Description                                                                                  |
+| :-------------- | :--------------------------------- | :------------------------------------------------------------------------------------------- |
+| `VITE_API_URL`  | _(empty / unset)_                  | **Must be empty** when using `vercel.json` rewrites so `SameSite=Strict` cookies work        |
 | `VITE_SITE_URL` | `https://your-frontend.vercel.app` | Build-time canonical domain for `og:image`, `twitter:image`, `sitemap.xml`, and `robots.txt` |
 
-4. Click **Deploy**. Vercel will build the frontend assets and automatically proxy `/api/*` and `/uploads/*` requests to your Render backend.
+4. Click **Deploy**. Vercel will build the frontend assets and automatically proxy `/api/*` and `/uploads/*` requests to your Railway backend.
 
 ### How to Rebrand for a New Café
 
 All brand name, contact details, and social links are centralized in `client/src/lib/cafeConfig.js` and can be overridden per client in Vercel without editing code:
+
 - `VITE_CAFE_NAME`, `VITE_CAFE_TAGLINE`
 - `VITE_CAFE_PHONE`, `VITE_CAFE_EMAIL`, `VITE_CAFE_ADDRESS`
 - `VITE_CAFE_INSTAGRAM`, `VITE_CAFE_PINTEREST`, `VITE_CAFE_MAPS`
@@ -404,10 +416,11 @@ All brand name, contact details, and social links are centralized in `client/src
 
 ### Pre-Deploy Checklist
 
-Before deploying to Render & Vercel, verify every item below:
+Before deploying to Railway & Vercel, verify every item below:
+
 1. Run `npm --prefix client run lint`, `npm --prefix client run build`, and `npm --prefix server test` locally and confirm all pass.
 2. Confirm `git status` is clean and no `.env`, `certs/`, or `uploads/` files are tracked.
-3. On **Render**: `NODE_ENV=production`, `DEMO_MODE=false`, `TRUST_PROXY=2`, `ALLOWED_ORIGINS` set to your exact `https://` Vercel URL(s), `SESSION_SECRET` & `ADMIN_RECOVERY_KEY` (32+ chars each), `MONGO_URI`, and `CLOUDINARY_*` credentials set.
+3. On **Railway**: `NODE_ENV=production`, `DEMO_MODE=false`, `TRUST_PROXY=2`, `ALLOWED_ORIGINS` set to your exact `https://` Vercel URL(s), `SESSION_SECRET` & `ADMIN_RECOVERY_KEY` (32+ chars each), `MONGO_URI`, and `CLOUDINARY_*` credentials set, and healthcheck path set to `/health`.
 4. On **Vercel**: `VITE_API_URL` is **unset/empty** and `VITE_SITE_URL` matches your deployed domain.
 5. After deploy: sign in at `/admin/login`, open **Security Settings**, and verify **Detected IP** shows your real client IP (adjust `TRUST_PROXY` if not).
 
@@ -421,6 +434,7 @@ Before deploying to Render & Vercel, verify every item below:
    cd server
    npm run set-admin-password
    ```
+
    - Enter your new password twice when prompted with hidden input.
    - The script connects to MongoDB Atlas and stores the salted bcrypt hash directly on the `AdminProfile` document.
 2. **First Login**:
@@ -438,6 +452,7 @@ Before deploying to Render & Vercel, verify every item below:
 ## 10. Common Administrative Tasks
 
 ### How to Add a New Menu Item
+
 1. Log into the Admin Console at `/admin/login`.
 2. Navigate to **Catalogue > Menu Products** in the sidebar.
 3. Click the **Add New Product** button.
@@ -445,13 +460,15 @@ Before deploying to Render & Vercel, verify every item below:
 5. Click **Create Product**. The new item is instantly pushed to MongoDB and visible on the public menu.
 
 ### How to Schedule a Promotional Discount
+
 1. Navigate to **Marketing > Discounts** in the sidebar.
 2. Click **Apply New Discount**.
 3. Select the menu item, enter the discount percentage (1% to 90%), and select the campaign start and end dates.
-4. Add campaign notes (e.g. *"Winter Special"*) and click **Apply Discount**.
+4. Add campaign notes (e.g. _"Winter Special"_) and click **Apply Discount**.
 5. The public menu will automatically display the discount badge, crossed-out original price, and calculate the promotional total at checkout.
 
 ### How to Process an Order
+
 1. On the **Operations > Orders** page, view active orders in real time.
 2. When a pending order arrives, click **Confirm** to send it to the kitchen/barista.
 3. Optional: Click **Message** to send an SMS notification to the customer's phone confirming the ticket.
@@ -461,14 +478,14 @@ Before deploying to Render & Vercel, verify every item below:
 
 ## 10. Troubleshooting Guide
 
-| Symptom | Root Cause | Solution |
-| :--- | :--- | :--- |
-| `FATAL CONFIGURATION ERROR: SESSION_SECRET is missing or too short.` | `server/.env` does not have `SESSION_SECRET` defined with at least 32 characters. | Generate a 32+ character random secret using `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` and paste it into `server/.env`. |
-| `CORS origin 'http://...' is not permitted.` | The client origin is not included in `ALLOWED_ORIGINS`. | Add your client origin to the comma-separated `ALLOWED_ORIGINS` variable in `server/.env`. |
-| `Too many login attempts from this IP.` | More than 10 failed login attempts were recorded within the 15-minute rate limit window. | Wait 15 minutes for the window to reset, or restart the server in local development. |
-| Admin endpoints return `503 Service Unavailable`. | MongoDB connection is offline and `DEMO_MODE=true` is not set. | Start your MongoDB service or configure a valid `MONGO_URI`. For offline development, set `DEMO_MODE=true` in `server/.env`. |
-| Avatar upload fails with `Please choose a valid photo file (PNG, JPEG, or WebP)`. | File is an SVG or carries invalid binary magic bytes. | Upload a genuine PNG, JPEG, or WebP photo smaller than 2MB. |
-| Vite reports `Rollup failed to resolve import`. | A missing dependency or stale module cache in `client/node_modules`. | Run `cd client && npm install` and retry `npm run build`. |
+| Symptom                                                                           | Root Cause                                                                               | Solution                                                                                                                                                 |
+| :-------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FATAL CONFIGURATION ERROR: SESSION_SECRET is missing or too short.`              | `server/.env` does not have `SESSION_SECRET` defined with at least 32 characters.        | Generate a 32+ character random secret using `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` and paste it into `server/.env`. |
+| `CORS origin 'http://...' is not permitted.`                                      | The client origin is not included in `ALLOWED_ORIGINS`.                                  | Add your client origin to the comma-separated `ALLOWED_ORIGINS` variable in `server/.env`.                                                               |
+| `Too many login attempts from this IP.`                                           | More than 10 failed login attempts were recorded within the 15-minute rate limit window. | Wait 15 minutes for the window to reset, or restart the server in local development.                                                                     |
+| Admin endpoints return `503 Service Unavailable`.                                 | MongoDB connection is offline and `DEMO_MODE=true` is not set.                           | Start your MongoDB service or configure a valid `MONGO_URI`. For offline development, set `DEMO_MODE=true` in `server/.env`.                             |
+| Avatar upload fails with `Please choose a valid photo file (PNG, JPEG, or WebP)`. | File is an SVG or carries invalid binary magic bytes.                                    | Upload a genuine PNG, JPEG, or WebP photo smaller than 2MB.                                                                                              |
+| Vite reports `Rollup failed to resolve import`.                                   | A missing dependency or stale module cache in `client/node_modules`.                     | Run `cd client && npm install` and retry `npm run build`.                                                                                                |
 
 ---
 

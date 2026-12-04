@@ -63,7 +63,7 @@ if (process.env.NODE_ENV === "production") {
 
   const rawProdTrustProxy = (process.env.TRUST_PROXY ?? "").trim().toLowerCase();
   if (!rawProdTrustProxy || (rawProdTrustProxy !== "false" && !/^[0-5]$/.test(rawProdTrustProxy))) {
-    prodErrors.push("TRUST_PROXY must be explicitly set in production (e.g. 2 for Vercel -> Render, or 0-5 / false).");
+    prodErrors.push("TRUST_PROXY must be explicitly set in production (e.g. 2 for Vercel -> Railway, or 0-5 / false).");
   }
 
   // C6: Require Cloudinary in production unless ALLOW_LOCAL_UPLOADS=true
@@ -82,15 +82,17 @@ const app = express();
 app.disable("x-powered-by");
 
 // Trust reverse proxy for accurate client IP identification without blindly trusting all hops.
-// Only non-negative integer hop counts (0-5) are permitted; defaults to 1 (single reverse proxy hop).
-const rawTrustProxy = (process.env.TRUST_PROXY ?? "1").trim().toLowerCase();
-let trustProxySetting = 1;
+// Only non-negative integer hop counts (0-5) are permitted; defaults to 2 (Vercel edge rewrite -> Railway proxy).
+// To verify the hop count in a new environment, temporarily log req.ip (and req.ips) on a test request
+// and adjust TRUST_PROXY until req.ip matches your real client IP.
+const rawTrustProxy = (process.env.TRUST_PROXY ?? "2").trim().toLowerCase();
+let trustProxySetting = 2;
 if (rawTrustProxy === "false" || rawTrustProxy === "0") {
   trustProxySetting = false;
 } else if (/^[1-5]$/.test(rawTrustProxy)) {
   trustProxySetting = Number(rawTrustProxy);
-} else if (rawTrustProxy !== "1") {
-  console.warn(`Invalid TRUST_PROXY="${process.env.TRUST_PROXY}"; defaulting safely to 1 hop.`);
+} else if (rawTrustProxy !== "2") {
+  console.warn(`Invalid TRUST_PROXY="${process.env.TRUST_PROXY}"; defaulting safely to 2 hops.`);
 }
 app.set("trust proxy", trustProxySetting);
 

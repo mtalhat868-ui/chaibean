@@ -23,38 +23,6 @@ const NAV_LINKS = [
 
 const LOGO_SRC = `${import.meta.env.BASE_URL}chaibean-logo.svg`;
 
-// Detects a real page reload (refresh button, Ctrl+R, F5, hard reload).
-function isPageReload() {
-  const [entry] = window.performance.getEntriesByType("navigation");
-  if (entry) return entry.type === "reload";
-  return window.performance.navigation?.type === 1; // legacy fallback
-}
-
-// Runs once per real page load, at import time, before the router reads the URL.
-// The window flag keeps it from running again when Vite hot-reloads this module.
-if (typeof window !== "undefined" && !window.__chaiBeanReloadHandled) {
-  window.__chaiBeanReloadHandled = true;
-
-  // Never let the browser restore the previous scroll position (public pages only).
-  if ("scrollRestoration" in window.history) {
-    window.history.scrollRestoration = "manual";
-  }
-
-  // After a refresh on PUBLIC pages, start from the homepage root (Hero Section).
-  // Admin dashboard routes (/admin/*) must NOT be redirected — they need to persist on refresh.
-  if (isPageReload()) {
-    const { pathname } = window.location;
-    const isAdminRoute = pathname.startsWith("/admin");
-    if (!isAdminRoute) {
-      const homePath = new URL(import.meta.env.BASE_URL, window.location.origin).pathname;
-      const { search, hash } = window.location;
-      if (pathname !== homePath || search || hash) {
-        window.history.replaceState(null, "", homePath);
-      }
-    }
-  }
-}
-
 const scrollToTop = (behavior = "auto") => {
   window.scrollTo({ top: 0, left: 0, behavior });
 };
@@ -97,11 +65,6 @@ export default function Navbar({ dark, toggleDark }) {
   const [scrolled, setScrolled] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
   const location = useLocation();
-
-  // Start at the top whenever the app loads or is refreshed.
-  useEffect(() => {
-    scrollToTop();
-  }, []);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
