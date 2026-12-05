@@ -12,7 +12,7 @@ const certPath = path.resolve(__dirname, '../certs/localhost-cert.pem')
 const hasLocalCerts = fs.existsSync(keyPath) && fs.existsSync(certPath)
 const apiTarget = hasLocalCerts ? 'https://localhost:5000' : 'http://localhost:5000'
 
-const siteUrl = (process.env.VITE_SITE_URL || 'https://chaibean.vercel.app').trim().replace(/\/+$/, '')
+const siteUrl = (process.env.VITE_SITE_URL || 'https://chaibean-client.vercel.app').trim().replace(/\/+$/, '')
 
 function seoPlugin() {
   return {
