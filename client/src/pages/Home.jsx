@@ -58,8 +58,8 @@ const GLACE_DRINKS = [
     subDesc: "Small-batch ingredients over crystal-clear ice. Refreshing, smooth and handcrafted to order.",
     defaultPrice: 550,
     accentGlow: "rgba(229, 179, 88, 0.22)",
-    image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=900&h=900&crop=center&q=85",
-    thumb: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=300&h=300&crop=center&q=80",
+    image: "https://i.pinimg.com/736x/95/f7/d5/95f7d54d943bf954659992eeb0e87090.jpg",
+    thumb: "https://i.pinimg.com/736x/95/f7/d5/95f7d54d943bf954659992eeb0e87090.jpg",
   },
   {
     id: "dark-mocha",
