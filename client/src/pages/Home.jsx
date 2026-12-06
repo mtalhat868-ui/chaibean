@@ -339,86 +339,237 @@ export default function Home() {
   return (
     <div className="relative w-full overflow-hidden transition-colors duration-300">
       {/* ========================================================================================= */}
-      {/* SECTION 1: HERO PRODUCT SHOWCASE                                                          */}
+      {/* SECTION 1: HERO PRODUCT SHOWCASE (stacked on mobile/tablet, three columns on xl+)         */}
       {/* ========================================================================================= */}
-      <section className="relative flex min-h-[85vh] w-full items-center overflow-hidden px-4 pt-32 pb-16 sm:px-6 sm:pt-36 sm:pb-24 lg:px-8">
+      <section className="relative flex min-h-[92vh] w-full items-center overflow-hidden px-4 pt-32 pb-14 sm:px-10 sm:pt-36 xl:px-16">
         {/* Ambient Subtle Radial Glow */}
         <div
           className="pointer-events-none absolute inset-0 transition-all duration-700"
           style={{
-            background: `radial-gradient(circle at 60% 45%, ${activeDrink.accentGlow}, transparent 65%)`,
+            background: `radial-gradient(circle at 50% 50%, ${activeDrink.accentGlow}, transparent 65%)`,
           }}
         />
 
-        {/* Subtle Floating Beans (max 3) */}
+        {/* Giant Watermark Typography (strictly background) */}
+        <div className="pointer-events-none absolute inset-x-0 top-1/2 z-0 -translate-y-1/2 select-none overflow-hidden text-center">
+          <AnimatePresence mode="wait">
+            <motion.h2
+              key={activeDrink.id}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -30 }}
+              transition={{ duration: 0.6 }}
+              className="font-display text-[14vw] font-bold uppercase tracking-wider whitespace-nowrap text-amber-950/[0.04] sm:text-[11vw] dark:text-white/[0.05]"
+            >
+              {activeDrink.watermark}
+            </motion.h2>
+          </AnimatePresence>
+        </div>
+
+        {/* Floating beans: strictly background (z-0), peripheral coordinates only */}
         <div className="pointer-events-none absolute inset-0 z-0 select-none overflow-hidden">
+          {/* Top-Left Outer Gutter */}
           <FloatingBean
-            className="animate-float-gentle absolute left-6 top-24 scale-90 opacity-25"
-            blur="blur-[2px]"
+            className="animate-float-gentle absolute left-3 top-8 scale-100 opacity-70"
+            blur="blur-[1px]"
             rotation={-25}
           />
           <FloatingBean
-            className="animate-float-slow absolute right-10 top-20 scale-95 opacity-25"
+            className="animate-float-slow absolute left-8 top-32 scale-90 opacity-60"
+            blur="blur-[2px]"
+            rotation={15}
+          />
+          {/* Bottom-Left Far Edge */}
+          <FloatingBean
+            className="animate-float-reverse absolute -left-4 bottom-12 scale-[1.2] opacity-65"
+            blur="blur-[2.5px]"
+            rotation={40}
+          />
+          <FloatingBean
+            className="animate-float-gentle absolute left-14 bottom-4 scale-[0.8] opacity-50"
+            blur="blur-[1.5px]"
+            rotation={-10}
+          />
+          {/* Top-Right Safe Zone */}
+          <FloatingBean
+            className="animate-float-slow absolute right-6 top-8 scale-110 opacity-75"
+            blur="blur-[1px]"
+            rotation={-35}
+          />
+          <FloatingBean
+            className="animate-float-reverse absolute right-14 top-28 scale-[0.85] opacity-55"
+            blur="blur-[2px]"
+            rotation={25}
+          />
+          {/* Bottom-Right Far Edge */}
+          <FloatingBean
+            className="animate-float-gentle absolute right-4 bottom-12 scale-125 opacity-70"
             blur="blur-[2px]"
             rotation={20}
           />
           <FloatingBean
-            className="animate-float-reverse absolute left-1/3 bottom-10 scale-75 opacity-20"
-            blur="blur-[2.5px]"
-            rotation={40}
+            className="animate-float-slow absolute right-16 bottom-4 scale-90 opacity-50"
+            blur="blur-[1.5px]"
+            rotation={-15}
+          />
+          {/* Distant Background Beans Far Behind Center Stage */}
+          <FloatingBean
+            className="animate-float-reverse absolute left-[45%] top-10 scale-[0.8] opacity-25"
+            blur="blur-[3px]"
+            rotation={60}
+          />
+          <FloatingBean
+            className="animate-float-slow absolute left-[55%] bottom-10 scale-75 opacity-20"
+            blur="blur-[3px]"
+            rotation={-45}
           />
         </div>
 
-        {/* Hero stage */}
-        <div className="relative z-20 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Left Column: Eyebrow, Headline, One Sentence, Two CTAs & Compact Drink Selector */}
-          <div className="min-w-0 text-center lg:col-span-6 lg:text-left">
+        {/* Hero stage: strictly foreground (z-20) */}
+        <div className="relative z-20 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 xl:grid-cols-12 xl:gap-12">
+          {/* Left Column: Title, Description, Price & Order Button */}
+          <div className="min-w-0 text-center xl:col-span-4 xl:text-left">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeDrink.id}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -12 }}
-                transition={{ duration: 0.3 }}
+                initial={prefersReducedMotion ? false : { opacity: 0, x: -25 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, x: 25 }}
+                transition={{ duration: 0.4 }}
               >
-                <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-border-soft bg-card-elevated px-3.5 py-1 text-xs font-bold uppercase tracking-[0.22em] text-brand">
-                  <Sparkles className="h-3.5 w-3.5" />
+                <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-amber-900/15 bg-amber-100/60 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.22em] text-amber-900 dark:border-white/10 dark:bg-white/[0.05] dark:text-brand">
+                  <Sparkles className="h-3 w-3" />
                   <span>Artisan Roastery · Slow Chai</span>
                 </div>
-
-                <h1 className="font-display text-4xl font-semibold leading-[1.1] tracking-tight text-ink sm:text-6xl">
+                <h1 className="font-display text-3xl font-semibold leading-[1.15] text-ink sm:text-5xl 2xl:text-6xl dark:text-ink">
                   {activeDrink.title}
                 </h1>
 
-                <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-ink-muted lg:mx-0">
+                <p className="mx-auto mt-5 max-w-md text-sm leading-relaxed text-ink-muted sm:text-base xl:mx-0 dark:text-ink-muted">
                   {activeDrink.desc}
+                </p>
+
+                {/* Price tag synchronized with MongoDB */}
+                <div className="mt-5 flex items-center justify-center gap-2.5 xl:justify-start">
+                  <span className="text-xs font-bold uppercase tracking-wider text-ink-muted dark:text-ink-muted">
+                    Live Price:
+                  </span>
+                  <span className="font-display text-2xl font-bold text-amber-700 dark:text-brand">
+                    Rs {getDrinkPrice(activeDrink)}
+                  </span>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 xl:justify-start">
+                  <button
+                    type="button"
+                    onClick={() => handleOrderDrink(activeDrink)}
+                    className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-800 to-amber-950 px-7 py-3 text-sm font-semibold text-white shadow-lg shadow-amber-950/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.98] dark:from-[#C8956A] dark:to-[#A77545] dark:text-espresso-deep dark:shadow-black/40"
+                  >
+                    <span>Order Now</span>
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </button>
+
+                  <a
+                    href="#menu-section"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-amber-900/20 bg-white/60 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-amber-900 backdrop-blur-xs transition-all hover:border-amber-800/40 hover:bg-white dark:border-white/15 dark:bg-white/[0.04] dark:text-brand dark:hover:bg-white/[0.08]"
+                  >
+                    Explore Menu ↓
+                  </a>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* Center Column: Square product showcase with hover overlay */}
+          <div className="relative flex min-w-0 items-center justify-center xl:col-span-4">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeDrink.id}
+                initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.95, y: 15 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.95, y: -15 }}
+                transition={{ type: "spring", stiffness: 280, damping: 26 }}
+                className="group relative z-20 aspect-[4/5] sm:aspect-square w-full max-w-[300px] cursor-pointer overflow-hidden rounded-[2.25rem] sm:rounded-[2.5rem] border border-amber-900/15 shadow-2xl transition-colors duration-300 hover:border-amber-700 sm:max-w-[380px] md:max-w-[420px] xl:max-w-full dark:border-white/[0.08] dark:hover:border-gold"
+                onClick={() => handleOrderDrink(activeDrink)}
+                title="Click to order this handcrafted drink"
+              >
+                {/* Ambient soft glow behind cup */}
+                <div
+                  style={{ background: activeDrink.accentGlow }}
+                  className="pointer-events-none absolute inset-0 z-[1] m-auto h-60 w-60 rounded-full opacity-75 blur-3xl"
+                />
+
+                {/* Product image: fills the square edge-to-edge */}
+                <img
+                  src={activeDrink.image}
+                  alt={activeDrink.title}
+                  width={420}
+                  height={420}
+                  fetchPriority="high"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  onError={(e) => handleImageFallback(e, `${activeDrink.title} ${activeDrink.category}`)}
+                  className="absolute inset-0 z-[2] h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-110"
+                />
+
+                {/* Hover overlay */}
+                <div className="absolute inset-0 z-[3] flex flex-col items-center justify-center gap-2.5 bg-gradient-to-t from-black/85 via-black/50 to-black/25 p-6 text-center opacity-0 backdrop-blur-[3px] transition-opacity duration-300 group-hover:opacity-100">
+                  <span className="text-xs font-bold uppercase tracking-[0.25em] text-gold">
+                    {activeDrink.category}
+                  </span>
+                  <h4 className="font-display text-xl font-bold text-white">
+                    {activeDrink.title}
+                  </h4>
+                  <span className="font-display text-lg font-bold text-gold">
+                    Rs {getDrinkPrice(activeDrink)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleOrderDrink(activeDrink);
+                    }}
+                    className="mt-1 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-700 via-amber-600 to-amber-800 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-xl shadow-amber-950/40 transition-transform duration-200 hover:scale-105 active:scale-95 dark:from-gold dark:to-caramel dark:text-espresso"
+                  >
+                    <UtensilsCrossed className="h-4 w-4" />
+                    <span>Order This Brew</span>
+                  </button>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* Right Column: Subtitle, secondary description & 4-card selector */}
+          <div className="flex min-w-0 flex-col items-center text-center xl:col-span-4 xl:items-end xl:text-right">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeDrink.id}
+                initial={prefersReducedMotion ? false : { opacity: 0, x: 25 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, x: -25 }}
+                transition={{ duration: 0.4 }}
+                className="max-w-md"
+              >
+                <h3 className="font-display text-2xl italic text-ink sm:text-3xl dark:text-ink">
+                  {activeDrink.subTitle}
+                </h3>
+
+                <p className="mt-3 text-xs leading-relaxed text-ink-muted sm:text-sm dark:text-ink-muted">
+                  {activeDrink.subDesc}
                 </p>
               </motion.div>
             </AnimatePresence>
 
-            {/* Two Clear Action Buttons */}
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-4 lg:justify-start">
-              <Link
-                to="/booking?tab=takeaway"
-                className="group inline-flex min-h-[44px] items-center gap-2 rounded-full bg-linear-to-r from-amber-800 to-amber-950 px-7 py-3 text-sm font-semibold text-white shadow-lg shadow-amber-950/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.98] dark:from-[#C8956A] dark:to-[#A77545] dark:text-espresso-deep dark:shadow-black/40"
-              >
-                <span>Order Now</span>
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </Link>
-
-              <Link
-                to="/booking"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border-soft bg-card px-6 py-3 text-sm font-semibold text-ink transition-all hover:border-brand/50 hover:bg-card-elevated"
-              >
-                Book a Table
-              </Link>
-            </div>
-
-            {/* Compact 4-Drink Selector */}
+            {/* ------------------------------------------------------------------------------- */}
+            {/* 4-product selector: equal square cells in a grid that always fits its column.   */}
+            {/* The selected card is highlighted (border, glow, lift) and never scaled, so it   */}
+            {/* cannot cover its neighbours or the showcase image.                              */}
+            {/* ------------------------------------------------------------------------------- */}
             <div
               role="group"
-              aria-label="Choose a signature drink"
-              className="mx-auto mt-8 grid w-full max-w-xs grid-cols-4 gap-3 sm:max-w-sm lg:mx-0"
+              aria-label="Choose a drink"
+              className="mt-8 grid w-full max-w-sm grid-cols-4 gap-3 sm:max-w-md sm:gap-4"
             >
               {GLACE_DRINKS.map((drink, idx) => {
                 const isSelected = idx === activeDrinkIndex;
@@ -427,12 +578,14 @@ export default function Home() {
                     key={drink.id}
                     type="button"
                     onClick={() => setActiveDrinkIndex(idx)}
+                    onMouseEnter={() => setActiveDrinkIndex(idx)}
+                    onFocus={() => setActiveDrinkIndex(idx)}
                     aria-label={`Select ${drink.title}`}
                     aria-pressed={isSelected}
-                    className={`group relative aspect-square w-full overflow-hidden rounded-2xl border-2 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                    className={`group relative aspect-square w-full overflow-hidden rounded-2xl border-2 transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 ${
                       isSelected
-                        ? "-translate-y-1 border-brand shadow-md"
-                        : "border-transparent opacity-75 hover:opacity-100"
+                        ? "-translate-y-1 border-amber-700 shadow-[0_8px_24px_rgba(180,100,30,0.3)] dark:border-gold dark:shadow-[0_0_22px_rgba(212,162,74,0.4)]"
+                        : "border-transparent opacity-75 hover:-translate-y-0.5 hover:border-amber-600/60 hover:opacity-100 dark:hover:border-white/30"
                     }`}
                   >
                     <img
@@ -440,50 +593,56 @@ export default function Home() {
                       alt={drink.title}
                       width={120}
                       height={120}
+                      loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
                       onError={(e) => handleImageFallback(e, `${drink.title} ${drink.category}`)}
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                    />
+                    <div
+                      className={`pointer-events-none absolute inset-0 bg-black transition-opacity duration-300 ${
+                        isSelected ? "opacity-0" : "opacity-20 group-hover:opacity-0"
+                      }`}
                     />
                   </button>
                 );
               })}
             </div>
-          </div>
 
-          {/* Right Column: One Strong Product Image */}
-          <div className="relative flex min-w-0 items-center justify-center lg:col-span-6">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeDrink.id}
-                initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.35 }}
-                className="group relative z-20 aspect-square w-full max-w-[340px] cursor-pointer overflow-hidden rounded-2xl border border-border-soft shadow-2xl sm:max-w-[440px]"
-                onClick={() => handleOrderDrink(activeDrink)}
+            {/* Minimalist Social Icons */}
+            <div className="mt-8 flex items-center gap-4 text-xs text-ink-muted dark:text-ink-muted">
+              <a
+                href="https://instagram.com"
+                target="_blank"
+                rel="noreferrer"
+                className="transition-colors hover:text-amber-800 dark:hover:text-gold"
+                aria-label="Instagram"
               >
-                <img
-                  src={activeDrink.image}
-                  alt={activeDrink.title}
-                  width={440}
-                  height={440}
-                  fetchPriority="high"
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                  onError={(e) => handleImageFallback(e, `${activeDrink.title} ${activeDrink.category}`)}
-                  className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
-                />
-                <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-linear-to-t from-black/80 via-black/40 to-transparent p-5 text-white">
-                  <span className="text-xs font-bold uppercase tracking-wider text-amber-200">
-                    {activeDrink.category}
-                  </span>
-                  <span className="font-display text-lg font-bold">
-                    Rs {getDrinkPrice(activeDrink)}
-                  </span>
-                </div>
-              </motion.div>
-            </AnimatePresence>
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                  <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                </svg>
+              </a>
+              <a
+                href="https://pinterest.com"
+                target="_blank"
+                rel="noreferrer"
+                className="text-sm font-bold transition-colors hover:text-amber-800 dark:hover:text-gold"
+                aria-label="Pinterest"
+              >
+                P
+              </a>
+            </div>
           </div>
         </div>
       </section>
