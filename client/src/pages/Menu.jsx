@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { motion, AnimatePresence } from "motion/react";
 import { Search, Sparkles, Coffee, Leaf, X, RefreshCw, AlertCircle } from "lucide-react";
 import MenuCard from "../components/MenuCard";
 import Container from "../components/ui/Container";
 import Card from "../components/ui/Card";
 import { apiRequest } from "../lib/apiClient";
+import { handleImageFallback, getFallbackImage } from "../lib/imagePlaceholders";
+import { resolveMediaUrl } from "../lib/mediaUrl";
 import { usePageMeta } from "../lib/usePageMeta";
 
 const CATEGORIES = ["All", "Coffee", "Chai", "Cold Drinks", "Snacks"];
@@ -30,6 +33,7 @@ export default function Menu() {
   const [searchQuery, setSearchQuery] = useState("");
   const [status, setStatus] = useState("loading");
   const [errorMessage, setErrorMessage] = useState("");
+  const [selectedItem, setSelectedItem] = useState(null);
 
   const loadMenu = useCallback(async () => {
     setStatus("loading");
@@ -230,7 +234,12 @@ export default function Menu() {
         {status === "ready" && visible.length > 0 && (
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {visible.map((item, index) => (
-              <MenuCard key={item._id || item.name} item={item} index={index} />
+              <MenuCard
+                key={item._id || item.name}
+                item={item}
+                index={index}
+                onShowNotes={setSelectedItem}
+              />
             ))}
           </div>
         )}
@@ -273,6 +282,91 @@ export default function Menu() {
           </div>
         </div>
       </Container>
+
+      {/* Recipe & Notes Modal */}
+      <AnimatePresence>
+        {selectedItem && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 10 }}
+              className="relative w-full max-w-md overflow-hidden rounded-3xl border border-amber-900/20 bg-white p-6 shadow-2xl dark:border-gold/40 dark:bg-card"
+            >
+              <button
+                type="button"
+                onClick={() => setSelectedItem(null)}
+                aria-label="Close"
+                className="absolute right-4 top-4 rounded-full p-1 text-ink-muted hover:bg-stone-100 hover:text-ink dark:hover:bg-white/10 dark:hover:text-cream"
+              >
+                <X className="h-5 w-5" />
+              </button>
+
+              <div className="flex items-center gap-3">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-900 dark:bg-card-elevated dark:text-brand">
+                  {(selectedItem.category || "").toLowerCase() === "chai" ? (
+                    <Leaf className="h-6 w-6" />
+                  ) : (
+                    <Coffee className="h-6 w-6" />
+                  )}
+                </div>
+                <div>
+                  <h3 className="font-display text-xl font-bold text-ink">
+                    {selectedItem.name}
+                  </h3>
+                  <span className="text-xs font-semibold text-amber-800 dark:text-brand">
+                    Rs {Number(selectedItem.discountedPrice > 0 ? selectedItem.discountedPrice : selectedItem.price)} · {selectedItem.category}
+                  </span>
+                </div>
+              </div>
+
+              <div className="mt-4 aspect-[16/9] w-full overflow-hidden rounded-2xl">
+                <img
+                  src={selectedItem.image ? resolveMediaUrl(selectedItem.image) : getFallbackImage(selectedItem.name || selectedItem.category)}
+                  alt={selectedItem.name}
+                  width={480}
+                  height={270}
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  onError={(e) => handleImageFallback(e, `${selectedItem.name} ${selectedItem.category}`)}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+
+              <div className="mt-4 space-y-3 text-xs leading-relaxed text-ink-muted">
+                {selectedItem.description && (
+                  <p>
+                    <strong className="text-ink">Description:</strong> {selectedItem.description}
+                  </p>
+                )}
+                <p>
+                  <strong className="text-ink">Recipe Notes:</strong>{" "}
+                  {selectedItem.notes || selectedItem.description || "Artisanal recipe prepared fresh on order."}
+                </p>
+              </div>
+
+              <div className="mt-6 flex gap-2">
+                <Link
+                  to="/booking"
+                  state={{ prefillNote: `Table order for: ${selectedItem.name} (Rs ${Number(selectedItem.discountedPrice > 0 ? selectedItem.discountedPrice : selectedItem.price)})` }}
+                  onClick={() => setSelectedItem(null)}
+                  className="flex-1 rounded-full bg-linear-to-r from-amber-700 to-amber-900 py-2.5 text-center text-xs font-bold text-white shadow hover:from-amber-800 hover:to-amber-950 dark:from-gold dark:to-caramel dark:text-espresso"
+                >
+                  Order This Item
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setSelectedItem(null)}
+                  className="rounded-full border border-stone-300 px-5 py-2.5 text-xs font-semibold text-ink-muted hover:bg-stone-100 dark:border-white/20 dark:text-ink dark:hover:bg-white/10"
+                >
+                  Close
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

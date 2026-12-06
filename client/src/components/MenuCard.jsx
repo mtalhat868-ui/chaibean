@@ -1,10 +1,9 @@
+import { useState } from "react";
 import { motion } from "motion/react";
-import { Coffee, Leaf, UtensilsCrossed, Percent, ShoppingBag } from "lucide-react";
+import { Coffee, Leaf, UtensilsCrossed, Percent, Info, Heart } from "lucide-react";
 import { Link } from "react-router-dom";
 import { handleImageFallback, getFallbackImage } from "../lib/imagePlaceholders";
 import { resolveMediaUrl } from "../lib/mediaUrl";
-import { addToCart } from "../lib/cartStorage";
-import { showToast } from "../lib/toast";
 
 // Reliable high-res product photos mapped by product name
 const PRODUCT_IMAGE_FALLBACKS = {
@@ -50,12 +49,44 @@ function getProductImage(item) {
   return CATEGORY_FALLBACKS[catKey] || getFallbackImage(item?.name || item?.category);
 }
 
-export default function MenuCard({ item, index = 0, onOrder }) {
+const FAVORITES_KEY = "chaibean-favorites";
+
+function readFavorite(id) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]");
+    return Array.isArray(saved) && saved.includes(id);
+  } catch {
+    return false;
+  }
+}
+
+function writeFavorite(id, nextLiked) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]");
+    const list = Array.isArray(saved) ? saved : [];
+    const updated = nextLiked
+      ? Array.from(new Set([...list, id]))
+      : list.filter((entry) => entry !== id);
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify(updated));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export default function MenuCard({ item, index = 0, onOrder, onShowNotes }) {
+  const itemId = String(item._id || item.name);
+  const [liked, setLiked] = useState(() => readFavorite(itemId));
   const imageUrl = getProductImage(item);
   const isChai = (item.category || "").toLowerCase() === "chai";
   const isAvailable = item.isAvailable !== false;
   const hasDiscount = Number(item.discountPercentage) > 0 && Number(item.discountedPrice) > 0;
   const displayPrice = hasDiscount ? item.discountedPrice : item.price;
+
+  const toggleFavorite = () => {
+    const next = !liked;
+    setLiked(next);
+    writeFavorite(itemId, next);
+  };
 
   return (
     <motion.article
@@ -157,30 +188,30 @@ export default function MenuCard({ item, index = 0, onOrder }) {
           </p>
         )}
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border-soft pt-3">
+        <div className="mt-4 flex items-center justify-between gap-2 border-t border-border-soft pt-3">
           {isAvailable ? (
             <>
               <button
                 type="button"
-                onClick={() => {
-                  if (onOrder) {
-                    onOrder(item);
-                    return;
-                  }
-                  addToCart(item._id || item.name, 1);
-                  showToast(`Added ${item.name} to takeaway cart`, "success");
-                }}
-                className="inline-flex items-center gap-1.5 rounded-full bg-linear-to-r from-amber-700 to-amber-900 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 dark:from-gold dark:to-caramel dark:text-espresso"
+                onClick={() => onShowNotes?.(item)}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-amber-800 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:text-brand"
               >
-                <ShoppingBag className="h-3.5 w-3.5" />
-                <span>Add to cart</span>
+                <Info className="h-3.5 w-3.5" />
+                <span>Recipe &amp; notes</span>
               </button>
-              <Link
-                to="/booking?tab=takeaway"
-                className="rounded-full px-2.5 py-1 text-xs font-bold text-brand transition-colors hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              <button
+                type="button"
+                onClick={toggleFavorite}
+                aria-label={liked ? `Remove ${item.name} from favorites` : `Save ${item.name} to favorites`}
+                aria-pressed={liked}
+                className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                  liked
+                    ? "border-rose-500/40 bg-rose-500/10 text-rose-500"
+                    : "border-border-soft bg-card-elevated text-ink-muted hover:border-rose-500/40 hover:text-rose-500"
+                }`}
               >
-                Order Takeaway →
-              </Link>
+                <Heart className={`h-4 w-4 transition-transform duration-200 ${liked ? "fill-rose-500 scale-110" : ""}`} />
+              </button>
             </>
           ) : (
             <>
