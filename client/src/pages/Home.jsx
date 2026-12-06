@@ -58,9 +58,8 @@ const GLACE_DRINKS = [
     subDesc: "Small-batch ingredients over crystal-clear ice. Refreshing, smooth and handcrafted to order.",
     defaultPrice: 550,
     accentGlow: "rgba(229, 179, 88, 0.22)",
-    fitContain: true,
-    image: "https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=900&q=85",
-    thumb: "https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=300&h=300&crop=center&q=80",
+    image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=900&h=900&crop=center&q=85",
+    thumb: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=300&h=300&crop=center&q=80",
   },
   {
     id: "dark-mocha",
@@ -458,7 +457,7 @@ export default function Home() {
                   {activeDrink.title}
                 </h1>
 
-                <p className="mx-auto mt-3 max-w-md text-center text-[13px] leading-relaxed text-ink-muted sm:text-[13.5px] xl:mx-0 dark:text-ink-muted">
+                <p className="mx-auto mt-3 max-w-md text-center text-[13px] leading-relaxed text-ink-muted sm:text-[13.5px] xl:mx-0 xl:text-left dark:text-ink-muted">
                   <span className="block">{activeDrink.descLine1}</span>
                   <span className="mt-0.5 block">{activeDrink.descLine2}</span>
                   <span className="mt-0.5 block">{activeDrink.descLine3}</span>
@@ -515,17 +514,7 @@ export default function Home() {
                   className="pointer-events-none absolute inset-0 z-[1] m-auto h-60 w-60 rounded-full opacity-75 blur-3xl"
                 />
 
-                {activeDrink.fitContain && (
-                  <img
-                    src={activeDrink.image}
-                    alt=""
-                    aria-hidden="true"
-                    referrerPolicy="no-referrer"
-                    className="pointer-events-none absolute inset-0 z-[1] h-full w-full scale-110 object-cover opacity-55 blur-xl"
-                  />
-                )}
-
-                {/* Product image: fills the square edge-to-edge (or full glass for tall portrait shots) */}
+                {/* Product image: fills the square edge-to-edge */}
                 <img
                   src={activeDrink.image}
                   alt={activeDrink.title}
@@ -535,11 +524,7 @@ export default function Home() {
                   decoding="async"
                   referrerPolicy="no-referrer"
                   onError={(e) => handleImageFallback(e, `${activeDrink.title} ${activeDrink.category}`)}
-                  className={`absolute inset-0 z-[2] h-full w-full object-center transition-transform duration-500 ${
-                    activeDrink.fitContain
-                      ? "object-contain p-2 group-hover:scale-105"
-                      : "object-cover group-hover:scale-110"
-                  }`}
+                  className="absolute inset-0 z-[2] h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-110"
                 />
 
                 {/* Hover overlay */}
