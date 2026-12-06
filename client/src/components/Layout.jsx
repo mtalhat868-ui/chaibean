@@ -52,7 +52,7 @@ export default function Layout() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAF6F0] text-[#2B1810] dark:bg-[#0D0905] dark:text-[#EDE8DF]">
+    <div className="flex min-h-screen flex-col bg-base text-ink">
       <Navbar dark={dark} toggleDark={toggleDark} />
       <main className="flex-1">
         <Outlet />

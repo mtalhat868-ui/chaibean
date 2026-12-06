@@ -267,7 +267,7 @@ export default function ChangePasswordModal({
 
               {/* Password Strength Indicator & Live Hints */}
               {newPassword && (
-                <div className="mt-2 space-y-1.5 rounded-xl border border-black/5 dark:border-white/5 bg-black/5 dark:bg-white/5 p-2.5 text-[11px]">
+                <div className="mt-2 space-y-1.5 rounded-xl border border-black/5 dark:border-white/5 bg-black/5 dark:bg-white/5 p-2.5 text-xs">
                   <div className="flex items-center justify-between font-semibold">
                     <span className="opacity-75">Password Strength:</span>
                     <span
@@ -351,7 +351,7 @@ export default function ChangePasswordModal({
 
               {confirmPassword && (
                 <p
-                  className={`mt-1 text-[11px] font-medium ${
+                  className={`mt-1 text-xs font-medium ${
                     passwordsMatch ? "text-emerald-500" : "text-rose-500"
                   }`}
                 >

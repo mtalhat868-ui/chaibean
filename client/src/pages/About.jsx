@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import Button from "../components/ui/Button";
+import Container from "../components/ui/Container";
 import { handleImageFallback } from "../lib/imagePlaceholders";
 import { usePageMeta } from "../lib/usePageMeta";
 
@@ -70,18 +71,18 @@ export default function About() {
   });
   return (
     <article className="w-full overflow-hidden pb-20 pt-28 sm:pt-32">
-      <section className="mx-auto grid w-full max-w-6xl items-end gap-10 px-6 sm:px-10 lg:grid-cols-12 lg:gap-8">
+      <Container as="section" className="grid items-end gap-10 lg:grid-cols-12 lg:gap-8">
         <motion.div className="lg:col-span-5" {...reveal(0)}>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-stone-500 dark:text-[#9A8878]">
+          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-ink-muted">
             ChaiBean · since the first kettle
           </p>
-          <h1 className="mt-4 font-display text-4xl font-semibold leading-[0.95] tracking-tight text-stone-900 sm:text-6xl lg:text-7xl dark:text-[#EDE8DF]">
+          <h1 className="mt-4 font-display text-4xl font-semibold leading-[0.95] tracking-tight text-ink sm:text-6xl">
             Our
-            <span className="block italic font-medium text-stone-700 dark:text-[#C4B4A4]">
+            <span className="block italic font-medium text-ink-muted">
               Story
             </span>
           </h1>
-          <p className="mt-6 max-w-md text-base leading-relaxed text-stone-600 dark:text-[#9A8878]">
+          <p className="mt-6 max-w-md text-base leading-relaxed text-ink-muted">
             One counter for two rituals. A slow pot of chai on the left, a
             careful espresso on the right, and a room that lets you stay.
           </p>
@@ -97,17 +98,17 @@ export default function About() {
             loading="lazy"
             referrerPolicy="no-referrer"
             onError={(e) => handleImageFallback(e, "sanctuary interior")}
-            className="h-[340px] w-full rounded-[1.75rem] object-cover sm:h-[440px]"
+            className="h-[340px] w-full rounded-2xl object-cover sm:h-[440px]"
           />
-          <figcaption className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-4 rounded-2xl bg-[#1C1510]/75 px-4 py-3 text-cream backdrop-blur-sm sm:bottom-5 sm:left-5 sm:right-auto sm:max-w-xs">
+          <figcaption className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-4 rounded-2xl bg-espresso/80 px-4 py-3 text-cream backdrop-blur-sm sm:bottom-5 sm:left-5 sm:right-auto sm:max-w-xs">
             <span className="text-sm leading-snug">
               Morning light on the oak tables, before the first rush.
             </span>
           </figcaption>
         </motion.figure>
-      </section>
+      </Container>
 
-      <section className="mx-auto mt-16 grid w-full max-w-6xl gap-12 px-6 sm:mt-24 sm:px-10 lg:grid-cols-12 lg:items-center">
+      <Container as="section" className="grid gap-12 py-16 sm:py-24 lg:grid-cols-12 lg:items-center">
         <motion.div className="relative lg:col-span-5" {...reveal(0)}>
           <img
             src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=1000&q=80"
@@ -115,7 +116,7 @@ export default function About() {
             loading="lazy"
             referrerPolicy="no-referrer"
             onError={(e) => handleImageFallback(e, "coffee beans roast")}
-            className="h-[340px] w-[88%] rounded-[1.75rem] object-cover sm:h-[480px] lg:h-[520px]"
+            className="h-[340px] w-[88%] rounded-2xl object-cover sm:h-[480px] lg:h-[520px]"
           />
           <img
             src="https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=700&q=80"
@@ -123,15 +124,15 @@ export default function About() {
             loading="lazy"
             referrerPolicy="no-referrer"
             onError={(e) => handleImageFallback(e, "espresso pour")}
-            className="absolute bottom-4 right-0 h-32 w-28 rounded-2xl border-4 border-[#FAF6F0] object-cover shadow-xl dark:border-[#0D0905] sm:bottom-6 sm:h-48 sm:w-40"
+            className="absolute bottom-4 right-0 h-32 w-28 rounded-2xl border-4 border-base object-cover shadow-xl sm:bottom-6 sm:h-48 sm:w-40"
           />
         </motion.div>
 
         <motion.div className="lg:col-span-6 lg:col-start-7" {...reveal(0.1)}>
-          <p className="font-display text-2xl italic leading-snug text-stone-800 sm:text-3xl dark:text-[#EDE8DF]">
+          <p className="font-display text-2xl italic leading-snug text-ink sm:text-3xl">
             “We kept the menu short so every cup could be made the long way.”
           </p>
-          <div className="mt-6 space-y-4 text-sm leading-relaxed text-stone-600 sm:text-base dark:text-[#9A8878]">
+          <div className="mt-6 space-y-4 text-base leading-relaxed text-ink-muted">
             <p>
               ChaiBean began with a roadside doodh patti and a better espresso
               than the one down the street. Both stayed. The board is still
@@ -144,32 +145,32 @@ export default function About() {
               like cardamom, not like a timer going off.
             </p>
           </div>
-          <dl className="mt-8 grid grid-cols-3 gap-2.5 sm:gap-4 border-t border-stone-300/80 pt-6 dark:border-white/10">
+          <dl className="mt-8 grid grid-cols-3 gap-2.5 sm:gap-4 border-t border-border-soft pt-6">
             {[
               ["12", "cups on the board"],
               ["9 bar", "espresso, every shot"],
               ["11pm", "last kettle of the day"],
             ].map(([value, label]) => (
               <div key={label}>
-                <dt className="font-display text-xl sm:text-2xl text-stone-900 dark:text-[#EDE8DF]">
+                <dt className="font-display text-xl sm:text-2xl text-ink">
                   {value}
                 </dt>
-                <dd className="mt-1 text-xs leading-snug text-stone-500 dark:text-[#9A8878]">
+                <dd className="mt-1 text-xs leading-snug text-ink-muted">
                   {label}
                 </dd>
               </div>
             ))}
           </dl>
         </motion.div>
-      </section>
+      </Container>
 
-      <section className="mx-auto mt-20 w-full max-w-6xl px-6 sm:mt-28 sm:px-10">
+      <Container as="section" className="py-16 sm:py-24">
         <motion.div className="flex items-end justify-between gap-6" {...reveal(0)}>
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-stone-500 dark:text-[#9A8878]">
+            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-ink-muted">
               How a cup is made
             </p>
-            <h2 className="mt-2 font-display text-3xl text-stone-900 sm:text-4xl dark:text-[#EDE8DF]">
+            <h2 className="mt-2 font-display text-3xl text-ink sm:text-4xl">
               Three quiet steps
             </h2>
           </div>
@@ -182,7 +183,7 @@ export default function About() {
               className="group"
               {...reveal(index * 0.08)}
             >
-              <div className="overflow-hidden rounded-[1.5rem]">
+              <div className="overflow-hidden rounded-2xl">
                 <img
                   src={chapter.image}
                   alt={chapter.alt}
@@ -192,26 +193,26 @@ export default function About() {
                   className="h-56 w-full object-cover transition duration-700 group-hover:scale-[1.04] sm:h-64"
                 />
               </div>
-              <p className="mt-4 text-[11px] font-semibold tracking-[0.22em] text-stone-400 dark:text-[#7A6A5A]">
+              <p className="mt-4 text-xs font-semibold tracking-[0.22em] text-ink-muted">
                 {chapter.index}
               </p>
-              <h3 className="mt-1 font-display text-2xl text-stone-900 dark:text-[#EDE8DF]">
+              <h3 className="mt-1 font-display text-2xl text-ink">
                 {chapter.title}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-[#9A8878]">
+              <p className="mt-2 text-sm leading-relaxed text-ink-muted">
                 {chapter.text}
               </p>
             </motion.article>
           ))}
         </div>
-      </section>
+      </Container>
 
-      <section className="mx-auto mt-20 w-full max-w-6xl px-6 sm:mt-28 sm:px-10">
+      <Container as="section" className="py-16 sm:py-24">
         <div className="grid gap-4 sm:grid-cols-3">
           {frames.map((frame, index) => (
             <motion.figure
               key={frame.label}
-              className={`group relative overflow-hidden rounded-[1.5rem] ${frame.className}`}
+              className={`group relative overflow-hidden rounded-2xl ${frame.className}`}
               {...reveal(index * 0.06)}
             >
               <img
@@ -222,17 +223,17 @@ export default function About() {
                 onError={(e) => handleImageFallback(e, `${frame.label} ${frame.alt}`)}
                 className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
               />
-              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1C1510]/80 to-transparent px-4 pb-4 pt-12 text-sm text-cream">
+              <figcaption className="absolute inset-x-0 bottom-0 bg-linear-to-t from-espresso/85 to-transparent px-4 pb-4 pt-12 text-sm text-cream">
                 {frame.label}
               </figcaption>
             </motion.figure>
           ))}
         </div>
-      </section>
+      </Container>
 
-      <section className="mx-auto mt-20 w-full max-w-6xl px-6 sm:mt-28 sm:px-10">
+      <Container as="section" className="py-16 sm:py-24">
         <motion.div
-          className="grid overflow-hidden rounded-[1.75rem] bg-[#1C1510] text-cream md:grid-cols-5"
+          className="grid overflow-hidden rounded-2xl bg-[#1C1510] text-cream md:grid-cols-5"
           {...reveal(0)}
         >
           <img
@@ -266,7 +267,7 @@ export default function About() {
             </div>
           </div>
         </motion.div>
-      </section>
+      </Container>
     </article>
   );
 }

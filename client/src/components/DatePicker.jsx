@@ -158,7 +158,7 @@ export default function DatePicker({
             <Calendar className="h-4 w-4" />
           </div>
           <div>
-            <span className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-cream/50">
+            <span className="block text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-cream/50">
               Date of Visit
             </span>
             <span className="block text-sm font-bold text-stone-900 dark:text-cream">
@@ -197,7 +197,7 @@ export default function DatePicker({
                   type="button"
                   onClick={() => selectDate(today)}
                   disabled={today < minKey}
-                  className="rounded-full border border-amber-900/15 bg-amber-50/60 px-2.5 py-1 text-[11px] font-semibold text-stone-800 transition hover:border-amber-600 hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gold/20 dark:bg-[#24120a] dark:text-cream/80 dark:hover:bg-gold/15"
+                  className="rounded-full border border-amber-900/15 bg-amber-50/60 px-2.5 py-1 text-xs font-semibold text-stone-800 transition hover:border-amber-600 hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gold/20 dark:bg-[#24120a] dark:text-cream/80 dark:hover:bg-gold/15"
                 >
                   Today
                 </button>
@@ -205,7 +205,7 @@ export default function DatePicker({
                   type="button"
                   onClick={() => selectDate(tomorrow)}
                   disabled={tomorrow < minKey}
-                  className="rounded-full border border-amber-900/15 bg-amber-50/60 px-2.5 py-1 text-[11px] font-semibold text-stone-800 transition hover:border-amber-600 hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gold/20 dark:bg-[#24120a] dark:text-cream/80 dark:hover:bg-gold/15"
+                  className="rounded-full border border-amber-900/15 bg-amber-50/60 px-2.5 py-1 text-xs font-semibold text-stone-800 transition hover:border-amber-600 hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gold/20 dark:bg-[#24120a] dark:text-cream/80 dark:hover:bg-gold/15"
                 >
                   Tomorrow
                 </button>
@@ -241,7 +241,7 @@ export default function DatePicker({
               {WEEKDAYS.map((name) => (
                 <span
                   key={name}
-                  className="py-1 text-[10px] font-bold uppercase tracking-wider text-stone-400 dark:text-cream/40"
+                  className="py-1 text-xs font-bold uppercase tracking-wider text-stone-400 dark:text-cream/40"
                 >
                   {name}
                 </span>

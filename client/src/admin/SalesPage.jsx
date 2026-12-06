@@ -27,8 +27,8 @@ function SalesMetricCard({ label, value, subtext, icon: Icon, accent = "bronze",
   const accentStyles = {
     bronze: {
       bar: "from-amber-700 via-stone-600 to-amber-900",
-      iconBg: "bg-amber-700/10 text-amber-800 dark:text-[#c4956a] dark:bg-[#c4956a]/15",
-      badge: "bg-amber-700/10 text-amber-800 dark:text-[#c4956a] border-amber-700/20",
+      iconBg: "bg-amber-700/10 text-amber-800 dark:text-brand dark:bg-brand/15",
+      badge: "bg-amber-700/10 text-amber-800 dark:text-brand border-amber-700/20",
     },
     emerald: {
       bar: "from-emerald-700 via-teal-600 to-emerald-900",
@@ -55,17 +55,17 @@ function SalesMetricCard({ label, value, subtext, icon: Icon, accent = "bronze",
   const style = accentStyles[accent] || accentStyles.bronze;
 
   return (
-    <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/88 dark:bg-[#16100b]/88 p-6 backdrop-blur-xl shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+    <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/88 dark:bg-card/88 p-6 backdrop-blur-xl shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
       <div className={`absolute top-0 inset-x-0 h-1 bg-linear-to-r ${style.bar}`} />
 
       <div>
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0 pr-2">
-            <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 truncate block">
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-ink-muted dark:text-stone-400 truncate block">
               {label}
             </span>
             {badge && (
-              <span className={`mt-1.5 inline-block rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${style.badge}`}>
+              <span className={`mt-1.5 inline-block rounded-full border px-2 py-0.5 text-xs font-bold uppercase tracking-wider ${style.badge}`}>
                 {badge}
               </span>
             )}
@@ -77,11 +77,11 @@ function SalesMetricCard({ label, value, subtext, icon: Icon, accent = "bronze",
         </div>
 
         <div className="mt-4">
-          <div className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-stone-900 dark:text-[#f5f0e8]">
+          <div className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-ink dark:text-ink">
             {value}
           </div>
           {subtext && (
-            <p className="mt-1.5 text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
+            <p className="mt-1.5 text-xs text-ink-muted dark:text-stone-400 leading-relaxed">
               {subtext}
             </p>
           )}
@@ -195,14 +195,14 @@ export default function SalesPage() {
         <div>
           <div className="flex items-center gap-2">
             <span className="flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-800 dark:text-[#c4956a]">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-800 dark:text-brand">
               Revenue & Financial Telemetry
             </p>
-            <span className="rounded-full bg-emerald-500/15 border border-emerald-500/25 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
+            <span className="rounded-full bg-emerald-500/15 border border-emerald-500/25 px-2 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-400">
               Live Audited
             </span>
           </div>
-          <h1 className="mt-1 font-display text-3xl sm:text-4xl font-bold tracking-tight text-stone-900 dark:text-[#f5f0e8]">
+          <h1 className="mt-1 font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink dark:text-ink">
             Sales Performance
           </h1>
           <p className="mt-1 text-xs opacity-65 leading-relaxed">
@@ -215,10 +215,10 @@ export default function SalesPage() {
             type="button"
             onClick={handleExportCsv}
             disabled={trendData.length === 0}
-            className="flex items-center gap-2 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/80 dark:bg-[#16100b]/80 px-4 py-2.5 text-xs font-semibold backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:opacity-50 shadow-sm"
+            className="flex items-center gap-2 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/80 dark:bg-card/80 px-4 py-2.5 text-xs font-semibold backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:opacity-50 shadow-sm"
             title="Export monthly sales to CSV"
           >
-            <Download className="h-3.5 w-3.5 text-amber-700 dark:text-[#c4956a]" />
+            <Download className="h-3.5 w-3.5 text-amber-700 dark:text-brand" />
             <span>Export CSV</span>
           </button>
 
@@ -226,9 +226,9 @@ export default function SalesPage() {
             type="button"
             onClick={loadSalesData}
             disabled={refreshing}
-            className="flex items-center gap-2 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/80 dark:bg-[#16100b]/80 px-4 py-2.5 text-xs font-semibold backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:opacity-50 shadow-sm"
+            className="flex items-center gap-2 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/80 dark:bg-card/80 px-4 py-2.5 text-xs font-semibold backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:opacity-50 shadow-sm"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin text-amber-700 dark:text-[#c4956a]" : ""}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin text-amber-700 dark:text-brand" : ""}`} />
             <span>{refreshing ? "Recalculating…" : "Recalculate Telemetry"}</span>
           </button>
         </div>
@@ -287,24 +287,24 @@ export default function SalesPage() {
       {/* 
         REDESIGNED INCOME & SALES TRENDS VISUALIZATION (Requirement 7)
       */}
-      <section className="rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/88 dark:bg-[#16100b]/88 p-4 sm:p-8 backdrop-blur-xl shadow-sm">
+      <section className="rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/88 dark:bg-card/88 p-4 sm:p-8 backdrop-blur-xl shadow-sm">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between pb-6 border-b border-black/5 dark:border-white/10">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-800 dark:text-[#c4956a]">
+              <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-800 dark:text-brand">
                 Visual Analytics
               </span>
-              <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
+              <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-400">
                 Live MongoDB Trend
               </span>
             </div>
-            <h2 className="mt-1 font-display text-2xl font-bold text-stone-900 dark:text-[#f5f0e8]">
+            <h2 className="mt-1 font-display text-2xl font-bold text-ink dark:text-ink">
               Overall Income & Order Trends
             </h2>
           </div>
 
           {/* Period Toggle */}
-          <div className="flex w-full sm:w-auto rounded-full border border-black/10 dark:border-white/10 p-1 text-[11px] sm:text-xs font-semibold bg-black/2 dark:bg-white/2">
+          <div className="flex w-full sm:w-auto rounded-full border border-black/10 dark:border-white/10 p-1 text-xs sm:text-xs font-semibold bg-black/2 dark:bg-white/2">
             <button
               type="button"
               onClick={() => setChartPeriod("monthly")}
@@ -343,8 +343,8 @@ export default function SalesPage() {
                 <div key={item.label} className="group relative flex flex-1 flex-col items-center gap-3">
                   <div className="relative flex h-56 w-full items-end justify-center">
                     {/* Tooltip on Hover */}
-                    <div className="pointer-events-none absolute -top-12 opacity-0 group-hover:opacity-100 transition-all duration-200 rounded-2xl bg-stone-900/95 dark:bg-white/95 text-white dark:text-stone-900 px-3.5 py-1.5 text-xs font-bold shadow-2xl z-30 whitespace-nowrap border border-white/10">
-                      <p className="text-[10px] opacity-70 uppercase tracking-wider">{item.label} Total</p>
+                    <div className="pointer-events-none absolute -top-12 opacity-0 group-hover:opacity-100 transition-all duration-200 rounded-2xl bg-stone-900/95 dark:bg-white/95 text-white dark:text-ink px-3.5 py-1.5 text-xs font-bold shadow-2xl z-30 whitespace-nowrap border border-white/10">
+                      <p className="text-xs opacity-70 uppercase tracking-wider">{item.label} Total</p>
                       <p className="font-mono">
                         {chartPeriod === "monthly" ? `Rs ${item.sales.toLocaleString()}` : `${item.orders} Orders`}
                       </p>
@@ -363,7 +363,7 @@ export default function SalesPage() {
 
                   <span
                     className={`text-xs font-bold ${
-                      isCurrent ? "text-amber-800 dark:text-[#c4956a]" : "opacity-60"
+                      isCurrent ? "text-amber-800 dark:text-brand" : "opacity-60"
                     }`}
                   >
                     {item.label}
@@ -381,7 +381,7 @@ export default function SalesPage() {
             </div>
 
             {peakMonth && (
-              <div className="flex items-center gap-2 font-bold text-amber-800 dark:text-[#c4956a]">
+              <div className="flex items-center gap-2 font-bold text-amber-800 dark:text-brand">
                 <Sparkles className="h-4 w-4" />
                 <span>Peak Period: {peakMonth.label} (Rs {peakMonth.sales.toLocaleString()})</span>
               </div>

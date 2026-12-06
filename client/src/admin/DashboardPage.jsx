@@ -123,12 +123,12 @@ function StatCard({
           {/* Top row: Full unwrapped label on left, Icon in soft rounded square on right */}
           <div className="flex items-start justify-between gap-2 sm:gap-3">
             <div className="min-w-0 flex-1">
-              <span className="block text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.12em] leading-snug text-stone-600 dark:text-[#b7a595]">
+              <span className="block text-xs sm:text-xs font-bold uppercase tracking-[0.1em] sm:tracking-[0.12em] leading-snug text-stone-600 dark:text-[#b7a595]">
                 {label}
               </span>
               {badge && (
                 <span
-                  className={`mt-1 inline-block rounded-full border px-2 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider ${style.badge}`}
+                  className={`mt-1 inline-block rounded-full border px-2 py-0.5 text-xs sm:text-xs font-bold uppercase tracking-wider ${style.badge}`}
                 >
                   {badge}
                 </span>
@@ -326,10 +326,10 @@ export default function DashboardPage() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
               </span>
-              <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-800 dark:text-[#c4956a]">
+              <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-800 dark:text-[#c4956a]">
                 ChaiBean Executive Desk
               </span>
-              <span className="rounded-full bg-emerald-500/15 border border-emerald-500/25 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
+              <span className="rounded-full bg-emerald-500/15 border border-emerald-500/25 px-2.5 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-400">
                 Live &amp; Synced
               </span>
             </div>
@@ -352,7 +352,7 @@ export default function DashboardPage() {
                     Database Stream
                   </span>
                 </div>
-                <span className="mt-0.5 text-[10px] text-stone-500 dark:text-stone-400 font-mono">
+                <span className="mt-0.5 text-xs text-stone-500 dark:text-stone-400 font-mono">
                   {lastSyncTime
                     ? `Updated ${lastSyncTime.toLocaleTimeString([], {
                         hour: "2-digit",
@@ -385,7 +385,7 @@ export default function DashboardPage() {
           className="group flex items-center justify-between gap-2 rounded-2xl border border-amber-900/12 bg-white/90 dark:border-white/10 dark:bg-[#16100b]/90 px-3.5 py-3 shadow-2xs backdrop-blur-md transition hover:-translate-y-0.5 hover:border-amber-700/40 dark:hover:border-[#c4956a]/40"
         >
           <div className="min-w-0">
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-[#9A8878]">
+            <span className="block text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-[#9A8878]">
               Orders Queue
             </span>
             <span className="mt-0.5 block text-xs sm:text-sm font-bold text-stone-900 dark:text-[#f5f0e8] truncate">
@@ -400,7 +400,7 @@ export default function DashboardPage() {
           className="group flex items-center justify-between gap-2 rounded-2xl border border-amber-900/12 bg-white/90 dark:border-white/10 dark:bg-[#16100b]/90 px-3.5 py-3 shadow-2xs backdrop-blur-md transition hover:-translate-y-0.5 hover:border-amber-700/40 dark:hover:border-[#c4956a]/40"
         >
           <div className="min-w-0">
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-[#9A8878]">
+            <span className="block text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-[#9A8878]">
               Reservations
             </span>
             <span className="mt-0.5 block text-xs sm:text-sm font-bold text-stone-900 dark:text-[#f5f0e8] truncate">
@@ -415,7 +415,7 @@ export default function DashboardPage() {
           className="group flex items-center justify-between gap-2 rounded-2xl border border-amber-900/12 bg-white/90 dark:border-white/10 dark:bg-[#16100b]/90 px-3.5 py-3 shadow-2xs backdrop-blur-md transition hover:-translate-y-0.5 hover:border-amber-700/40 dark:hover:border-[#c4956a]/40"
         >
           <div className="min-w-0">
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-[#9A8878]">
+            <span className="block text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-[#9A8878]">
               Menu Items
             </span>
             <span className="mt-0.5 block text-xs sm:text-sm font-bold text-stone-900 dark:text-[#f5f0e8] truncate">
@@ -430,7 +430,7 @@ export default function DashboardPage() {
           className="group flex items-center justify-between gap-2 rounded-2xl border border-emerald-600/20 bg-emerald-50/70 dark:border-emerald-500/20 dark:bg-emerald-950/20 px-3.5 py-3 shadow-2xs backdrop-blur-md transition hover:-translate-y-0.5 hover:border-emerald-500/40"
         >
           <div className="min-w-0">
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+            <span className="block text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
               Security Shield
             </span>
             <span className="mt-0.5 block text-xs sm:text-sm font-bold text-stone-900 dark:text-[#f5f0e8] truncate">
@@ -628,19 +628,19 @@ export default function DashboardPage() {
               <span className="block text-base sm:text-lg font-bold text-amber-700 dark:text-amber-400">
                 {data?.reservations?.pending ?? 0}
               </span>
-              <span className="text-[10px] sm:text-[11px] font-semibold text-stone-600 dark:text-[#EDE8DF]">Pending</span>
+              <span className="text-xs sm:text-xs font-semibold text-stone-600 dark:text-[#EDE8DF]">Pending</span>
             </div>
             <div className="rounded-2xl bg-emerald-500/10 dark:bg-emerald-500/15 p-2.5 sm:p-3">
               <span className="block text-base sm:text-lg font-bold text-emerald-700 dark:text-emerald-400">
                 {data?.reservations?.confirmed ?? 0}
               </span>
-              <span className="text-[10px] sm:text-[11px] font-semibold text-stone-600 dark:text-[#EDE8DF]">Confirmed</span>
+              <span className="text-xs sm:text-xs font-semibold text-stone-600 dark:text-[#EDE8DF]">Confirmed</span>
             </div>
             <div className="rounded-2xl bg-red-500/10 dark:bg-red-500/15 p-2.5 sm:p-3">
               <span className="block text-base sm:text-lg font-bold text-red-700 dark:text-red-400">
                 {data?.reservations?.rejected ?? 0}
               </span>
-              <span className="text-[10px] sm:text-[11px] font-semibold text-stone-600 dark:text-[#EDE8DF]">Rejected</span>
+              <span className="text-xs sm:text-xs font-semibold text-stone-600 dark:text-[#EDE8DF]">Rejected</span>
             </div>
           </div>
         </div>
@@ -674,19 +674,19 @@ export default function DashboardPage() {
               <span className="block text-base sm:text-lg font-bold text-amber-700 dark:text-amber-400">
                 {data?.takeaway?.pending ?? 0}
               </span>
-              <span className="text-[10px] sm:text-[11px] font-semibold text-stone-600 dark:text-[#EDE8DF]">Pending</span>
+              <span className="text-xs sm:text-xs font-semibold text-stone-600 dark:text-[#EDE8DF]">Pending</span>
             </div>
             <div className="rounded-2xl bg-emerald-500/10 dark:bg-emerald-500/15 p-2.5 sm:p-3">
               <span className="block text-base sm:text-lg font-bold text-emerald-700 dark:text-emerald-400">
                 {data?.takeaway?.confirmed ?? 0}
               </span>
-              <span className="text-[10px] sm:text-[11px] font-semibold text-stone-600 dark:text-[#EDE8DF]">Confirmed</span>
+              <span className="text-xs sm:text-xs font-semibold text-stone-600 dark:text-[#EDE8DF]">Confirmed</span>
             </div>
             <div className="rounded-2xl bg-red-500/10 dark:bg-red-500/15 p-2.5 sm:p-3">
               <span className="block text-base sm:text-lg font-bold text-red-700 dark:text-red-400">
                 {data?.takeaway?.rejected ?? 0}
               </span>
-              <span className="text-[10px] sm:text-[11px] font-semibold text-stone-600 dark:text-[#EDE8DF]">Rejected</span>
+              <span className="text-xs sm:text-xs font-semibold text-stone-600 dark:text-[#EDE8DF]">Rejected</span>
             </div>
           </div>
         </div>
@@ -699,10 +699,10 @@ export default function DashboardPage() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pb-6 border-b border-black/5 dark:border-white/10">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-800 dark:text-[#c4956a]">
+              <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-800 dark:text-[#c4956a]">
                 Live Counter & Tables
               </span>
-              <span className="rounded-full bg-amber-500/15 border border-amber-500/25 px-2.5 py-0.5 text-[10px] font-bold text-amber-800 dark:text-amber-400">
+              <span className="rounded-full bg-amber-500/15 border border-amber-500/25 px-2.5 py-0.5 text-xs font-bold text-amber-800 dark:text-amber-400">
                 Order Stream
               </span>
             </div>
@@ -739,7 +739,7 @@ export default function DashboardPage() {
                     {ord.orderNumber}
                   </span>
                   <span
-                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold capitalize ${
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold capitalize ${
                       ord.status === "completed"
                         ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-400"
                         : ord.status === "confirmed"
@@ -757,14 +757,14 @@ export default function DashboardPage() {
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="font-bold text-stone-900 dark:text-stone-100 truncate">{ord.customerName}</p>
-                    <p className="text-[11px] text-stone-500 dark:text-stone-400 font-mono">{ord.customerPhone}</p>
+                    <p className="text-xs text-stone-500 dark:text-stone-400 font-mono">{ord.customerPhone}</p>
                   </div>
-                  <span className="shrink-0 rounded-lg bg-black/5 dark:bg-white/5 px-2 py-1 text-[11px] font-medium text-stone-700 dark:text-stone-300">
+                  <span className="shrink-0 rounded-lg bg-black/5 dark:bg-white/5 px-2 py-1 text-xs font-medium text-stone-700 dark:text-stone-300">
                     {ord.tableNumber || "Takeaway"}
                   </span>
                 </div>
 
-                <p className="text-[11px] text-stone-600 dark:text-stone-300 line-clamp-2">
+                <p className="text-xs text-stone-600 dark:text-stone-300 line-clamp-2">
                   {ord.items && ord.items.length > 0
                     ? ord.items.map((i) => `${i.quantity}x ${i.name}`).join(", ")
                     : "Items in queue"}
@@ -815,7 +815,7 @@ export default function DashboardPage() {
           <div className="mt-4 hidden md:block overflow-x-auto">
             <table className="w-full min-w-[700px] text-left text-xs">
               <thead>
-                <tr className="border-b border-black/5 dark:border-white/10 text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                <tr className="border-b border-black/5 dark:border-white/10 text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
                   <th className="py-3 px-4">Order #</th>
                   <th className="py-3 px-4">Customer</th>
                   <th className="py-3 px-4">Table / Mode</th>
@@ -833,7 +833,7 @@ export default function DashboardPage() {
                     </td>
                     <td className="py-4 px-4">
                       <p className="font-bold text-stone-900 dark:text-stone-100">{ord.customerName}</p>
-                      <p className="text-[10px] text-stone-500 dark:text-stone-400 font-mono">{ord.customerPhone}</p>
+                      <p className="text-xs text-stone-500 dark:text-stone-400 font-mono">{ord.customerPhone}</p>
                     </td>
                     <td className="py-4 px-4 font-medium">
                       <span className="rounded-lg bg-black/5 dark:bg-white/5 px-2 py-1 text-stone-700 dark:text-stone-300">
@@ -854,7 +854,7 @@ export default function DashboardPage() {
                     </td>
                     <td className="py-4 px-4">
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold capitalize ${
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold capitalize ${
                           ord.status === "completed"
                             ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-400"
                             : ord.status === "confirmed"
@@ -939,7 +939,7 @@ export default function DashboardPage() {
             >
               <div className="flex items-center justify-between">
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
+                  className={`rounded-full px-2 py-0.5 text-xs font-bold uppercase tracking-wider ${
                     log.severity === "danger"
                       ? "bg-red-500/20 text-red-500"
                       : log.severity === "warning"
@@ -951,7 +951,7 @@ export default function DashboardPage() {
                 >
                   {log.category}
                 </span>
-                <span className="text-[10px] text-stone-400 font-mono">
+                <span className="text-xs text-stone-400 font-mono">
                   {new Date(log.timestamp).toLocaleTimeString([], {
                     hour: "2-digit",
                     minute: "2-digit",
@@ -961,7 +961,7 @@ export default function DashboardPage() {
               <p className="font-medium text-stone-800 dark:text-stone-200 leading-snug line-clamp-2">
                 {log.message}
               </p>
-              <p className="text-[10px] text-stone-400 font-mono">IP: {log.ip}</p>
+              <p className="text-xs text-stone-400 font-mono">IP: {log.ip}</p>
             </div>
           ))}
         </div>

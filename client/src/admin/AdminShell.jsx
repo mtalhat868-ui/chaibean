@@ -317,7 +317,7 @@ export default function AdminShell() {
   const renderNavGroup = (title, items) => (
     <div>
       <p
-        className={`px-3 text-[11px] font-bold uppercase tracking-[0.22em] ${
+        className={`px-3 text-xs font-bold uppercase tracking-[0.22em] ${
           isDark ? "text-[#c4956a]" : "text-amber-800"
         }`}
       >
@@ -334,11 +334,11 @@ export default function AdminShell() {
               `group relative flex items-center justify-between rounded-xl px-3 py-2.5 text-[13px] font-semibold transition-all duration-200 ${
                 isActive
                   ? isDark
-                    ? "bg-linear-to-r from-[#281b12] to-[#1d140d] text-[#f5f0e8] border border-[#c4956a]/30 shadow-[0_4px_14px_rgba(0,0,0,0.35)] font-bold"
+                    ? "bg-linear-to-r from-[#281b12] to-[#1d140d] text-ink border border-[#c4956a]/30 shadow-[0_4px_14px_rgba(0,0,0,0.35)] font-bold"
                     : "bg-linear-to-r from-amber-800 to-amber-950 text-white shadow-md font-bold"
                   : isDark
-                  ? "text-[#ede8df]/75 hover:bg-white/[0.06] hover:text-[#f5f0e8] border border-transparent"
-                  : "text-stone-600 hover:bg-amber-900/5 hover:text-stone-900 border border-transparent"
+                  ? "text-ink/75 hover:bg-white/[0.06] hover:text-ink border border-transparent"
+                  : "text-ink-muted hover:bg-amber-900/5 hover:text-ink border border-transparent"
               }`
             }
           >
@@ -360,13 +360,13 @@ export default function AdminShell() {
                 </div>
                 {item.badge && (
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                    className={`rounded-full px-2 py-0.5 text-xs font-bold ${
                       isActive
                         ? isDark
                           ? "bg-[#c4956a]/20 text-[#c4956a]"
                           : "bg-white/20 text-white"
                         : isDark
-                        ? "bg-white/10 text-[#ede8df]/70"
+                        ? "bg-white/10 text-ink/70"
                         : "bg-amber-100 text-amber-900"
                     }`}
                   >
@@ -384,7 +384,7 @@ export default function AdminShell() {
   return (
     <div
       className={`relative min-h-screen lg:h-screen lg:overflow-hidden transition-colors duration-300 flex flex-col ${
-        isDark ? "bg-[#120c08] text-[#ede8df]" : "bg-[#faf6f0] text-[#24140e]"
+        isDark ? "bg-[#120c08] text-ink" : "bg-base text-[#24140e]"
       }`}
     >
       {/* 
@@ -393,7 +393,7 @@ export default function AdminShell() {
       */}
       <div
         className={`pointer-events-none fixed inset-0 z-0 transition-colors duration-500 ${
-          isDark ? "bg-[#120c08]" : "bg-[#faf6f0]"
+          isDark ? "bg-[#120c08]" : "bg-base"
         }`}
       />
 
@@ -404,7 +404,7 @@ export default function AdminShell() {
       <header
         className={`sticky top-0 z-40 flex h-20 shrink-0 items-center justify-between border-b px-4 sm:px-8 backdrop-blur-xl transition-colors duration-300 ${
           isDark
-            ? "border-white/10 bg-[#120d09]/90 text-[#ede8df]"
+            ? "border-white/10 bg-[#120d09]/90 text-ink"
             : "border-amber-900/10 bg-white/90 text-[#24140e] shadow-sm"
         }`}
       >
@@ -434,11 +434,11 @@ export default function AdminShell() {
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 leading-tight">
-                <span className="font-display text-lg sm:text-2xl font-bold tracking-tight text-stone-900 dark:text-[#f5f0e8]">
-                  Chai<span className="text-amber-800 dark:text-[#c4956a]">Bean</span>
+                <span className="font-display text-lg sm:text-2xl font-bold tracking-tight text-ink dark:text-ink">
+                  Chai<span className="text-amber-800 dark:text-brand">Bean</span>
                 </span>
                 <span
-                  className={`hidden sm:inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
+                  className={`hidden sm:inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-bold uppercase tracking-wider ${
                     isDark
                       ? "bg-white/[0.08] text-[#c4956a] border border-white/10"
                       : "bg-amber-100 text-amber-900 border border-amber-900/15"
@@ -449,7 +449,7 @@ export default function AdminShell() {
                 {overviewData?.isDemo && (
                   <span
                     title="Simulated fallback records active"
-                    className="hidden sm:inline-flex whitespace-nowrap items-center gap-1 rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-700 dark:text-[#C4956A]"
+                    className="hidden sm:inline-flex whitespace-nowrap items-center gap-1 rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-brand"
                   >
                     <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
                     Demo Mode
@@ -457,7 +457,7 @@ export default function AdminShell() {
                 )}
                 <span
                   title={overviewData?.dbConnected ? "MongoDB Atlas Active" : "MongoDB Offline"}
-                  className="hidden xl:inline-flex items-center gap-1 text-[10px] opacity-75 font-medium"
+                  className="hidden xl:inline-flex items-center gap-1 text-xs opacity-75 font-medium"
                 >
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
@@ -467,7 +467,7 @@ export default function AdminShell() {
                   {overviewData?.dbConnected ? "Atlas Live" : "DB Offline"}
                 </span>
               </div>
-              <p className="text-[11px] opacity-60">Café Management Suite</p>
+              <p className="text-xs opacity-60">Café Management Suite</p>
             </div>
           </Link>
         </div>
@@ -477,7 +477,7 @@ export default function AdminShell() {
           <div className="relative">
             <Search
               className={`pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 ${
-                isDark ? "text-[#ede8df]/40" : "text-stone-400"
+                isDark ? "text-ink/40" : "text-stone-400"
               }`}
             />
             <input
@@ -491,8 +491,8 @@ export default function AdminShell() {
               }}
               className={`w-full rounded-full py-2 pl-10 pr-4 text-xs font-medium outline-none transition-all duration-200 ${
                 isDark
-                  ? "border border-white/10 bg-[#18110b]/85 text-[#f5f0e8] placeholder-[#ede8df]/35 focus:border-[#c4956a] focus:bg-[#20160f]"
-                  : "border border-amber-900/15 bg-white/90 text-stone-900 placeholder-stone-400 focus:border-amber-700 focus:bg-white shadow-sm"
+                  ? "border border-white/10 bg-[#18110b]/85 text-ink placeholder-[#ede8df]/35 focus:border-[#c4956a] focus:bg-[#20160f]"
+                  : "border border-amber-900/15 bg-white/90 text-ink placeholder-stone-400 focus:border-amber-700 focus:bg-white shadow-sm"
               }`}
             />
             {searching && (
@@ -511,15 +511,15 @@ export default function AdminShell() {
                 exit={{ opacity: 0, y: 8 }}
                 className={`absolute left-0 right-0 top-full mt-2 max-h-96 overflow-y-auto rounded-3xl p-4 shadow-2xl border backdrop-blur-2xl z-50 ${
                   isDark
-                    ? "border-white/10 bg-[#16100b]/95 text-[#ede8df]"
-                    : "border-stone-200 bg-white/95 text-stone-800 shadow-xl"
+                    ? "border-white/10 bg-[#16100b]/95 text-ink"
+                    : "border-stone-200 bg-white/95 text-ink shadow-xl"
                 }`}
               >
                 <div className="space-y-4 text-xs">
                   {/* Products */}
                   {searchResults.products?.length > 0 && (
                     <div>
-                      <p className="font-semibold uppercase tracking-wider text-[10px] text-amber-500">
+                      <p className="font-semibold uppercase tracking-wider text-xs text-amber-500">
                         Products ({searchResults.products.length})
                       </p>
                       <div className="mt-1.5 space-y-1">
@@ -541,7 +541,7 @@ export default function AdminShell() {
                   {/* Orders */}
                   {searchResults.orders?.length > 0 && (
                     <div>
-                      <p className="font-semibold uppercase tracking-wider text-[10px] text-sky-400">
+                      <p className="font-semibold uppercase tracking-wider text-xs text-sky-400">
                         Orders ({searchResults.orders.length})
                       </p>
                       <div className="mt-1.5 space-y-1">
@@ -566,7 +566,7 @@ export default function AdminShell() {
                   {/* Customers */}
                   {searchResults.customers?.length > 0 && (
                     <div>
-                      <p className="font-semibold uppercase tracking-wider text-[10px] text-emerald-400">
+                      <p className="font-semibold uppercase tracking-wider text-xs text-emerald-400">
                         Customers ({searchResults.customers.length})
                       </p>
                       <div className="mt-1.5 space-y-1">
@@ -608,13 +608,13 @@ export default function AdminShell() {
               aria-label="View Order Notifications"
               className={`relative flex h-10 w-10 items-center justify-center rounded-2xl border transition-all duration-200 ${
                 isDark
-                  ? "border-white/10 bg-[#16100b]/80 hover:bg-white/10 text-[#ede8df]"
-                  : "border-stone-300/80 bg-white/80 hover:bg-white text-stone-800 shadow-sm"
+                  ? "border-white/10 bg-[#16100b]/80 hover:bg-white/10 text-ink"
+                  : "border-stone-300/80 bg-white/80 hover:bg-white text-ink shadow-sm"
               }`}
             >
               <Bell className="h-4 w-4" />
               {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-linear-to-r from-red-600 to-amber-700 px-1 text-[10px] font-bold text-white shadow-lg animate-pulse">
+                <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-linear-to-r from-red-600 to-amber-700 px-1 text-xs font-bold text-white shadow-lg animate-pulse">
                   {unreadCount}
                 </span>
               )}
@@ -629,21 +629,21 @@ export default function AdminShell() {
                   exit={{ opacity: 0, y: 10, scale: 0.95 }}
                   className={`absolute right-0 top-full mt-2 w-[calc(100vw-2rem)] sm:w-96 rounded-3xl p-4 shadow-2xl border backdrop-blur-2xl z-50 ${
                     isDark
-                      ? "border-white/10 bg-[#17100b]/95 text-[#ede8df]"
-                      : "border-stone-200 bg-white/95 text-stone-800 shadow-xl"
+                      ? "border-white/10 bg-[#17100b]/95 text-ink"
+                      : "border-stone-200 bg-white/95 text-ink shadow-xl"
                   }`}
                 >
                   <div className="flex items-center justify-between pb-3 border-b border-black/5 dark:border-white/10">
                     <div className="flex items-center gap-2">
                       <span className="font-display font-bold text-sm">New Orders & Alerts</span>
-                      <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-400">
+                      <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-bold text-amber-600 dark:text-amber-400">
                         {unreadCount} pending
                       </span>
                     </div>
                     <Link
                       to="/admin/orders"
                       onClick={() => setNotificationsOpen(false)}
-                      className="text-[11px] font-semibold text-amber-700 dark:text-[#c4956a] hover:underline"
+                      className="text-xs font-semibold text-amber-700 dark:text-brand hover:underline"
                     >
                       All Orders
                     </Link>
@@ -668,7 +668,7 @@ export default function AdminShell() {
                           <div>
                             <div className="flex items-center gap-2">
                               <span className="font-bold">{ord.orderNumber}</span>
-                              <span className="rounded-md bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-bold text-amber-400">
+                              <span className="rounded-md bg-amber-500/20 px-1.5 py-0.5 text-xs font-bold text-amber-400">
                                 {ord.tableNumber}
                               </span>
                             </div>
@@ -677,8 +677,8 @@ export default function AdminShell() {
                             </p>
                           </div>
                           <div className="text-right">
-                            <span className="font-bold text-amber-700 dark:text-[#c4956a]">Rs {ord.totalAmount}</span>
-                            <p className="text-[10px] opacity-50">
+                            <span className="font-bold text-amber-700 dark:text-brand">Rs {ord.totalAmount}</span>
+                            <p className="text-xs opacity-50">
                               {new Date(ord.createdAt).toLocaleTimeString([], {
                                 hour: "2-digit",
                                 minute: "2-digit",
@@ -714,8 +714,8 @@ export default function AdminShell() {
             target="_blank"
             className={`hidden sm:flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold border transition-all duration-200 ${
               isDark
-                ? "border-white/10 bg-[#16100b]/80 text-[#ede8df]/80 hover:text-[#c4956a] hover:border-[#c4956a]/40"
-                : "border-stone-300/80 bg-white/80 text-stone-700 hover:text-amber-900 shadow-sm"
+                ? "border-white/10 bg-[#16100b]/80 text-ink/80 hover:text-[#c4956a] hover:border-[#c4956a]/40"
+                : "border-stone-300/80 bg-white/80 text-ink-muted hover:text-amber-900 shadow-sm"
             }`}
           >
             <span>Public Café</span>
@@ -728,7 +728,7 @@ export default function AdminShell() {
             onClick={() => setProfileModalOpen(true)}
             aria-label="Open owner profile"
             title={`${profile.ownerName} — Edit Profile`}
-            className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a] transition hover:scale-105"
+            className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand transition hover:scale-105"
           >
             <OwnerAvatar name={profile.ownerName} avatarUrl={profile.avatarUrl} size="sm" />
           </button>
@@ -741,7 +741,7 @@ export default function AdminShell() {
         <aside
           className={`hidden lg:flex h-full w-72 shrink-0 flex-col border-r px-4 py-4 backdrop-blur-xl transition-colors duration-300 ${
             isDark
-              ? "border-white/10 bg-linear-to-b from-[#130d09]/95 to-[#0e0906]/95 text-[#ede8df]"
+              ? "border-white/10 bg-linear-to-b from-[#130d09]/95 to-[#0e0906]/95 text-ink"
               : "border-amber-900/10 bg-linear-to-b from-white/95 to-[#fbf7f1]/95 text-[#24140e] shadow-sm"
           }`}
         >
@@ -795,8 +795,8 @@ export default function AdminShell() {
                 onClick={() => setProfileModalOpen(true)}
                 className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border transition-colors ${
                   isDark
-                    ? "border-white/10 bg-white/5 text-[#ede8df]/70 hover:border-amber-500/30 hover:bg-white/10"
-                    : "border-stone-200 bg-stone-50 text-stone-600 hover:bg-stone-100"
+                    ? "border-white/10 bg-white/5 text-ink/70 hover:border-amber-500/30 hover:bg-white/10"
+                    : "border-stone-200 bg-stone-50 text-ink-muted hover:bg-stone-100"
                 }`}
                 title="Edit Profile"
                 aria-label="Edit Profile"
@@ -811,16 +811,16 @@ export default function AdminShell() {
               onClick={() => setChangePasswordModalOpen(true)}
               className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold border transition ${
                 isDark
-                  ? "border-white/10 bg-white/5 hover:bg-white/10 text-[#ede8df]"
-                  : "border-stone-200 bg-stone-50 hover:bg-stone-100 text-stone-800"
+                  ? "border-white/10 bg-white/5 hover:bg-white/10 text-ink"
+                  : "border-stone-200 bg-stone-50 hover:bg-stone-100 text-ink"
               }`}
               title="Change Admin Password"
             >
               <div className="flex items-center gap-2">
-                <Key className="h-4 w-4 text-amber-600 dark:text-[#c4956a]" />
+                <Key className="h-4 w-4 text-amber-600 dark:text-brand" />
                 <span>Change Password</span>
               </div>
-              <span className="text-[10px] opacity-60">Security &rarr;</span>
+              <span className="text-xs opacity-60">Security &rarr;</span>
             </button>
 
             {/* Sign out button with text-sm and h-5 w-5 icon */}
@@ -830,7 +830,7 @@ export default function AdminShell() {
               className={`flex w-full items-center justify-center gap-2 rounded-xl border py-2.5 text-sm font-semibold transition ${
                 isDark
                   ? "border-red-500/20 bg-red-950/20 text-red-400 hover:bg-red-950/30 hover:border-red-500/40"
-                  : "border-stone-200 bg-stone-50 text-stone-700 hover:bg-red-50 hover:text-red-700 hover:border-red-200"
+                  : "border-stone-200 bg-stone-50 text-ink-muted hover:bg-red-50 hover:text-red-700 hover:border-red-200"
               }`}
             >
               <LogOut className="h-5 w-5" />
@@ -858,7 +858,7 @@ export default function AdminShell() {
                 exit={{ opacity: 0, x: -300 }}
                 transition={{ duration: 0.25 }}
                 className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] p-5 sm:p-6 shadow-2xl flex flex-col justify-between overflow-hidden backdrop-blur-2xl lg:hidden ${
-                  isDark ? "bg-[#140e09] text-[#ede8df]" : "bg-white text-stone-900"
+                  isDark ? "bg-[#140e09] text-ink" : "bg-white text-ink"
                 }`}
               >
                 <div className="flex min-h-0 flex-1 flex-col">
@@ -878,9 +878,9 @@ export default function AdminShell() {
                       </div>
                       <div>
                         <h2 className="font-display text-lg font-bold">
-                          Chai<span className="text-amber-800 dark:text-[#c4956a]">Bean</span>
+                          Chai<span className="text-amber-800 dark:text-brand">Bean</span>
                         </h2>
-                        <p className="text-[10px] uppercase tracking-wider text-amber-600 dark:text-[#c4956a]">
+                        <p className="text-xs uppercase tracking-wider text-amber-600 dark:text-brand">
                           Admin Desk
                         </p>
                       </div>
@@ -914,7 +914,7 @@ export default function AdminShell() {
                   <OwnerAvatar name={profile.ownerName} avatarUrl={profile.avatarUrl} size="md" />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold truncate">{profile.ownerName}</p>
-                    <p className="text-xs text-amber-600 dark:text-[#c4956a] truncate">{profile.designation}</p>
+                    <p className="text-xs text-amber-600 dark:text-brand truncate">{profile.designation}</p>
                   </div>
                 </div>
 
@@ -928,10 +928,10 @@ export default function AdminShell() {
                   className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5"
                 >
                   <div className="flex items-center gap-2">
-                    <Key className="h-4 w-4 text-amber-600 dark:text-[#c4956a]" />
+                    <Key className="h-4 w-4 text-amber-600 dark:text-brand" />
                     <span>Change Password</span>
                   </div>
-                  <span className="text-[10px] opacity-60">Security &rarr;</span>
+                  <span className="text-xs opacity-60">Security &rarr;</span>
                 </button>
 
                 {/* Mobile Sign out button */}
@@ -958,7 +958,7 @@ export default function AdminShell() {
             <Outlet />
           ) : (
             <div className="flex min-h-[50vh] items-center justify-center">
-              <div className="h-8 w-8 animate-spin rounded-full border-2 border-amber-700 dark:border-[#c4956a] border-t-transparent" />
+              <div className="h-8 w-8 animate-spin rounded-full border-2 border-amber-700 dark:border-brand border-t-transparent" />
             </div>
           )}
         </main>
@@ -999,13 +999,13 @@ export default function AdminShell() {
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
               className={`relative w-full max-w-md rounded-[2.5rem] p-6 shadow-2xl border backdrop-blur-2xl ${
                 isDark
-                  ? "border-white/10 bg-[#16100b] text-[#ede8df]"
-                  : "border-stone-200 bg-white text-stone-900"
+                  ? "border-white/10 bg-[#16100b] text-ink"
+                  : "border-stone-200 bg-white text-ink"
               }`}
             >
               <div className="flex items-center justify-between pb-4 border-b border-black/10 dark:border-white/10">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-[#c4956a]">
+                  <span className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-brand">
                     Order Details
                   </span>
                   <h3 className="font-display text-xl font-bold">
@@ -1080,11 +1080,11 @@ export default function AdminShell() {
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
               className={`relative w-full max-w-sm rounded-[2rem] p-6 shadow-2xl border backdrop-blur-2xl ${
                 isDark
-                  ? "border-white/10 bg-[#16100b] text-[#ede8df]"
-                  : "border-stone-200 bg-white text-stone-900"
+                  ? "border-white/10 bg-[#16100b] text-ink"
+                  : "border-stone-200 bg-white text-ink"
               }`}
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-600 dark:text-[#c4956a]">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-600 dark:text-brand">
                 <LogOut className="h-6 w-6" />
               </div>
               <h3 className="mt-4 font-display text-xl font-bold">Sign Out of Console?</h3>
@@ -1124,7 +1124,7 @@ export default function AdminShell() {
               Your session ends in {Math.floor(sessionWarningSeconds / 60)}:
               {String(sessionWarningSeconds % 60).padStart(2, "0")}
             </p>
-            <p className="text-[11px] text-amber-100/80">
+            <p className="text-xs text-amber-100/80">
               Stay signed in to continue your work without losing unsaved changes.
             </p>
           </div>

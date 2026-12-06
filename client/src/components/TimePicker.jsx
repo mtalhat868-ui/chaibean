@@ -82,10 +82,10 @@ export default function TimePicker({ value, onChange, id = "time-picker", error 
             <Clock className="h-4 w-4" />
           </div>
           <div>
-            <span className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-cream/50">
+            <span className="block text-xs font-semibold uppercase tracking-wider text-ink-muted dark:text-cream/50">
               Reservation Time
             </span>
-            <span className="block text-sm font-bold text-stone-900 dark:text-cream">
+            <span className="block text-sm font-bold text-ink dark:text-cream">
               {currentDisplay}
             </span>
           </div>
@@ -114,7 +114,7 @@ export default function TimePicker({ value, onChange, id = "time-picker", error 
                 <Sparkles className="h-3.5 w-3.5" />
                 Select Table Slot
               </span>
-              <span className="text-[11px] text-stone-500 dark:text-cream/50">
+              <span className="text-xs text-ink-muted dark:text-cream/50">
                 Last booking {win.lastBookingLabel || "10:30 PM"}
               </span>
             </div>
@@ -126,7 +126,7 @@ export default function TimePicker({ value, onChange, id = "time-picker", error 
                 if (slots.length === 0) return null;
                 return (
                   <div key={period}>
-                    <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-400 dark:text-cream/40">
+                    <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-stone-400 dark:text-cream/40">
                       {period}
                     </p>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -140,7 +140,7 @@ export default function TimePicker({ value, onChange, id = "time-picker", error 
                             className={`flex items-center justify-center gap-1 rounded-xl px-2 py-2 text-xs font-semibold transition-all ${
                               isSelected
                                 ? "bg-linear-to-r from-amber-700 to-amber-900 text-white shadow-md dark:from-gold dark:to-caramel dark:text-espresso"
-                                : "border border-amber-900/10 bg-amber-50/50 text-stone-800 hover:border-amber-600 hover:bg-amber-100 dark:border-gold/20 dark:bg-[#24120a] dark:text-cream/80 dark:hover:bg-gold/15"
+                                : "border border-amber-900/10 bg-amber-50/50 text-ink hover:border-amber-600 hover:bg-amber-100 dark:border-gold/20 dark:bg-[#24120a] dark:text-cream/80 dark:hover:bg-gold/15"
                             }`}
                           >
                             {isSelected && <Check className="h-3 w-3" />}
@@ -156,13 +156,13 @@ export default function TimePicker({ value, onChange, id = "time-picker", error 
 
             {/* Custom Input Fallback for exact minute preference */}
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-amber-900/10 pt-3 text-xs dark:border-gold/15">
-              <span className="text-stone-500 dark:text-cream/60">Custom time:</span>
+              <span className="text-ink-muted dark:text-cream/60">Custom time:</span>
               <input
                 type="time"
                 name="time"
                 value={value || "19:00"}
                 onChange={(e) => onChange(e)}
-                className="rounded-lg border border-amber-900/20 bg-white px-2.5 py-1 text-xs font-semibold text-stone-900 outline-none scheme-light dark:border-gold/30 dark:bg-[#120703] dark:text-cream dark:scheme-dark"
+                className="rounded-lg border border-amber-900/20 bg-white px-2.5 py-1 text-xs font-semibold text-ink outline-none scheme-light dark:border-gold/30 dark:bg-[#120703] dark:text-cream dark:scheme-dark"
               />
             </div>
           </motion.div>

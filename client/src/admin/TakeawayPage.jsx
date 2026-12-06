@@ -144,10 +144,10 @@ export default function TakeawayPage() {
   if (loading) {
     return (
       <div className="flex min-h-[50vh] flex-col items-center justify-center space-y-4">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-700/15 text-amber-800 dark:text-[#c4956a]">
+        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-700/15 text-amber-800 dark:text-brand">
           <ShoppingBag className="h-7 w-7 animate-pulse" />
         </div>
-        <p className="font-display text-base font-semibold text-stone-900 dark:text-[#f5f0e8]">
+        <p className="font-display text-base font-semibold text-ink dark:text-ink">
           Loading Takeaway Orders…
         </p>
       </div>
@@ -160,15 +160,15 @@ export default function TakeawayPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <span className="flex h-2.5 w-2.5 rounded-full bg-amber-700 dark:bg-[#c4956a]" />
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-800 dark:text-[#c4956a]">
+            <span className="flex h-2.5 w-2.5 rounded-full bg-amber-700 dark:bg-brand" />
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-800 dark:text-brand">
               Takeaway Management
             </p>
           </div>
-          <h1 className="mt-1 font-display text-3xl sm:text-4xl font-bold tracking-tight text-stone-900 dark:text-[#f5f0e8]">
+          <h1 className="mt-1 font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink dark:text-ink">
             Takeaway Orders
           </h1>
-          <p className="mt-1 text-xs text-stone-600 dark:text-[#ede8df]/65 leading-relaxed">
+          <p className="mt-1 text-xs text-ink-muted dark:text-ink/65 leading-relaxed">
             Manage customer pickup orders, confirm prep schedules, and dispatch status messages.
           </p>
         </div>
@@ -178,27 +178,27 @@ export default function TakeawayPage() {
             type="button"
             onClick={handleExportCsv}
             disabled={filteredOrders.length === 0}
-            className="flex min-h-[40px] items-center gap-2 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 px-4 py-2 text-xs font-semibold text-stone-800 dark:text-[#ede8df] backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:opacity-50 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+            className="flex min-h-[40px] items-center gap-2 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-card/90 px-4 py-2 text-xs font-semibold text-ink dark:text-ink backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:opacity-50 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand"
             title="Export takeaway orders to CSV"
           >
-            <Download className="h-3.5 w-3.5 text-amber-700 dark:text-[#c4956a]" />
+            <Download className="h-3.5 w-3.5 text-amber-700 dark:text-brand" />
             <span>Export CSV</span>
           </button>
           <button
             type="button"
             onClick={fetchOrders}
             aria-label="Reload takeaway orders"
-            className="flex min-h-[40px] items-center gap-2 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 px-4 py-2 text-xs font-semibold text-stone-800 dark:text-[#ede8df] backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+            className="flex min-h-[40px] items-center gap-2 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-card/90 px-4 py-2 text-xs font-semibold text-ink dark:text-ink backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand"
             title="Reload orders"
           >
-            <RefreshCw className="h-3.5 w-3.5 text-amber-700 dark:text-[#c4956a]" />
+            <RefreshCw className="h-3.5 w-3.5 text-amber-700 dark:text-brand" />
             <span className="hidden sm:inline">Refresh</span>
           </button>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 p-4 backdrop-blur-xl shadow-sm">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-card/90 p-4 backdrop-blur-xl shadow-sm">
         <div className="flex flex-wrap items-center gap-1.5">
           {STATUS_FILTERS.map((st) => {
             const isActive = filter === st;
@@ -207,18 +207,18 @@ export default function TakeawayPage() {
                 key={st}
                 type="button"
                 onClick={() => setFilter(st)}
-                className={`flex min-h-[36px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs capitalize transition outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a] ${
+                className={`flex min-h-[36px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs capitalize transition outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand ${
                   isActive
-                    ? "bg-linear-to-r from-amber-800 to-amber-950 text-white font-bold shadow-sm dark:from-[#c4956a] dark:to-[#b88655] dark:text-[#0d0906]"
-                    : "font-semibold text-stone-600 dark:text-[#ede8df]/70 hover:bg-amber-900/5 dark:hover:bg-white/5 hover:text-stone-900 dark:hover:text-[#f5f0e8]"
+                    ? "bg-linear-to-r from-amber-800 to-amber-950 text-white font-bold shadow-sm dark:from-[#c4956a] dark:to-[#b88655] dark:text-espresso-deep"
+                    : "font-semibold text-ink-muted dark:text-ink/70 hover:bg-amber-900/5 dark:hover:bg-white/5 hover:text-ink dark:hover:text-ink"
                 }`}
               >
                 <span>{st}</span>
                 <span
-                  className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold ${
+                  className={`rounded-full px-1.5 py-0.5 text-xs font-bold ${
                     isActive
-                      ? "bg-white/20 text-white dark:bg-black/20 dark:text-[#0d0906]"
-                      : "bg-amber-900/10 text-stone-700 dark:bg-white/10 dark:text-[#ede8df]/80"
+                      ? "bg-white/20 text-white dark:bg-black/20 dark:text-espresso-deep"
+                      : "bg-amber-900/10 text-ink-muted dark:bg-white/10 dark:text-ink/80"
                   }`}
                 >
                   {counts[st] || 0}
@@ -229,37 +229,37 @@ export default function TakeawayPage() {
         </div>
 
         <div className="relative w-full lg:max-w-xs">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-stone-400 dark:text-[#ede8df]/60" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-stone-400 dark:text-ink/60" />
           <input
             type="text"
             placeholder="Search order ref, customer, phone…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             aria-label="Search takeaway orders"
-            className="w-full rounded-full border border-black/10 dark:border-white/10 bg-white dark:bg-[#0e0a07] py-2 pl-9 pr-4 text-xs text-stone-900 dark:text-[#fcf9f5] placeholder:text-stone-400 dark:placeholder:text-[#ede8df]/60 outline-none transition focus:border-amber-700 dark:focus:border-[#c4956a] focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+            className="w-full rounded-full border border-black/10 dark:border-white/10 bg-white dark:bg-card py-2 pl-9 pr-4 text-xs text-ink dark:text-[#fcf9f5] placeholder:text-stone-400 dark:placeholder:text-ink/60 outline-none transition focus:border-amber-700 dark:focus:border-brand focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand"
           />
         </div>
       </div>
 
       {/* Orders Table */}
       {filteredOrders.length === 0 ? (
-        <div className="rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 py-16 text-center shadow-sm">
-          <ShoppingBag className="mx-auto h-10 w-10 text-amber-700/60 dark:text-[#c4956a]/60" />
-          <h3 className="mt-3 font-display text-lg font-semibold text-stone-900 dark:text-[#fcf9f5]">
+        <div className="rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-card/90 py-16 text-center shadow-sm">
+          <ShoppingBag className="mx-auto h-10 w-10 text-amber-700/60 dark:text-brand/60" />
+          <h3 className="mt-3 font-display text-lg font-semibold text-ink dark:text-[#fcf9f5]">
             No Takeaway Orders Found
           </h3>
-          <p className="mt-1 text-xs text-stone-600 dark:text-[#ede8df]/65">
+          <p className="mt-1 text-xs text-ink-muted dark:text-ink/65">
             {searchQuery
               ? `No takeaway orders match "${searchQuery}".`
               : "No takeaway orders are currently listed under this filter."}
           </p>
         </div>
       ) : (
-        <section className="overflow-hidden rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 shadow-sm">
+        <section className="overflow-hidden rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-card/90 shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left text-xs">
               <thead>
-                <tr className="border-b border-amber-900/10 dark:border-white/10 bg-amber-900/5 dark:bg-black/20 text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-[#ede8df]/60">
+                <tr className="border-b border-amber-900/10 dark:border-white/10 bg-amber-900/5 dark:bg-black/20 text-xs font-bold uppercase tracking-wider text-ink-muted dark:text-ink/60">
                   <th className="py-3.5 px-5">Order Reference</th>
                   <th className="py-3.5 px-4">Customer Details</th>
                   <th className="py-3.5 px-4">Ordered Items</th>
@@ -275,49 +275,49 @@ export default function TakeawayPage() {
                     key={o._id}
                     className="transition hover:bg-amber-900/5 dark:hover:bg-white/5"
                   >
-                    <td className="py-4 px-5 font-mono text-xs font-bold text-amber-800 dark:text-[#c4956a]">
+                    <td className="py-4 px-5 font-mono text-xs font-bold text-amber-800 dark:text-brand">
                       {o.orderNumber}
                     </td>
                     <td className="py-4 px-4">
-                      <div className="font-semibold text-stone-900 dark:text-[#fcf9f5]">
+                      <div className="font-semibold text-ink dark:text-[#fcf9f5]">
                         {o.customerName}
                       </div>
-                      <div className="text-[11px] text-stone-600 dark:text-[#ede8df]/65">
+                      <div className="text-xs text-ink-muted dark:text-ink/65">
                         <a href={`tel:${o.customerPhone}`} className="hover:underline">
                           {o.customerPhone}
                         </a>
                         {o.customerEmail && ` · ${o.customerEmail}`}
                       </div>
                     </td>
-                    <td className="py-4 px-4 text-stone-700 dark:text-[#ede8df]/80 max-w-[200px]">
+                    <td className="py-4 px-4 text-ink-muted dark:text-ink/80 max-w-[200px]">
                       <div className="truncate font-medium">
                         {(o.items || []).map((i) => `${i.name} ×${i.quantity}`).join(", ")}
                       </div>
-                      <span className="text-[11px] text-stone-500 dark:text-[#ede8df]/60">
+                      <span className="text-xs text-ink-muted dark:text-ink/60">
                         {(o.items || []).length} unique item{(o.items || []).length === 1 ? "" : "s"}
                       </span>
                     </td>
                     <td className="py-4 px-4 font-bold text-emerald-700 dark:text-emerald-400">
                       Rs {o.totalAmount}
                     </td>
-                    <td className="py-4 px-4 text-stone-700 dark:text-[#ede8df]/75">
+                    <td className="py-4 px-4 text-ink-muted dark:text-ink/75">
                       {o.pickupDate ? (
-                        <div className="flex items-center gap-1.5 font-medium text-stone-900 dark:text-[#fcf9f5]">
-                          <Calendar className="h-3.5 w-3.5 text-amber-700 dark:text-[#c4956a]" />
+                        <div className="flex items-center gap-1.5 font-medium text-ink dark:text-[#fcf9f5]">
+                          <Calendar className="h-3.5 w-3.5 text-amber-700 dark:text-brand" />
                           <span>{o.pickupDate}</span>
                           {o.pickupTime && (
-                            <span className="text-amber-800 dark:text-[#c4956a]">
+                            <span className="text-amber-800 dark:text-brand">
                               at {o.pickupTime}
                             </span>
                           )}
                         </div>
                       ) : (
-                        <span className="text-stone-400 dark:text-[#ede8df]/60">—</span>
+                        <span className="text-stone-400 dark:text-ink/60">—</span>
                       )}
                     </td>
                     <td className="py-4 px-4">
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold capitalize ${
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold capitalize ${
                           o.status === "confirmed"
                             ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300"
                             : o.status === "rejected"
@@ -335,7 +335,7 @@ export default function TakeawayPage() {
                           type="button"
                           onClick={() => setSelectedOrder(o)}
                           aria-label={`View details for ${o.orderNumber}`}
-                          className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-black/10 dark:border-white/10 bg-stone-50 dark:bg-white/5 p-1.5 text-stone-600 dark:text-[#ede8df]/75 hover:bg-stone-100 dark:hover:bg-white/10 hover:text-stone-900 dark:hover:text-white outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+                          className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-black/10 dark:border-white/10 bg-stone-50 dark:bg-white/5 p-1.5 text-ink-muted dark:text-ink/75 hover:bg-stone-100 dark:hover:bg-white/10 hover:text-ink dark:hover:text-white outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand"
                           title="View Order Details"
                         >
                           <Eye className="h-3.5 w-3.5" />
@@ -349,7 +349,7 @@ export default function TakeawayPage() {
                                   type="button"
                                   disabled={busyId === o._id}
                                   onClick={() => openActionModal(o._id, "confirmed")}
-                                  className="min-h-[36px] rounded-lg border border-emerald-600/30 bg-emerald-50 dark:bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-bold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+                                  className="min-h-[36px] rounded-lg border border-emerald-600/30 bg-emerald-50 dark:bg-emerald-500/10 px-2.5 py-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand"
                                 >
                                   Confirm
                                 </button>
@@ -359,7 +359,7 @@ export default function TakeawayPage() {
                                   type="button"
                                   disabled={busyId === o._id}
                                   onClick={() => openActionModal(o._id, "ready")}
-                                  className="min-h-[36px] rounded-lg border border-sky-600/30 bg-sky-50 dark:bg-sky-500/10 px-2.5 py-1.5 text-[11px] font-bold text-sky-800 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-500/20 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+                                  className="min-h-[36px] rounded-lg border border-sky-600/30 bg-sky-50 dark:bg-sky-500/10 px-2.5 py-1.5 text-xs font-bold text-sky-800 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-500/20 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand"
                                 >
                                   Mark Ready
                                 </button>
@@ -369,7 +369,7 @@ export default function TakeawayPage() {
                                   type="button"
                                   disabled={busyId === o._id}
                                   onClick={() => openActionModal(o._id, "completed")}
-                                  className="min-h-[36px] rounded-lg border border-blue-600/30 bg-blue-50 dark:bg-blue-500/10 px-2.5 py-1.5 text-[11px] font-bold text-blue-800 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-500/20 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+                                  className="min-h-[36px] rounded-lg border border-blue-600/30 bg-blue-50 dark:bg-blue-500/10 px-2.5 py-1.5 text-xs font-bold text-blue-800 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-500/20 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand"
                                 >
                                   Mark Completed
                                 </button>
@@ -379,7 +379,7 @@ export default function TakeawayPage() {
                                   type="button"
                                   disabled={busyId === o._id}
                                   onClick={() => openActionModal(o._id, "rejected")}
-                                  className="min-h-[36px] rounded-lg border border-red-600/30 bg-red-50 dark:bg-red-500/10 px-2.5 py-1.5 text-[11px] font-bold text-red-800 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/20 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+                                  className="min-h-[36px] rounded-lg border border-red-600/30 bg-red-50 dark:bg-red-500/10 px-2.5 py-1.5 text-xs font-bold text-red-800 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/20 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand"
                                 >
                                   Reject
                                 </button>
@@ -416,7 +416,7 @@ export default function TakeawayPage() {
         <div>
           <label
             htmlFor="takeaway-admin-msg"
-            className="block text-xs font-semibold uppercase tracking-wider text-stone-700 dark:text-[#ede8df]/80 mb-2"
+            className="block text-xs font-semibold uppercase tracking-wider text-ink-muted dark:text-ink/80 mb-2"
           >
             Message for Customer
           </label>
@@ -427,9 +427,9 @@ export default function TakeawayPage() {
             maxLength={500}
             rows={4}
             placeholder="Enter message to display to the customer…"
-            className="w-full rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#0e0a07] p-3 text-xs text-stone-900 dark:text-[#fcf9f5] placeholder:text-stone-400 dark:placeholder:text-[#ede8df]/60 outline-none focus:border-amber-700 dark:focus:border-[#c4956a] focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a] resize-none"
+            className="w-full rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-card p-3 text-xs text-ink dark:text-[#fcf9f5] placeholder:text-stone-400 dark:placeholder:text-ink/60 outline-none focus:border-amber-700 dark:focus:border-brand focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand resize-none"
           />
-          <span className="text-[11px] text-stone-500 dark:text-[#ede8df]/60 mt-1 block text-right">
+          <span className="text-xs text-ink-muted dark:text-ink/60 mt-1 block text-right">
             {adminMessageInput.length}/500
           </span>
         </div>
@@ -441,7 +441,7 @@ export default function TakeawayPage() {
             onClick={() =>
               updateStatus(showActionModal.id, showActionModal.action, adminMessageInput)
             }
-            className={`flex-1 min-h-[40px] rounded-full py-2.5 text-xs font-semibold text-white shadow-lg disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a] ${
+            className={`flex-1 min-h-[40px] rounded-full py-2.5 text-xs font-semibold text-white shadow-lg disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand ${
               showActionModal?.action === "confirmed"
                 ? "bg-linear-to-r from-emerald-600 to-teal-600 hover:brightness-110"
                 : "bg-linear-to-r from-red-600 to-red-800 hover:brightness-110"
@@ -452,7 +452,7 @@ export default function TakeawayPage() {
           <button
             type="button"
             onClick={() => setShowActionModal(null)}
-            className="min-h-[40px] rounded-full border border-black/10 dark:border-white/10 bg-stone-100 dark:bg-white/5 px-5 py-2.5 text-xs font-semibold text-stone-700 dark:text-[#ede8df]/80 hover:bg-stone-200 dark:hover:bg-white/10 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+            className="min-h-[40px] rounded-full border border-black/10 dark:border-white/10 bg-stone-100 dark:bg-white/5 px-5 py-2.5 text-xs font-semibold text-ink-muted dark:text-ink/80 hover:bg-stone-200 dark:hover:bg-white/10 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand"
           >
             Cancel
           </button>
@@ -474,17 +474,17 @@ export default function TakeawayPage() {
             </div>
             <div className="space-y-3 text-xs">
               <div className="flex items-center justify-between rounded-xl bg-stone-50 dark:bg-white/[0.03] p-3 border border-amber-900/10 dark:border-white/10">
-                <span className="text-stone-600 dark:text-[#ede8df]/65">Customer Name</span>
-                <span className="font-semibold text-stone-900 dark:text-[#fcf9f5]">
+                <span className="text-ink-muted dark:text-ink/65">Customer Name</span>
+                <span className="font-semibold text-ink dark:text-[#fcf9f5]">
                   {selectedOrder.customerName}
                 </span>
               </div>
 
               <div className="flex items-center justify-between rounded-xl bg-stone-50 dark:bg-white/[0.03] p-3 border border-amber-900/10 dark:border-white/10">
-                <span className="text-stone-600 dark:text-[#ede8df]/65">Customer Phone</span>
+                <span className="text-ink-muted dark:text-ink/65">Customer Phone</span>
                 <a
                   href={`tel:${selectedOrder.customerPhone}`}
-                  className="font-semibold text-amber-800 dark:text-[#c4956a] hover:underline"
+                  className="font-semibold text-amber-800 dark:text-brand hover:underline"
                 >
                   {selectedOrder.customerPhone}
                 </a>
@@ -492,25 +492,25 @@ export default function TakeawayPage() {
 
               {selectedOrder.customerEmail && (
                 <div className="flex items-center justify-between gap-3 rounded-xl bg-stone-50 dark:bg-white/[0.03] p-3 border border-amber-900/10 dark:border-white/10">
-                  <span className="text-stone-600 dark:text-[#ede8df]/65 shrink-0">Customer Email</span>
-                  <span className="font-semibold text-stone-900 dark:text-[#fcf9f5] truncate text-right">
+                  <span className="text-ink-muted dark:text-ink/65 shrink-0">Customer Email</span>
+                  <span className="font-semibold text-ink dark:text-[#fcf9f5] truncate text-right">
                     {selectedOrder.customerEmail}
                   </span>
                 </div>
               )}
 
               <div className="flex items-center justify-between rounded-xl bg-stone-50 dark:bg-white/[0.03] p-3 border border-amber-900/10 dark:border-white/10">
-                <span className="text-stone-600 dark:text-[#ede8df]/65">Pickup Date & Time</span>
-                <span className="font-semibold text-stone-900 dark:text-[#fcf9f5]">
+                <span className="text-ink-muted dark:text-ink/65">Pickup Date & Time</span>
+                <span className="font-semibold text-ink dark:text-[#fcf9f5]">
                   {selectedOrder.pickupDate || "—"}{" "}
                   {selectedOrder.pickupTime ? `at ${selectedOrder.pickupTime}` : ""}
                 </span>
               </div>
 
               <div className="flex items-center justify-between rounded-xl bg-stone-50 dark:bg-white/[0.03] p-3 border border-amber-900/10 dark:border-white/10">
-                <span className="text-stone-600 dark:text-[#ede8df]/65">Current Status</span>
+                <span className="text-ink-muted dark:text-ink/65">Current Status</span>
                 <span
-                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${
+                  className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${
                     selectedOrder.status === "confirmed"
                       ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300"
                       : selectedOrder.status === "rejected"
@@ -524,20 +524,20 @@ export default function TakeawayPage() {
 
               {/* Ordered Items */}
               <div className="rounded-xl bg-stone-50 dark:bg-white/[0.03] p-4 border border-amber-900/10 dark:border-white/10">
-                <span className="block text-[11px] font-semibold text-stone-500 dark:text-[#ede8df]/60 uppercase tracking-wider mb-2">
+                <span className="block text-xs font-semibold text-ink-muted dark:text-ink/60 uppercase tracking-wider mb-2">
                   Ordered Menu Items
                 </span>
                 <div className="divide-y divide-amber-900/10 dark:divide-white/10">
                   {(selectedOrder.items || []).map((item, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center justify-between py-2 text-xs text-stone-700 dark:text-[#ede8df]/85"
+                      className="flex items-center justify-between py-2 text-xs text-ink-muted dark:text-ink/85"
                     >
                       <div>
-                        <span className="font-medium text-stone-900 dark:text-[#fcf9f5]">
+                        <span className="font-medium text-ink dark:text-[#fcf9f5]">
                           {item.name}
                         </span>
-                        <span className="ml-2 text-stone-500 dark:text-[#ede8df]/60">
+                        <span className="ml-2 text-ink-muted dark:text-ink/60">
                           × {item.quantity}
                         </span>
                       </div>
@@ -545,9 +545,9 @@ export default function TakeawayPage() {
                     </div>
                   ))}
                 </div>
-                <div className="mt-3 pt-2 border-t border-amber-900/10 dark:border-white/10 flex items-center justify-between font-bold text-sm text-stone-900 dark:text-[#fcf9f5]">
+                <div className="mt-3 pt-2 border-t border-amber-900/10 dark:border-white/10 flex items-center justify-between font-bold text-sm text-ink dark:text-[#fcf9f5]">
                   <span>Total Order Amount</span>
-                  <span className="text-amber-800 dark:text-[#c4956a]">
+                  <span className="text-amber-800 dark:text-brand">
                     Rs {selectedOrder.totalAmount}
                   </span>
                 </div>
@@ -555,10 +555,10 @@ export default function TakeawayPage() {
 
               {selectedOrder.notes && (
                 <div className="rounded-xl bg-stone-50 dark:bg-white/[0.03] p-3 border border-amber-900/10 dark:border-white/10">
-                  <span className="block text-[11px] font-semibold text-stone-500 dark:text-[#ede8df]/60 uppercase tracking-wider mb-1">
+                  <span className="block text-xs font-semibold text-ink-muted dark:text-ink/60 uppercase tracking-wider mb-1">
                     Special Instructions
                   </span>
-                  <p className="text-stone-700 dark:text-[#ede8df]/85 italic">
+                  <p className="text-ink-muted dark:text-ink/85 italic">
                     "{selectedOrder.notes}"
                   </p>
                 </div>
@@ -566,10 +566,10 @@ export default function TakeawayPage() {
 
               {selectedOrder.adminMessage && (
                 <div className="rounded-xl bg-stone-50 dark:bg-white/[0.03] p-3 border border-amber-900/10 dark:border-white/10">
-                  <span className="block text-[11px] font-semibold text-stone-500 dark:text-[#ede8df]/60 uppercase tracking-wider mb-1">
+                  <span className="block text-xs font-semibold text-ink-muted dark:text-ink/60 uppercase tracking-wider mb-1">
                     Latest Admin Message
                   </span>
-                  <p className="text-stone-700 dark:text-[#ede8df]/85">
+                  <p className="text-ink-muted dark:text-ink/85">
                     {selectedOrder.adminMessage}
                   </p>
                 </div>
@@ -586,7 +586,7 @@ export default function TakeawayPage() {
                     setSelectedOrder(null);
                     openActionModal(id, "confirmed");
                   }}
-                  className="flex-1 min-h-[40px] rounded-full bg-linear-to-r from-emerald-600 to-teal-600 py-2.5 text-xs font-semibold text-white shadow-lg hover:brightness-110 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+                  className="flex-1 min-h-[40px] rounded-full bg-linear-to-r from-emerald-600 to-teal-600 py-2.5 text-xs font-semibold text-white shadow-lg hover:brightness-110 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand"
                 >
                   CONFIRM ORDER
                 </button>
@@ -599,7 +599,7 @@ export default function TakeawayPage() {
                     setSelectedOrder(null);
                     openActionModal(id, "rejected");
                   }}
-                  className="flex-1 min-h-[40px] rounded-full border border-red-600/30 bg-red-50 dark:bg-red-500/10 py-2.5 text-xs font-semibold text-red-800 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/20 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+                  className="flex-1 min-h-[40px] rounded-full border border-red-600/30 bg-red-50 dark:bg-red-500/10 py-2.5 text-xs font-semibold text-red-800 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/20 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand"
                 >
                   REJECT ORDER
                 </button>

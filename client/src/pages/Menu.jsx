@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Search, Sparkles, Coffee, Leaf, X, RefreshCw, AlertCircle } from "lucide-react";
 import MenuCard from "../components/MenuCard";
+import Container from "../components/ui/Container";
+import Card from "../components/ui/Card";
 import { apiRequest } from "../lib/apiClient";
 import { usePageMeta } from "../lib/usePageMeta";
 
@@ -97,17 +99,17 @@ export default function Menu() {
   return (
     <div className="w-full transition-colors duration-300">
       {/* Generous top padding so the fixed floating navbar NEVER collides with or obscures the header */}
-      <section className="mx-auto w-full max-w-7xl px-4 pt-32 pb-20 sm:px-10 sm:pt-36 sm:pb-24 lg:px-12">
+      <Container as="section" className="pt-32 pb-16 sm:pt-36 sm:pb-24">
         {/* Header */}
         <div className="text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-900/15 bg-amber-100/70 px-4 py-1 text-xs font-bold uppercase tracking-[0.25em] text-amber-900 shadow-xs dark:border-white/[0.08] dark:bg-[#2A201A] dark:text-[#C8956A]">
+          <div className="inline-flex items-center gap-2 rounded-full border border-border-soft bg-card-elevated px-4 py-1 text-xs font-bold uppercase tracking-[0.25em] text-brand shadow-xs">
             <Sparkles className="h-3.5 w-3.5" />
             <span>The Artisan Board</span>
           </div>
-          <h1 className="mt-4 font-display text-3xl font-bold tracking-tight text-stone-900 sm:text-5xl lg:text-6xl dark:text-[#EDE8DF]">
+          <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-ink sm:text-6xl">
             Our Handcrafted Menu
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-stone-600 sm:text-base dark:text-[#9A8878]">
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-ink-muted">
             Slow-simmered Assam chai in clay kulhads, calibrated 9-bar espresso extractions, refreshing iced tonics, and freshly baked hearth savories.
           </p>
         </div>
@@ -125,16 +127,16 @@ export default function Menu() {
                   onClick={() => setCategory(name)}
                   className={`inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
                     isSelected
-                      ? "bg-gradient-to-r from-amber-700 to-amber-900 text-white shadow-md shadow-amber-950/20 dark:from-gold dark:to-caramel dark:text-espresso"
-                      : "border border-amber-900/15 bg-white/80 text-stone-700 hover:bg-amber-100/70 hover:border-amber-700 dark:border-white/[0.07] dark:bg-[#1C1510] dark:text-[#B0A498] dark:hover:bg-gold/15"
+                      ? "bg-linear-to-r from-amber-700 to-amber-900 text-white shadow-md shadow-amber-950/20 dark:from-gold dark:to-caramel dark:text-espresso"
+                      : "border border-border-soft bg-card text-ink-muted hover:bg-card-elevated hover:border-brand/40"
                   }`}
                 >
                   <span>{name}</span>
                   <span
-                    className={`rounded-full px-1.5 py-0.2 text-[10px] font-semibold ${
+                    className={`rounded-full px-1.5 py-0.5 text-xs font-semibold ${
                       isSelected
-                        ? "bg-white/20 text-white"
-                        : "bg-black/5 text-stone-500 dark:bg-white/10 dark:text-[#B0A498]"
+                        ? "bg-white/20 text-white dark:text-espresso"
+                        : "bg-black/5 text-ink-muted dark:bg-white/10"
                     }`}
                   >
                     {count}
@@ -145,19 +147,19 @@ export default function Menu() {
           </div>
 
           <div className="relative w-full max-w-xs">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400 dark:text-[#5C504A]" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search brews, chai, snacks..."
-              className="w-full rounded-full border border-amber-900/15 bg-white py-2 pl-10 pr-9 text-xs font-medium text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-amber-700 focus:ring-2 focus:ring-amber-600/20 dark:border-white/[0.07] dark:bg-[#1C1510] dark:text-[#EDE8DF] dark:placeholder:text-cream/40 dark:focus:border-gold"
+              className="w-full rounded-full border border-border-soft bg-card py-2.5 pl-10 pr-9 text-sm font-medium text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/20"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 dark:hover:text-cream"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink"
                 aria-label="Clear search"
               >
                 <X className="h-3.5 w-3.5" />
@@ -170,30 +172,27 @@ export default function Menu() {
         {status === "loading" && (
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }).map((_, idx) => (
-              <div
-                key={idx}
-                className="overflow-hidden rounded-3xl border border-amber-900/10 bg-white/60 p-4 dark:border-white/[0.06] dark:bg-[#1C1510]"
-              >
+              <Card key={idx} className="overflow-hidden p-4">
                 <div className="h-52 w-full animate-pulse rounded-2xl bg-stone-200/80 dark:bg-white/10" />
                 <div className="mt-4 h-5 w-2/3 animate-pulse rounded-lg bg-stone-200/80 dark:bg-white/10" />
                 <div className="mt-2 h-4 w-full animate-pulse rounded-lg bg-stone-200/60 dark:bg-white/5" />
                 <div className="mt-4 h-8 w-24 animate-pulse rounded-full bg-stone-200/80 dark:bg-white/10" />
-              </div>
+              </Card>
             ))}
           </div>
         )}
 
         {/* Error state with Retry button */}
         {status === "error" && (
-          <div className="mt-16 rounded-3xl border border-rose-500/25 bg-rose-500/5 p-6 sm:p-10 text-center">
+          <div className="mt-16 rounded-2xl border border-rose-500/25 bg-rose-500/5 p-6 sm:p-10 text-center">
             <AlertCircle className="mx-auto h-8 w-8 text-rose-500" />
-            <p className="mt-3 text-base font-semibold text-stone-900 dark:text-[#EDE8DF]">
+            <p className="mt-3 text-base font-semibold text-ink">
               {errorMessage || "Unable to load menu right now."}
             </p>
             <button
               type="button"
               onClick={loadMenu}
-              className="mt-5 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-700 to-amber-900 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-md transition hover:scale-105 dark:from-gold dark:to-caramel dark:text-espresso"
+              className="mt-5 inline-flex items-center gap-2 rounded-full bg-linear-to-r from-amber-700 to-amber-900 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-md transition hover:scale-105 dark:from-gold dark:to-caramel dark:text-espresso"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               <span>Retry</span>
@@ -203,11 +202,11 @@ export default function Menu() {
 
         {/* Empty state when no items match filters */}
         {status === "ready" && visible.length === 0 && (
-          <div className="mt-16 rounded-3xl border border-amber-900/15 bg-white/60 p-6 sm:p-12 text-center dark:border-white/[0.06] dark:bg-[#1C1510]">
-            <p className="text-base font-semibold text-stone-800 dark:text-[#EDE8DF]">
+          <Card className="mt-16 p-6 sm:p-12 text-center">
+            <p className="text-base font-semibold text-ink">
               No menu items match your search.
             </p>
-            <p className="mt-1 text-xs text-stone-500 dark:text-[#7A6A5A]">
+            <p className="mt-1 text-sm text-ink-muted">
               Try choosing another category or clearing your search term.
             </p>
             <button
@@ -216,11 +215,11 @@ export default function Menu() {
                 setCategory("All");
                 setSearchQuery("");
               }}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-700 to-amber-900 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-md transition-transform hover:scale-105 active:scale-95 dark:from-gold dark:to-caramel dark:text-espresso"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-linear-to-r from-amber-700 to-amber-900 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-md transition-transform hover:scale-105 active:scale-95 dark:from-gold dark:to-caramel dark:text-espresso"
             >
               Reset Filters
             </button>
-          </div>
+          </Card>
         )}
 
         {/* Grid */}
@@ -233,27 +232,43 @@ export default function Menu() {
         )}
 
         {/* Booking banner */}
-        <div className="mt-16 sm:mt-20 rounded-[2rem] sm:rounded-[2.5rem] border border-amber-900/15 bg-gradient-to-r from-[#edd9c0] to-[#f7eedf] p-6 text-center shadow-lg dark:border-white/[0.08] dark:bg-gradient-to-r dark:from-[#24120a] dark:to-[#120804] sm:p-12">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-200/60 text-amber-900 dark:bg-[#2A201A] dark:text-[#C8956A]">
-            <Coffee className="h-6 w-6" />
-          </div>
-          <h2 className="mt-4 font-display text-2xl font-bold text-stone-900 sm:text-3xl dark:text-[#EDE8DF]">
-            Reserve Your Seat for Tasting
-          </h2>
-          <p className="mx-auto mt-2 max-w-lg text-sm text-stone-600 dark:text-[#9A8878]">
-            Enjoy your chosen brews fresh from the kettle and hearth with priority seating.
-          </p>
-          <div className="mt-6">
-            <Link
-              to="/booking"
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-700 to-amber-900 px-8 py-3.5 text-xs font-bold uppercase tracking-wider text-white shadow-xl transition-transform hover:scale-105 active:scale-95 dark:from-gold dark:to-caramel dark:text-espresso"
-            >
-              <Leaf className="h-4 w-4" />
-              <span>Book Table with Order</span>
-            </Link>
+        <div className="mt-16 sm:mt-20 overflow-hidden rounded-2xl border border-border-soft bg-linear-to-r from-card-elevated to-cream shadow-lg dark:from-[#24120a] dark:to-[#120804]">
+          <div className="grid items-center md:grid-cols-5">
+            <div className="relative h-56 w-full md:col-span-2 md:h-full md:min-h-[280px]">
+              <img
+                src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=900&q=80"
+                alt="Warmly lit ChaiBean cafe table set for tea and espresso tasting"
+                loading="lazy"
+                decoding="async"
+                width={900}
+                height={600}
+                className="h-full w-full object-cover"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/35 via-transparent to-transparent md:bg-linear-to-r md:from-transparent md:to-black/20" />
+            </div>
+            <div className="p-6 text-center md:col-span-3 md:p-10 md:text-left">
+              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-200/60 text-brand dark:bg-card-elevated md:mx-0">
+                <Coffee className="h-5 w-5" />
+              </div>
+              <h2 className="mt-4 font-display text-3xl sm:text-4xl font-bold text-ink">
+                Reserve Your Seat for Tasting
+              </h2>
+              <p className="mx-auto mt-2 max-w-lg text-base text-ink-muted md:mx-0">
+                Enjoy your chosen brews fresh from the kettle and hearth with priority seating.
+              </p>
+              <div className="mt-6">
+                <Link
+                  to="/booking"
+                  className="inline-flex items-center gap-2 rounded-full bg-linear-to-r from-amber-700 to-amber-900 px-8 py-3.5 text-xs font-bold uppercase tracking-wider text-white shadow-xl transition-transform hover:scale-105 active:scale-95 dark:from-gold dark:to-caramel dark:text-espresso"
+                >
+                  <Leaf className="h-4 w-4" />
+                  <span>Book Table with Order</span>
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
-      </section>
+      </Container>
     </div>
   );
 }

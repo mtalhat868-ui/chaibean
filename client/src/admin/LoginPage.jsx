@@ -321,12 +321,12 @@ export default function LoginPage() {
               <div className="rounded-2xl border border-amber-900/10 bg-white/60 p-4 backdrop-blur-md dark:border-white/10 dark:bg-[#1A130E]/60">
                 <span className="text-xs font-bold text-amber-800 dark:text-[#C4956A] uppercase tracking-wider">Session Security</span>
                 <p className="mt-1 font-display text-xl font-bold text-stone-900 dark:text-[#F5F0E8]">30-Min Auto-Lock</p>
-                <p className="mt-0.5 text-[11px] text-stone-500 dark:text-[#6E5E54]">Cryptographic cookie protection</p>
+                <p className="mt-0.5 text-xs text-stone-500 dark:text-[#6E5E54]">Cryptographic cookie protection</p>
               </div>
               <div className="rounded-2xl border border-amber-900/10 bg-white/60 p-4 backdrop-blur-md dark:border-white/10 dark:bg-[#1A130E]/60">
                 <span className="text-xs font-bold text-amber-800 dark:text-[#C4956A] uppercase tracking-wider">Live Telemetry</span>
                 <p className="mt-1 font-display text-xl font-bold text-stone-900 dark:text-[#F5F0E8]">100% Genuine</p>
-                <p className="mt-0.5 text-[11px] text-stone-500 dark:text-[#6E5E54]">Zero synthetic mock data</p>
+                <p className="mt-0.5 text-xs text-stone-500 dark:text-[#6E5E54]">Zero synthetic mock data</p>
               </div>
             </div>
           </div>
@@ -366,7 +366,7 @@ export default function LoginPage() {
                   <span className="font-display text-2xl font-bold tracking-tight text-stone-900 dark:text-[#f5f0e8]">
                     Chai<span className="text-amber-800 dark:text-[#c4956a]">Bean</span>
                   </span>
-                  <span className="rounded-full bg-amber-100 dark:bg-white/[0.08] border border-amber-300/80 dark:border-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-900 dark:text-[#c4956a]">
+                  <span className="rounded-full bg-amber-100 dark:bg-white/[0.08] border border-amber-300/80 dark:border-white/10 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-amber-900 dark:text-[#c4956a]">
                     Admin Desk
                   </span>
                 </div>
@@ -389,7 +389,7 @@ export default function LoginPage() {
                       <Clock className="h-4 w-4 shrink-0" />
                       <span>Session Expired</span>
                     </div>
-                    <p className="mt-1 leading-relaxed opacity-90 text-[11px]">
+                    <p className="mt-1 leading-relaxed opacity-90 text-xs">
                       Your authenticated session has ended after 30 minutes of inactivity. Please sign in again.
                     </p>
                   </motion.div>
@@ -406,7 +406,7 @@ export default function LoginPage() {
                       <CheckCircle2 className="h-4 w-4 shrink-0" />
                       <span>Security Update</span>
                     </div>
-                    <p className="mt-1 leading-relaxed opacity-90 text-[11px]">
+                    <p className="mt-1 leading-relaxed opacity-90 text-xs">
                       {statusNotice}
                     </p>
                   </motion.div>
@@ -458,7 +458,7 @@ export default function LoginPage() {
                       Password
                     </label>
                     {capsLockActive && (
-                      <span className="flex items-center gap-1 text-[11px] font-semibold text-amber-500">
+                      <span className="flex items-center gap-1 text-xs font-semibold text-amber-500">
                         <AlertCircle className="h-3 w-3" />
                         Caps Lock ON
                       </span>
@@ -537,7 +537,7 @@ export default function LoginPage() {
                         <ShieldAlert className="h-4 w-4 text-red-400" />
                         <span>Security Cooldown Active</span>
                       </div>
-                      <p className="mt-1 leading-relaxed text-red-200/90 text-[11px]">
+                      <p className="mt-1 leading-relaxed text-red-200/90 text-xs">
                         Too many failed attempts. Login temporarily paused for protection.
                       </p>
                       <div className="mt-2 flex items-center gap-2 font-mono text-xs font-bold text-red-300">
@@ -586,7 +586,7 @@ export default function LoginPage() {
               </form>
 
               {/* Security Footnote */}
-              <div className="mt-6 border-t border-black/5 dark:border-white/10 pt-4 flex flex-wrap items-center justify-center gap-1.5 text-center text-[11px] opacity-60">
+              <div className="mt-6 border-t border-black/5 dark:border-white/10 pt-4 flex flex-wrap items-center justify-center gap-1.5 text-center text-xs opacity-60">
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
                 <span>ChaiBean Protection · 30-min auto-timeout &amp; rate limit active</span>
               </div>

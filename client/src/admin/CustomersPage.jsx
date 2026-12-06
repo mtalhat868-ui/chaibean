@@ -166,7 +166,7 @@ export default function CustomersPage() {
       {/* Rollover KPI Cards */}
       <div className="grid gap-5 sm:grid-cols-3">
         <div className="rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/88 dark:bg-[#16100b]/88 p-6 backdrop-blur-xl shadow-sm">
-          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-teal-600 dark:text-teal-400">
+          <span className="text-xs font-bold uppercase tracking-[0.2em] text-teal-600 dark:text-teal-400">
             Active Current Month
           </span>
           <p className="mt-2 font-display text-4xl font-bold tracking-tight text-stone-900 dark:text-[#f5f0e8]">
@@ -176,7 +176,7 @@ export default function CustomersPage() {
         </div>
 
         <div className="rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/88 dark:bg-[#16100b]/88 p-6 backdrop-blur-xl shadow-sm">
-          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-800 dark:text-[#c4956a]">
+          <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-800 dark:text-[#c4956a]">
             Archived Historical
           </span>
           <p className="mt-2 font-display text-4xl font-bold tracking-tight text-stone-900 dark:text-[#f5f0e8]">
@@ -186,7 +186,7 @@ export default function CustomersPage() {
         </div>
 
         <div className="rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/88 dark:bg-[#16100b]/88 p-6 backdrop-blur-xl shadow-sm">
-          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400">
+          <span className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400">
             Total Patron Base
           </span>
           <p className="mt-2 font-display text-4xl font-bold tracking-tight text-stone-900 dark:text-[#f5f0e8]">
@@ -203,7 +203,7 @@ export default function CustomersPage() {
           <button
             type="button"
             onClick={() => setActiveTab("current")}
-            className={`rounded-full px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs transition ${
+            className={`rounded-full px-3 sm:px-4 py-1.5 text-xs sm:text-xs transition ${
               activeTab === "current"
                 ? "bg-linear-to-r from-amber-800 to-amber-950 text-white font-bold shadow-sm"
                 : "opacity-65 hover:opacity-100"
@@ -214,7 +214,7 @@ export default function CustomersPage() {
           <button
             type="button"
             onClick={() => setActiveTab("historical")}
-            className={`rounded-full px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs transition ${
+            className={`rounded-full px-3 sm:px-4 py-1.5 text-xs sm:text-xs transition ${
               activeTab === "historical"
                 ? "bg-linear-to-r from-amber-800 to-amber-950 text-white font-bold shadow-sm"
                 : "opacity-65 hover:opacity-100"
@@ -225,7 +225,7 @@ export default function CustomersPage() {
           <button
             type="button"
             onClick={() => setActiveTab("all")}
-            className={`rounded-full px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs transition ${
+            className={`rounded-full px-3 sm:px-4 py-1.5 text-xs sm:text-xs transition ${
               activeTab === "all"
                 ? "bg-linear-to-r from-amber-800 to-amber-950 text-white font-bold shadow-sm"
                 : "opacity-65 hover:opacity-100"
@@ -271,7 +271,7 @@ export default function CustomersPage() {
                     </div>
                     <div className="min-w-0">
                       <p className="font-bold text-stone-900 dark:text-[#f5f0e8] truncate">{c.name}</p>
-                      {c.phone && <p className="text-[11px] opacity-70 font-mono">{c.phone}</p>}
+                      {c.phone && <p className="text-xs opacity-70 font-mono">{c.phone}</p>}
                     </div>
                   </div>
                   <span className="shrink-0 font-bold text-sm text-emerald-600 dark:text-emerald-400">
@@ -279,7 +279,7 @@ export default function CustomersPage() {
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] opacity-75">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs opacity-75">
                   <span>{c.totalOrders} orders · {c.reservationsCount || 0} tables</span>
                   <span>
                     {new Date(c.mostRecentDate).toLocaleDateString([], {
@@ -294,7 +294,7 @@ export default function CustomersPage() {
                   <button
                     type="button"
                     onClick={() => setSelectedCustomer(c)}
-                    className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-[11px] font-bold text-amber-800 dark:text-[#c4956a] hover:bg-amber-500/20 transition"
+                    className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-800 dark:text-[#c4956a] hover:bg-amber-500/20 transition"
                   >
                     View History
                   </button>
@@ -307,7 +307,7 @@ export default function CustomersPage() {
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full min-w-[700px] text-left text-xs">
               <thead>
-                <tr className="border-b border-black/5 dark:border-white/10 text-[10px] font-bold uppercase tracking-wider opacity-60">
+                <tr className="border-b border-black/5 dark:border-white/10 text-xs font-bold uppercase tracking-wider opacity-60">
                   <th className="py-3 px-4">Customer Name</th>
                   <th className="py-3 px-4">Contact Info</th>
                   <th className="py-3 px-4">Total Orders</th>
@@ -334,7 +334,7 @@ export default function CustomersPage() {
                     <td className="py-4 px-4 opacity-80">
                       <div>
                         {c.phone && <p>{c.phone}</p>}
-                        {c.email && <p className="text-[10px] opacity-60">{c.email}</p>}
+                        {c.email && <p className="text-xs opacity-60">{c.email}</p>}
                       </div>
                     </td>
                     <td className="py-4 px-4 font-bold">{c.totalOrders} orders</td>
@@ -361,7 +361,7 @@ export default function CustomersPage() {
                       <button
                         type="button"
                         onClick={() => setSelectedCustomer(c)}
-                        className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-[11px] font-bold text-amber-800 dark:text-[#c4956a] hover:bg-amber-500/20 transition"
+                        className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-bold text-amber-800 dark:text-[#c4956a] hover:bg-amber-500/20 transition"
                       >
                         View History
                       </button>
@@ -394,7 +394,7 @@ export default function CustomersPage() {
             >
               <div className="flex items-center justify-between pb-4 border-b border-black/10 dark:border-white/10">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-[#c4956a]">
+                  <span className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-[#c4956a]">
                     Patron History Dossier
                   </span>
                   <h3 className="font-display text-2xl font-bold text-stone-900 dark:text-[#f5f0e8]">{selectedCustomer.name}</h3>
@@ -436,13 +436,13 @@ export default function CustomersPage() {
                       >
                         <div>
                           <span className="font-bold">{h.orderNumber}</span>
-                          <p className="opacity-60 text-[10px]">
+                          <p className="opacity-60 text-xs">
                             {new Date(h.date).toLocaleDateString()} · {h.itemsCount} items
                           </p>
                         </div>
                         <div className="text-right">
                           <span className="font-bold text-emerald-500">Rs {h.totalAmount}</span>
-                          <p className="text-[10px] capitalize opacity-70">{h.status}</p>
+                          <p className="text-xs capitalize opacity-70">{h.status}</p>
                         </div>
                       </div>
                     ))}
@@ -466,7 +466,7 @@ export default function CustomersPage() {
                           <span className="font-bold">
                             {r.date} at {r.time}
                           </span>
-                          {r.note && <p className="opacity-60 text-[10px]">"{r.note}"</p>}
+                          {r.note && <p className="opacity-60 text-xs">"{r.note}"</p>}
                         </div>
                         <span className="rounded-md bg-black/5 dark:bg-white/5 px-2 py-0.5 font-bold">
                           {r.guests} guests

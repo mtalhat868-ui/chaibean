@@ -243,7 +243,7 @@ export default function ReturnsPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left text-xs">
               <thead>
-                <tr className="border-b border-amber-900/10 dark:border-white/10 bg-amber-900/5 dark:bg-black/20 text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-[#ede8df]/60">
+                <tr className="border-b border-amber-900/10 dark:border-white/10 bg-amber-900/5 dark:bg-black/20 text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-[#ede8df]/60">
                   <th className="py-3 px-4">Order #</th>
                   <th className="py-3 px-4">Customer</th>
                   <th className="py-3 px-4">Amount</th>
@@ -265,14 +265,14 @@ export default function ReturnsPage() {
                     </td>
                     <td className="py-4 px-4">
                       <p className="font-bold text-stone-900 dark:text-[#f5f0e8]">{ret.customerName}</p>
-                      <p className="text-[11px] text-stone-600 dark:text-[#ede8df]/60">{ret.customerPhone}</p>
+                      <p className="text-xs text-stone-600 dark:text-[#ede8df]/60">{ret.customerPhone}</p>
                     </td>
                     <td className="py-4 px-4 font-bold text-red-700 dark:text-red-400">
                       Rs {ret.totalAmount}
                     </td>
                     <td className="py-4 px-4">
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold capitalize ${
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold capitalize ${
                           ret.status === "cancelled" || ret.status === "returned"
                             ? "bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300"
                             : "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300"
@@ -283,7 +283,7 @@ export default function ReturnsPage() {
                       </span>
                     </td>
                     <td className="py-4 px-4">
-                      <span className="rounded-md bg-amber-900/5 dark:bg-white/5 px-2 py-0.5 font-bold uppercase text-[11px] tracking-wider text-stone-700 dark:text-[#ede8df]/80">
+                      <span className="rounded-md bg-amber-900/5 dark:bg-white/5 px-2 py-0.5 font-bold uppercase text-xs tracking-wider text-stone-700 dark:text-[#ede8df]/80">
                         {ret.returnStatus || "None"}
                       </span>
                     </td>
@@ -302,7 +302,7 @@ export default function ReturnsPage() {
                       <button
                         type="button"
                         onClick={() => openManageModal(ret)}
-                        className="min-h-[36px] rounded-lg border border-amber-700/30 bg-amber-50 dark:border-[#c4956a]/30 dark:bg-[#c4956a]/10 px-3 py-1 text-[11px] font-bold text-amber-800 dark:text-[#c4956a] hover:bg-amber-100 dark:hover:bg-[#c4956a]/20 transition outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+                        className="min-h-[36px] rounded-lg border border-amber-700/30 bg-amber-50 dark:border-[#c4956a]/30 dark:bg-[#c4956a]/10 px-3 py-1 text-xs font-bold text-amber-800 dark:text-[#c4956a] hover:bg-amber-100 dark:hover:bg-[#c4956a]/20 transition outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
                       >
                         Manage
                       </button>

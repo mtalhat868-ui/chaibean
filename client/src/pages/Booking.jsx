@@ -137,10 +137,10 @@ function composeNote(zone, note) {
 }
 
 const labelClass =
-  "block text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-[#D9CDBF]";
+  "block text-xs font-bold uppercase tracking-wider text-ink-muted dark:text-ink-muted";
 const errorClass = "mt-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400";
 const cardClass =
-  "rounded-[2rem] border border-amber-900/15 bg-white/90 shadow-[0_20px_50px_rgba(80,45,20,0.12)] backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#13100C]/95 dark:shadow-[0_25px_60px_rgba(0,0,0,0.8)]";
+  "rounded-[2rem] border border-amber-900/15 bg-white/90 shadow-[0_20px_50px_rgba(80,45,20,0.12)] backdrop-blur-xl dark:border-white/[0.08] dark:bg-card/95 dark:shadow-[0_25px_60px_rgba(0,0,0,0.8)]";
 
 // Small selectable pill used for dates, times, party sizes and request ideas.
 function Chip({ active, onClick, disabled = false, className = "", children }) {
@@ -152,8 +152,8 @@ function Chip({ active, onClick, disabled = false, className = "", children }) {
       aria-pressed={active}
       className={`rounded-full text-xs font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-40 ${className} ${
         active
-          ? "bg-amber-800 text-white shadow-md shadow-amber-900/20 dark:bg-[#C8956A] dark:text-[#13100C]"
-          : "border border-amber-900/20 bg-amber-50/70 text-stone-700 hover:border-amber-600 hover:bg-amber-100 dark:border-white/10 dark:bg-black/40 dark:text-[#D9CDBF] dark:hover:border-[#C8956A]/50"
+          ? "bg-amber-800 text-white shadow-md shadow-amber-900/20 dark:bg-brand dark:text-espresso-deep"
+          : "border border-amber-900/20 bg-amber-50/70 text-ink-muted hover:border-amber-600 hover:bg-amber-100 dark:border-white/10 dark:bg-black/40 dark:text-ink-muted dark:hover:border-[#C8956A]/50"
       }`}
     >
       {children}
@@ -184,13 +184,13 @@ function Field({ label, htmlFor, labelId, error, children }) {
 function SummaryRow({ icon: Icon, label, value }) {
   return (
     <div className="flex items-start justify-between gap-4 py-3">
-      <span className="flex shrink-0 items-center gap-2 text-xs font-semibold text-stone-500 dark:text-[#9A8878]">
-        <Icon className="h-4 w-4 text-amber-700 dark:text-[#C8956A]" />
+      <span className="flex shrink-0 items-center gap-2 text-xs font-semibold text-ink-muted dark:text-ink-muted">
+        <Icon className="h-4 w-4 text-amber-700 dark:text-brand" />
         {label}
       </span>
       <span
         className={`min-w-0 break-words text-right text-sm font-semibold ${
-          value ? "text-stone-900 dark:text-[#EDE8DF]" : "text-stone-400 dark:text-[#5C504A]"
+          value ? "text-ink dark:text-ink" : "text-stone-400 dark:text-ink-muted"
         }`}
       >
         {value || "Not chosen yet"}
@@ -668,30 +668,30 @@ export default function Booking() {
           transition={{ duration: 0.5 }}
           className="mx-auto max-w-2xl text-center"
         >
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-900/20 bg-amber-100/80 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.25em] text-amber-900 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#2A201A] dark:text-[#C8956A]">
+          <div className="inline-flex items-center gap-2 rounded-full border border-amber-900/20 bg-amber-100/80 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.25em] text-amber-900 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-card-elevated dark:text-brand">
             <Sparkles className="h-3.5 w-3.5" />
             <span>Table Concierge</span>
           </div>
-          <h1 className="mt-4 font-display text-3xl font-bold leading-[1.15] tracking-tight text-stone-900 sm:text-5xl lg:text-6xl dark:text-[#EDE8DF]">
+          <h1 className="mt-4 font-display text-3xl font-bold leading-[1.15] tracking-tight text-ink sm:text-5xl lg:text-6xl dark:text-ink">
             Start With Coffee, <br className="hidden sm:block" />
-            <span className="font-normal italic text-amber-800 dark:text-[#C8956A]">
+            <span className="font-normal italic text-amber-800 dark:text-brand">
               Stay For The Conversation
             </span>
           </h1>
-          <p className="mt-4 text-sm leading-relaxed text-stone-700 sm:text-base dark:text-[#D9CDBF]">
+          <p className="mt-4 text-sm leading-relaxed text-ink-muted sm:text-base dark:text-ink-muted">
             Three quick steps and your table is requested.
           </p>
         </motion.div>
 
         {/* Navigation Selector: Reserve a Table / Order Takeaway / Check Status */}
-        <div className="mx-auto mt-8 flex w-full max-w-md items-center justify-center rounded-full border border-amber-900/20 bg-white/80 p-1 sm:p-1.5 shadow-md backdrop-blur-xl dark:border-white/10 dark:bg-[#16100b]/80">
+        <div className="mx-auto mt-8 flex w-full max-w-md items-center justify-center rounded-full border border-amber-900/20 bg-white/80 p-1 sm:p-1.5 shadow-md backdrop-blur-xl dark:border-white/10 dark:bg-card/80">
           <button
             type="button"
             onClick={() => { setActiveTab("reserve"); setSubmitError(""); }}
-            className={`flex-1 whitespace-nowrap rounded-full py-2 px-2 sm:py-2.5 sm:px-4 text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
+            className={`flex-1 whitespace-nowrap rounded-full py-2 px-2 sm:py-2.5 sm:px-4 text-xs sm:text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
               activeTab === "reserve"
-                ? "bg-amber-800 text-white shadow-md dark:bg-[#C8956A] dark:text-[#13100C]"
-                : "text-stone-600 hover:text-stone-900 dark:text-[#EDE8DF]/70 dark:hover:text-[#EDE8DF]"
+                ? "bg-amber-800 text-white shadow-md dark:bg-brand dark:text-espresso-deep"
+                : "text-ink-muted hover:text-ink dark:text-ink/70 dark:hover:text-ink"
             }`}
           >
             Reserve Table
@@ -699,10 +699,10 @@ export default function Booking() {
           <button
             type="button"
             onClick={() => { setActiveTab("takeaway"); setTakeawayError(""); }}
-            className={`flex-1 whitespace-nowrap rounded-full py-2 px-2 sm:py-2.5 sm:px-4 text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
+            className={`flex-1 whitespace-nowrap rounded-full py-2 px-2 sm:py-2.5 sm:px-4 text-xs sm:text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
               activeTab === "takeaway"
-                ? "bg-amber-800 text-white shadow-md dark:bg-[#C8956A] dark:text-[#13100C]"
-                : "text-stone-600 hover:text-stone-900 dark:text-[#EDE8DF]/70 dark:hover:text-[#EDE8DF]"
+                ? "bg-amber-800 text-white shadow-md dark:bg-brand dark:text-espresso-deep"
+                : "text-ink-muted hover:text-ink dark:text-ink/70 dark:hover:text-ink"
             }`}
           >
             Takeaway
@@ -710,10 +710,10 @@ export default function Booking() {
           <button
             type="button"
             onClick={() => { setActiveTab("status"); setLookupError(""); }}
-            className={`flex-1 whitespace-nowrap rounded-full py-2 px-2 sm:py-2.5 sm:px-4 text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
+            className={`flex-1 whitespace-nowrap rounded-full py-2 px-2 sm:py-2.5 sm:px-4 text-xs sm:text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
               activeTab === "status"
-                ? "bg-amber-800 text-white shadow-md dark:bg-[#C8956A] dark:text-[#13100C]"
-                : "text-stone-600 hover:text-stone-900 dark:text-[#EDE8DF]/70 dark:hover:text-[#EDE8DF]"
+                ? "bg-amber-800 text-white shadow-md dark:bg-brand dark:text-espresso-deep"
+                : "text-ink-muted hover:text-ink dark:text-ink/70 dark:hover:text-ink"
             }`}
           >
             Check Status
@@ -768,30 +768,30 @@ export default function Booking() {
               <div className="px-6 py-6 sm:px-8">
                 {bookingFeedback.bookingRef && (
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-amber-900/25 pb-4 dark:border-white/15">
-                    <span className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-[#C8956A]">
+                    <span className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-brand">
                       Booking reference
                     </span>
-                    <span className="rounded-full border border-amber-700/30 bg-amber-200/70 px-3.5 py-1 font-mono text-sm font-bold text-stone-900 dark:border-white/10 dark:bg-white/10 dark:text-[#EDE8DF]">
+                    <span className="rounded-full border border-amber-700/30 bg-amber-200/70 px-3.5 py-1 font-mono text-sm font-bold text-ink dark:border-white/10 dark:bg-white/10 dark:text-ink">
                       {bookingFeedback.bookingRef}
                     </span>
                   </div>
                 )}
-                <dl className="mt-4 space-y-2.5 text-sm text-stone-700 dark:text-[#C4B9AD]">
+                <dl className="mt-4 space-y-2.5 text-sm text-ink-muted dark:text-ink-muted">
                   <div className="flex justify-between gap-4">
                     <dt>Date</dt>
-                    <dd className="text-right font-semibold text-stone-900 dark:text-[#EDE8DF]">
+                    <dd className="text-right font-semibold text-ink dark:text-ink">
                       {formatDate(bookingFeedback.date) || bookingFeedback.date}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-4">
                     <dt>Time</dt>
-                    <dd className="font-semibold text-stone-900 dark:text-[#EDE8DF]">
+                    <dd className="font-semibold text-ink dark:text-ink">
                       {formatTime(bookingFeedback.time) || bookingFeedback.time}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-4">
                     <dt>Party size</dt>
-                    <dd className="font-semibold text-stone-900 dark:text-[#EDE8DF]">
+                    <dd className="font-semibold text-ink dark:text-ink">
                       {bookingFeedback.guests}{" "}
                       {Number(bookingFeedback.guests) === 1 ? "guest" : "guests"}
                     </dd>
@@ -799,7 +799,7 @@ export default function Booking() {
                   {bookingFeedback.note && (
                     <div className="flex justify-between gap-4">
                       <dt>Request</dt>
-                      <dd className="min-w-0 break-words text-right font-semibold text-stone-900 dark:text-[#EDE8DF]">
+                      <dd className="min-w-0 break-words text-right font-semibold text-ink dark:text-ink">
                         {bookingFeedback.note}
                       </dd>
                     </div>
@@ -833,10 +833,10 @@ export default function Booking() {
 
                 {bookingFeedback.adminMessage && (
                   <div className="mt-5 rounded-2xl border border-amber-900/15 bg-amber-50/80 p-4 dark:border-white/10 dark:bg-white/5">
-                    <span className="block text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-[#C8956A]">
+                    <span className="block text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-brand">
                       Message from ChaiBean Desk
                     </span>
-                    <p className="mt-1 text-xs text-stone-800 dark:text-[#EDE8DF] leading-relaxed">
+                    <p className="mt-1 text-xs text-ink dark:text-ink leading-relaxed">
                       {bookingFeedback.adminMessage}
                     </p>
                   </div>
@@ -852,7 +852,7 @@ export default function Booking() {
                         bookingFeedback.email
                       )
                     }
-                    className="inline-flex items-center gap-1.5 rounded-full border border-amber-900/20 bg-amber-50/80 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-stone-800 transition hover:bg-amber-100 dark:border-white/20 dark:bg-white/5 dark:text-[#EDE8DF]"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-amber-900/20 bg-amber-50/80 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-ink transition hover:bg-amber-100 dark:border-white/20 dark:bg-white/5 dark:text-ink"
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
                     <span>Refresh Status</span>
@@ -860,7 +860,7 @@ export default function Booking() {
                   <button
                     type="button"
                     onClick={() => setBookingFeedback(null)}
-                    className="rounded-full bg-linear-to-r from-amber-700 to-amber-900 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg transition hover:scale-105 dark:from-[#C8956A] dark:to-[#A9774C] dark:text-[#13100C]"
+                    className="rounded-full bg-linear-to-r from-amber-700 to-amber-900 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg transition hover:scale-105 dark:from-[#C8956A] dark:to-[#A9774C] dark:text-espresso-deep"
                   >
                     Book another table
                   </button>
@@ -899,10 +899,10 @@ export default function Booking() {
                           <span
                             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 transition-all ${
                               done
-                                ? "border-amber-800 bg-amber-800 text-white dark:border-[#C8956A] dark:bg-[#C8956A] dark:text-[#13100C]"
+                                ? "border-amber-800 bg-amber-800 text-white dark:border-brand dark:bg-brand dark:text-espresso-deep"
                                 : current
-                                  ? "border-amber-800 bg-amber-100 text-amber-900 shadow-md shadow-amber-900/15 dark:border-[#C8956A] dark:bg-[#2A201A] dark:text-[#C8956A]"
-                                  : "border-amber-900/20 bg-transparent text-stone-400 dark:border-white/15 dark:text-[#5C504A]"
+                                  ? "border-amber-800 bg-amber-100 text-amber-900 shadow-md shadow-amber-900/15 dark:border-brand dark:bg-card-elevated dark:text-brand"
+                                  : "border-amber-900/20 bg-transparent text-stone-400 dark:border-white/15 dark:text-ink-muted"
                             }`}
                           >
                             {done ? <Check className="h-5 w-5" /> : <Icon className="h-5 w-5" />}
@@ -910,8 +910,8 @@ export default function Booking() {
                           <span
                             className={`hidden text-xs font-bold uppercase tracking-wider sm:block ${
                               current || done
-                                ? "text-stone-900 dark:text-[#EDE8DF]"
-                                : "text-stone-400 dark:text-[#5C504A]"
+                                ? "text-ink dark:text-ink"
+                                : "text-stone-400 dark:text-ink-muted"
                             }`}
                           >
                             {s.label}
@@ -921,7 +921,7 @@ export default function Booking() {
                           <span
                             className={`mx-3 h-0.5 flex-1 rounded-full transition-colors ${
                               done
-                                ? "bg-amber-800 dark:bg-[#C8956A]"
+                                ? "bg-amber-800 dark:bg-brand"
                                 : "bg-amber-900/15 dark:bg-white/10"
                             }`}
                           />
@@ -960,10 +960,10 @@ export default function Booking() {
                     )}
                   </AnimatePresence>
                   <div className="mb-6">
-                    <h2 className="font-display text-2xl font-bold text-stone-900 dark:text-[#EDE8DF]">
+                    <h2 className="font-display text-2xl font-bold text-ink dark:text-ink">
                       {currentStep.title}
                     </h2>
-                    <p className="mt-1 text-sm text-stone-500 dark:text-[#9A8878]">
+                    <p className="mt-1 text-sm text-ink-muted dark:text-ink-muted">
                       {currentStep.hint}
                     </p>
                   </div>
@@ -1049,16 +1049,16 @@ export default function Booking() {
                                   onClick={() => setPartySize(guests - 1)}
                                   disabled={guests <= MIN_GUESTS}
                                   aria-label="Decrease number of guests"
-                                  className="flex h-11 w-11 items-center justify-center rounded-xl text-amber-900 transition hover:bg-amber-200/70 disabled:cursor-not-allowed disabled:opacity-35 dark:text-[#C8956A] dark:hover:bg-white/10"
+                                  className="flex h-11 w-11 items-center justify-center rounded-xl text-amber-900 transition hover:bg-amber-200/70 disabled:cursor-not-allowed disabled:opacity-35 dark:text-brand dark:hover:bg-white/10"
                                 >
                                   <Minus className="h-4 w-4" />
                                 </button>
                                 <output
                                   aria-live="polite"
-                                  className="w-20 text-center text-xl font-bold leading-none text-stone-900 dark:text-[#EDE8DF]"
+                                  className="w-20 text-center text-xl font-bold leading-none text-ink dark:text-ink"
                                 >
                                   {guests}
-                                  <span className="mt-1 block text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-[#9A8878]">
+                                  <span className="mt-1 block text-xs font-semibold uppercase tracking-wider text-ink-muted dark:text-ink-muted">
                                     {guests === 1 ? "guest" : "guests"}
                                   </span>
                                 </output>
@@ -1067,7 +1067,7 @@ export default function Booking() {
                                   onClick={() => setPartySize(guests + 1)}
                                   disabled={guests >= MAX_GUESTS}
                                   aria-label="Increase number of guests"
-                                  className="flex h-11 w-11 items-center justify-center rounded-xl text-amber-900 transition hover:bg-amber-200/70 disabled:cursor-not-allowed disabled:opacity-35 dark:text-[#C8956A] dark:hover:bg-white/10"
+                                  className="flex h-11 w-11 items-center justify-center rounded-xl text-amber-900 transition hover:bg-amber-200/70 disabled:cursor-not-allowed disabled:opacity-35 dark:text-brand dark:hover:bg-white/10"
                                 >
                                   <Plus className="h-4 w-4" />
                                 </button>
@@ -1109,24 +1109,24 @@ export default function Booking() {
                                     onClick={() => setZone(selected ? "" : item.id)}
                                     className={`flex items-center gap-3 rounded-2xl border p-3.5 text-left transition-all ${
                                       selected
-                                        ? "border-amber-800 bg-amber-100/80 shadow-md shadow-amber-900/10 dark:border-[#C8956A] dark:bg-[#2A201A]"
+                                        ? "border-amber-800 bg-amber-100/80 shadow-md shadow-amber-900/10 dark:border-brand dark:bg-card-elevated"
                                         : "border-amber-900/15 bg-amber-50/50 hover:border-amber-600 dark:border-white/10 dark:bg-black/30 dark:hover:border-[#C8956A]/50"
                                     }`}
                                   >
                                     <span
                                       className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
                                         selected
-                                          ? "bg-amber-800 text-white dark:bg-[#C8956A] dark:text-[#13100C]"
-                                          : "bg-amber-200/70 text-amber-900 dark:bg-white/10 dark:text-[#C8956A]"
+                                          ? "bg-amber-800 text-white dark:bg-brand dark:text-espresso-deep"
+                                          : "bg-amber-200/70 text-amber-900 dark:bg-white/10 dark:text-brand"
                                       }`}
                                     >
                                       <Icon className="h-5 w-5" />
                                     </span>
                                     <span className="min-w-0">
-                                      <span className="block text-sm font-bold text-stone-900 dark:text-[#EDE8DF]">
+                                      <span className="block text-sm font-bold text-ink dark:text-ink">
                                         {item.id}
                                       </span>
-                                      <span className="block text-xs text-stone-500 dark:text-[#9A8878]">
+                                      <span className="block text-xs text-ink-muted dark:text-ink-muted">
                                         {item.hint}
                                       </span>
                                     </span>
@@ -1134,7 +1134,7 @@ export default function Booking() {
                                 );
                               })}
                             </div>
-                            <p className="mt-2 text-xs text-stone-500 dark:text-[#7A6A5A]">
+                            <p className="mt-2 text-xs text-ink-muted dark:text-ink-muted">
                               A seating wish is a request, not a guarantee. The cafe does its best.
                             </p>
                           </div>
@@ -1147,7 +1147,7 @@ export default function Booking() {
                           <div className="grid gap-5 sm:grid-cols-2">
                             <Field label="Full name *" htmlFor="booking-name" error={errors.name}>
                               <div className="relative flex items-center">
-                                <User className="pointer-events-none absolute left-4 z-10 h-5 w-5 shrink-0 text-amber-700 dark:text-[#C8956A]" />
+                                <User className="pointer-events-none absolute left-4 z-10 h-5 w-5 shrink-0 text-amber-700 dark:text-brand" />
                                 <input
                                   id="booking-name"
                                   name="name"
@@ -1165,7 +1165,7 @@ export default function Booking() {
                             </Field>
                             <Field label="Phone number *" htmlFor="booking-phone" error={errors.phone}>
                               <div className="relative flex items-center">
-                                <Phone className="pointer-events-none absolute left-4 z-10 h-5 w-5 shrink-0 text-amber-700 dark:text-[#C8956A]" />
+                                <Phone className="pointer-events-none absolute left-4 z-10 h-5 w-5 shrink-0 text-amber-700 dark:text-brand" />
                                 <input
                                   id="booking-phone"
                                   name="phone"
@@ -1185,7 +1185,7 @@ export default function Booking() {
 
                           <Field label="Email address (optional, for booking confirmation)" htmlFor="booking-email" error={errors.email}>
                             <div className="relative flex items-center">
-                              <Mail className="pointer-events-none absolute left-4 z-10 h-5 w-5 shrink-0 text-amber-700 dark:text-[#C8956A]" />
+                              <Mail className="pointer-events-none absolute left-4 z-10 h-5 w-5 shrink-0 text-amber-700 dark:text-brand" />
                               <input
                                 id="booking-email"
                                 name="email"
@@ -1221,7 +1221,7 @@ export default function Booking() {
                               ))}
                             </div>
                             <div className="relative flex items-center">
-                              <StickyNote className="pointer-events-none absolute left-4 z-10 h-5 w-5 shrink-0 text-amber-700 dark:text-[#C8956A]" />
+                              <StickyNote className="pointer-events-none absolute left-4 z-10 h-5 w-5 shrink-0 text-amber-700 dark:text-brand" />
                               <input
                                 id="booking-note"
                                 name="note"
@@ -1234,7 +1234,7 @@ export default function Booking() {
                                 className="field-icon-input"
                               />
                             </div>
-                            <p className="text-right text-[11px] text-stone-500 dark:text-[#7A6A5A]">
+                            <p className="text-right text-xs text-ink-muted dark:text-ink-muted">
                               {form.note.length}/{NOTE_INPUT_MAX}
                             </p>
                           </Field>
@@ -1249,13 +1249,13 @@ export default function Booking() {
                         type="button"
                         onClick={() => showStep(step - 1, -1)}
                         disabled={isLoading}
-                        className="inline-flex items-center justify-center gap-2 rounded-2xl border border-amber-900/20 bg-amber-50/70 px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-stone-800 transition hover:bg-amber-100 disabled:opacity-50 dark:border-white/15 dark:bg-white/5 dark:text-[#EDE8DF] dark:hover:bg-white/10"
+                        className="inline-flex items-center justify-center gap-2 rounded-2xl border border-amber-900/20 bg-amber-50/70 px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-ink transition hover:bg-amber-100 disabled:opacity-50 dark:border-white/15 dark:bg-white/5 dark:text-ink dark:hover:bg-white/10"
                       >
                         <ArrowLeft className="h-4 w-4" />
                         Back
                       </button>
                     ) : (
-                      <span className="hidden text-xs text-stone-500 sm:block dark:text-[#7A6A5A]">
+                      <span className="hidden text-xs text-ink-muted sm:block dark:text-ink-muted">
                         Step 1 of {STEPS.length}
                       </span>
                     )}
@@ -1264,7 +1264,7 @@ export default function Booking() {
                       type="submit"
                       disabled={isLoading}
                       aria-busy={isLoading}
-                      className="group inline-flex items-center justify-center gap-2 rounded-2xl bg-linear-to-r from-amber-700 via-amber-800 to-amber-900 px-8 py-3.5 text-xs font-bold uppercase tracking-widest text-white shadow-xl shadow-amber-950/20 transition-all duration-200 hover:scale-[1.02] hover:shadow-2xl disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100 sm:text-sm dark:from-[#C8956A] dark:via-[#B9855A] dark:to-[#A9774C] dark:text-[#13100C]"
+                      className="group inline-flex items-center justify-center gap-2 rounded-2xl bg-linear-to-r from-amber-700 via-amber-800 to-amber-900 px-8 py-3.5 text-xs font-bold uppercase tracking-widest text-white shadow-xl shadow-amber-950/20 transition-all duration-200 hover:scale-[1.02] hover:shadow-2xl disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100 sm:text-sm dark:from-[#C8956A] dark:via-[#B9855A] dark:to-[#A9774C] dark:text-espresso-deep"
                     >
                       {isLoading ? (
                         <>
@@ -1285,8 +1285,8 @@ export default function Booking() {
                     </button>
                   </div>
 
-                  <p className="mt-5 flex items-center justify-center gap-2 text-xs text-stone-600 dark:text-[#9A8878]">
-                    <ShieldCheck className="h-4 w-4 shrink-0 text-amber-700 dark:text-[#C8956A]" />
+                  <p className="mt-5 flex items-center justify-center gap-2 text-xs text-ink-muted dark:text-ink-muted">
+                    <ShieldCheck className="h-4 w-4 shrink-0 text-amber-700 dark:text-brand" />
                     <span>The cafe confirms every booking request.</span>
                   </p>
                 </form>
@@ -1315,7 +1315,7 @@ export default function Booking() {
                         <p className="font-display text-lg font-bold leading-tight text-white">
                           ChaiBean Cafe
                         </p>
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/75">
+                        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/75">
                           Artisan roastery &amp; chai
                         </p>
                       </div>
@@ -1323,7 +1323,7 @@ export default function Booking() {
                   </div>
 
                   <div className="p-6 sm:p-7">
-                    <h2 className="font-display text-xl font-bold text-stone-900 dark:text-[#EDE8DF]">
+                    <h2 className="font-display text-xl font-bold text-ink dark:text-ink">
                       Your booking pass
                     </h2>
                     <div className="mt-2 divide-y divide-dashed divide-amber-900/20 dark:divide-white/10">
@@ -1341,10 +1341,10 @@ export default function Booking() {
                       )}
                     </div>
 
-                    <ul className="mt-5 space-y-3 border-t border-amber-900/10 pt-5 text-xs text-stone-700 dark:border-white/[0.07] dark:text-[#D9CDBF]">
+                    <ul className="mt-5 space-y-3 border-t border-amber-900/10 pt-5 text-xs text-ink-muted dark:border-white/[0.07] dark:text-ink-muted">
                       {PERKS.map((text) => (
                         <li key={text} className="flex items-center gap-3">
-                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-200/80 text-amber-900 dark:bg-white/10 dark:text-[#C8956A]">
+                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-200/80 text-amber-900 dark:bg-white/10 dark:text-brand">
                             <CheckCircle2 className="h-3.5 w-3.5" />
                           </span>
                           <span>{text}</span>
@@ -1352,14 +1352,14 @@ export default function Booking() {
                       ))}
                     </ul>
 
-                    <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-amber-900/10 pt-4 text-xs text-stone-600 dark:border-white/[0.07] dark:text-[#9A8878]">
+                    <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-amber-900/10 pt-4 text-xs text-ink-muted dark:border-white/[0.07] dark:text-ink-muted">
                       <span className="flex items-center gap-1.5">
                         <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
                         Last booking {hours?.weekday?.lastBookingLabel || "10:30 PM"}
                       </span>
                       <a
                         href="tel:+923001234567"
-                        className="flex items-center gap-1 font-semibold text-amber-800 hover:underline dark:text-[#C8956A]"
+                        className="flex items-center gap-1 font-semibold text-amber-800 hover:underline dark:text-brand"
                       >
                         <Phone className="h-3 w-3" /> Call cafe
                       </a>
@@ -1422,34 +1422,34 @@ export default function Booking() {
                 <div className="px-6 py-6 sm:px-8">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-amber-900/25 pb-4 dark:border-white/15">
                     <div>
-                      <span className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-[#C8956A]">
+                      <span className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-brand">
                         Order Reference
                       </span>
-                      <p className="text-[10px] text-stone-500 dark:text-[#9A8878] uppercase font-bold">
+                      <p className="text-xs text-ink-muted dark:text-ink-muted uppercase font-bold">
                         Type: {takeawayFeedback.orderType || "TAKEAWAY"}
                       </p>
                     </div>
-                    <span className="rounded-full border border-amber-700/30 bg-amber-200/70 px-3.5 py-1 font-mono text-sm font-bold text-stone-900 dark:border-white/10 dark:bg-white/10 dark:text-[#EDE8DF]">
+                    <span className="rounded-full border border-amber-700/30 bg-amber-200/70 px-3.5 py-1 font-mono text-sm font-bold text-ink dark:border-white/10 dark:bg-white/10 dark:text-ink">
                       {takeawayFeedback.orderNumber}
                     </span>
                   </div>
 
-                  <dl className="mt-4 space-y-2.5 text-sm text-stone-700 dark:text-[#C4B9AD]">
+                  <dl className="mt-4 space-y-2.5 text-sm text-ink-muted dark:text-ink-muted">
                     <div className="flex justify-between gap-4">
                       <dt>Pickup Date</dt>
-                      <dd className="font-semibold text-stone-900 dark:text-[#EDE8DF]">
+                      <dd className="font-semibold text-ink dark:text-ink">
                         {formatDate(takeawayFeedback.pickupDate) || takeawayFeedback.pickupDate}
                       </dd>
                     </div>
                     <div className="flex justify-between gap-4">
                       <dt>Pickup Time</dt>
-                      <dd className="font-semibold text-stone-900 dark:text-[#EDE8DF]">
+                      <dd className="font-semibold text-ink dark:text-ink">
                         {formatTime(takeawayFeedback.pickupTime) || takeawayFeedback.pickupTime}
                       </dd>
                     </div>
                     <div className="flex justify-between gap-4">
                       <dt>Customer Phone</dt>
-                      <dd className="font-semibold text-stone-900 dark:text-[#EDE8DF]">
+                      <dd className="font-semibold text-ink dark:text-ink">
                         {takeawayFeedback.customerPhone}
                       </dd>
                     </div>
@@ -1482,24 +1482,24 @@ export default function Booking() {
 
                   {/* Ordered Items Summary */}
                   <div className="mt-5 rounded-2xl border border-amber-900/15 bg-amber-50/60 p-4 dark:border-white/10 dark:bg-white/5">
-                    <span className="block text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-[#C8956A] mb-2">
+                    <span className="block text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-brand mb-2">
                       Ordered Items
                     </span>
                     <div className="divide-y divide-amber-900/10 dark:divide-white/10 text-xs">
                       {(takeawayFeedback.items || []).map((it, idx) => (
                         <div key={idx} className="flex items-center justify-between gap-3 py-1.5">
                           <span className="min-w-0">
-                            {it.name} <strong className="text-stone-900 dark:text-[#EDE8DF]">× {it.quantity}</strong>
+                            {it.name} <strong className="text-ink dark:text-ink">× {it.quantity}</strong>
                           </span>
-                          <span className="font-semibold text-stone-900 dark:text-[#EDE8DF]">
+                          <span className="font-semibold text-ink dark:text-ink">
                             Rs {it.price * it.quantity}
                           </span>
                         </div>
                       ))}
                     </div>
-                    <div className="mt-3 pt-2 border-t border-amber-900/20 dark:border-white/10 flex justify-between font-bold text-sm text-stone-900 dark:text-[#EDE8DF]">
+                    <div className="mt-3 pt-2 border-t border-amber-900/20 dark:border-white/10 flex justify-between font-bold text-sm text-ink dark:text-ink">
                       <span>Total Amount</span>
-                      <span className="text-amber-800 dark:text-[#C8956A]">
+                      <span className="text-amber-800 dark:text-brand">
                         Rs {takeawayFeedback.totalAmount}
                       </span>
                     </div>
@@ -1507,10 +1507,10 @@ export default function Booking() {
 
                   {takeawayFeedback.adminMessage && (
                     <div className="mt-5 rounded-2xl border border-amber-900/15 bg-amber-50/80 p-4 dark:border-white/10 dark:bg-white/5">
-                      <span className="block text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-[#C8956A]">
+                      <span className="block text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-brand">
                         Message from ChaiBean Counter
                       </span>
-                      <p className="mt-1 text-xs text-stone-800 dark:text-[#EDE8DF] leading-relaxed">
+                      <p className="mt-1 text-xs text-ink dark:text-ink leading-relaxed">
                         {takeawayFeedback.adminMessage}
                       </p>
                     </div>
@@ -1526,7 +1526,7 @@ export default function Booking() {
                           takeawayFeedback.customerEmail
                         )
                       }
-                      className="inline-flex items-center gap-1.5 rounded-full border border-amber-900/20 bg-amber-50/80 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-stone-800 transition hover:bg-amber-100 dark:border-white/20 dark:bg-white/5 dark:text-[#EDE8DF]"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-amber-900/20 bg-amber-50/80 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-ink transition hover:bg-amber-100 dark:border-white/20 dark:bg-white/5 dark:text-ink"
                     >
                       <RefreshCw className="h-3.5 w-3.5" />
                       <span>Refresh Status</span>
@@ -1534,7 +1534,7 @@ export default function Booking() {
                     <button
                       type="button"
                       onClick={() => setTakeawayFeedback(null)}
-                      className="rounded-full bg-linear-to-r from-amber-700 to-amber-900 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg transition hover:scale-105 dark:from-[#C8956A] dark:to-[#A9774C] dark:text-[#13100C]"
+                      className="rounded-full bg-linear-to-r from-amber-700 to-amber-900 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg transition hover:scale-105 dark:from-[#C8956A] dark:to-[#A9774C] dark:text-espresso-deep"
                     >
                       Order More Takeaway
                     </button>
@@ -1553,10 +1553,10 @@ export default function Booking() {
                 {/* Takeaway Order Builder Form */}
                 <div className={`${cardClass} min-w-0 p-6 sm:p-9 lg:col-span-7`}>
                   <div>
-                    <h2 className="font-display text-2xl font-bold text-stone-900 dark:text-[#EDE8DF]">
+                    <h2 className="font-display text-2xl font-bold text-ink dark:text-ink">
                       Order Takeaway
                     </h2>
-                    <p className="mt-1 text-sm text-stone-500 dark:text-[#9A8878]">
+                    <p className="mt-1 text-sm text-ink-muted dark:text-ink-muted">
                       Pick your artisanal brews and savory treats, select a pickup slot, and collect fresh at the counter.
                     </p>
                   </div>
@@ -1575,7 +1575,7 @@ export default function Booking() {
                       <div className="grid gap-3.5 sm:gap-4 sm:grid-cols-2">
                         <Field label="Full Name *" htmlFor="takeaway-name">
                           <div className="relative flex items-center">
-                            <User className="pointer-events-none absolute left-4 z-10 h-5 w-5 shrink-0 text-amber-700 dark:text-[#C8956A]" />
+                            <User className="pointer-events-none absolute left-4 z-10 h-5 w-5 shrink-0 text-amber-700 dark:text-brand" />
                             <input
                               id="takeaway-name"
                               type="text"
@@ -1592,7 +1592,7 @@ export default function Booking() {
 
                         <Field label="Phone Number *" htmlFor="takeaway-phone">
                           <div className="relative flex items-center">
-                            <Phone className="pointer-events-none absolute left-4 z-10 h-5 w-5 shrink-0 text-amber-700 dark:text-[#C8956A]" />
+                            <Phone className="pointer-events-none absolute left-4 z-10 h-5 w-5 shrink-0 text-amber-700 dark:text-brand" />
                             <input
                               id="takeaway-phone"
                               type="tel"
@@ -1610,7 +1610,7 @@ export default function Booking() {
 
                       <Field label="Email Address (optional, for status receipts)" htmlFor="takeaway-email">
                         <div className="relative flex items-center">
-                          <Mail className="pointer-events-none absolute left-4 z-10 h-5 w-5 shrink-0 text-amber-700 dark:text-[#C8956A]" />
+                          <Mail className="pointer-events-none absolute left-4 z-10 h-5 w-5 shrink-0 text-amber-700 dark:text-brand" />
                           <input
                             id="takeaway-email"
                             type="email"
@@ -1649,7 +1649,7 @@ export default function Booking() {
                             onChange={(e) =>
                               setTakeawayForm((p) => ({ ...p, pickupTime: e.target.value }))
                             }
-                            className="w-full min-h-[52px] rounded-2xl border border-amber-900/15 bg-amber-50/50 px-4 py-3 text-xs font-semibold text-stone-900 outline-none transition focus:border-amber-700 dark:border-white/10 dark:bg-black/30 dark:text-[#EDE8DF]"
+                            className="w-full min-h-[52px] rounded-2xl border border-amber-900/15 bg-amber-50/50 px-4 py-3 text-xs font-semibold text-ink outline-none transition focus:border-amber-700 dark:border-white/10 dark:bg-black/30 dark:text-ink"
                           />
                         </Field>
                       </div>
@@ -1667,7 +1667,7 @@ export default function Booking() {
                             setTakeawayForm((p) => ({ ...p, specialInstructions: e.target.value }))
                           }
                           placeholder="e.g. Extra hot milk, sugar on the side, pack separately…"
-                          className="w-full rounded-2xl border border-amber-900/15 bg-amber-50/50 p-3.5 text-xs text-stone-900 outline-none transition focus:border-amber-700 dark:border-white/10 dark:bg-black/30 dark:text-[#EDE8DF] resize-none"
+                          className="w-full rounded-2xl border border-amber-900/15 bg-amber-50/50 p-3.5 text-xs text-ink outline-none transition focus:border-amber-700 dark:border-white/10 dark:bg-black/30 dark:text-ink resize-none"
                         />
                       </Field>
                     </div>
@@ -1676,7 +1676,7 @@ export default function Booking() {
                     <div className="space-y-4 pt-2">
                       <div className="flex items-center justify-between">
                         <p className={labelClass}>3. Select Menu Items</p>
-                        <span className="text-[11px] text-stone-500 dark:text-[#9A8878]">
+                        <span className="text-xs text-ink-muted dark:text-ink-muted">
                           Trusted server pricing applied
                         </span>
                       </div>
@@ -1696,16 +1696,16 @@ export default function Booking() {
                           <button
                             type="button"
                             onClick={loadTakeawayMenu}
-                            className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-amber-800 px-4 py-1.5 text-[11px] font-bold text-white hover:bg-amber-900 dark:bg-[#C8956A] dark:text-[#140b06]"
+                            className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-amber-800 px-4 py-1.5 text-xs font-bold text-white hover:bg-amber-900 dark:bg-brand dark:text-espresso-deep"
                           >
                             <RefreshCw className="h-3 w-3" />
                             <span>Retry</span>
                           </button>
                         </div>
                       ) : menuItems.length === 0 ? (
-                        <p className="text-xs text-stone-500 py-4">No menu items available right now.</p>
+                        <p className="text-xs text-ink-muted py-4">No menu items available right now.</p>
                       ) : (
-                        <div className="grid gap-2.5 sm:gap-3 sm:grid-cols-2 max-h-[280px] sm:max-h-[380px] overflow-y-auto pr-1">
+                        <div className="grid gap-2.5 sm:gap-3 sm:grid-cols-2">
                           {menuItems.map((item) => {
                             const itemId = String(item._id);
                             const currentQty = takeawayCart[itemId] || 0;
@@ -1715,27 +1715,27 @@ export default function Booking() {
                                 key={itemId}
                                 className={`flex items-center justify-between rounded-2xl border p-3.5 transition-all ${
                                   currentQty > 0
-                                    ? "border-amber-800/40 bg-amber-100/60 dark:border-[#C8956A]/40 dark:bg-[#2A201A]"
+                                    ? "border-amber-800/40 bg-amber-100/60 dark:border-brand/40 dark:bg-card-elevated"
                                     : "border-amber-900/15 bg-amber-50/40 dark:border-white/10 dark:bg-black/20"
                                 }`}
                               >
                                 <div className="min-w-0 flex-1 pr-2">
                                   <div className="flex items-center gap-1.5">
-                                    <p className="text-xs font-bold text-stone-900 dark:text-[#EDE8DF] truncate">
+                                    <p className="text-xs font-bold text-ink dark:text-ink truncate">
                                       {item.name}
                                     </p>
                                     {item.discountPercentage > 0 && (
-                                      <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.2 text-[9px] font-bold text-emerald-700 dark:text-emerald-400">
+                                      <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.2 text-xs font-bold text-emerald-700 dark:text-emerald-400">
                                         -{item.discountPercentage}%
                                       </span>
                                     )}
                                   </div>
                                   <div className="mt-0.5 flex items-center gap-1.5">
-                                    <span className="text-xs font-bold text-amber-800 dark:text-[#C8956A]">
+                                    <span className="text-xs font-bold text-amber-800 dark:text-brand">
                                       Rs {effectivePrice}
                                     </span>
                                     {item.discountedPrice && (
-                                      <span className="text-[10px] text-stone-400 line-through">
+                                      <span className="text-xs text-stone-400 line-through">
                                         Rs {item.price}
                                       </span>
                                     )}
@@ -1757,12 +1757,12 @@ export default function Booking() {
                                       })
                                     }
                                     disabled={currentQty === 0}
-                                    className="flex h-7 w-7 items-center justify-center rounded-xl border border-amber-900/20 bg-white/80 text-stone-800 transition hover:bg-amber-200/60 disabled:opacity-30 dark:border-white/10 dark:bg-black/40 dark:text-[#EDE8DF]"
+                                    className="flex h-7 w-7 items-center justify-center rounded-xl border border-amber-900/20 bg-white/80 text-ink transition hover:bg-amber-200/60 disabled:opacity-30 dark:border-white/10 dark:bg-black/40 dark:text-ink"
                                   >
                                     <Minus className="h-3.5 w-3.5" />
                                   </button>
 
-                                  <span className="w-5 text-center text-xs font-bold text-stone-900 dark:text-[#EDE8DF]">
+                                  <span className="w-5 text-center text-xs font-bold text-ink dark:text-ink">
                                     {currentQty}
                                   </span>
 
@@ -1775,10 +1775,10 @@ export default function Booking() {
                                         [itemId]: (prev[itemId] || 0) + 1,
                                       }))
                                     }
-                                    className="flex h-7 w-7 items-center justify-center rounded-xl border border-amber-900/20 bg-amber-800 text-white transition hover:bg-amber-900 disabled:opacity-30 disabled:cursor-not-allowed dark:border-[#C8956A] dark:bg-[#C8956A] dark:text-[#13100C]"
+                                    className="flex h-7 w-7 items-center justify-center rounded-xl border border-amber-900/20 bg-amber-800 text-white transition hover:bg-amber-900 disabled:opacity-30 disabled:cursor-not-allowed dark:border-brand dark:bg-brand dark:text-espresso-deep"
                                   >
                                     {item.isAvailable === false ? (
-                                      <span className="text-[8px] font-bold">Out</span>
+                                      <span className="text-xs font-bold">Out</span>
                                     ) : (
                                       <Plus className="h-3.5 w-3.5" />
                                     )}
@@ -1797,23 +1797,23 @@ export default function Booking() {
                 <aside className="min-w-0 lg:sticky lg:top-28 lg:col-span-5">
                   <div className={`${cardClass} overflow-hidden p-6 sm:p-7`}>
                     <div className="flex items-center gap-3 pb-4 border-b border-black/5 dark:border-white/10">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-800/10 dark:bg-amber-500/15 text-amber-800 dark:text-[#C8956A]">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-800/10 dark:bg-amber-500/15 text-amber-800 dark:text-brand">
                         <ShoppingBag className="h-5 w-5" />
                       </div>
                       <div>
-                        <h3 className="font-display text-lg font-bold text-stone-900 dark:text-[#EDE8DF]">
+                        <h3 className="font-display text-lg font-bold text-ink dark:text-ink">
                           Takeaway Order Summary
                         </h3>
-                        <p className="text-[11px] text-stone-500 dark:text-[#9A8878]">
+                        <p className="text-xs text-ink-muted dark:text-ink-muted">
                           Review selections before submission
                         </p>
                       </div>
                     </div>
 
                     {/* Selected items list */}
-                    <div className="mt-4 divide-y divide-dashed divide-amber-900/20 dark:divide-white/10 max-h-60 overflow-y-auto pr-1">
+                    <div className="mt-4 divide-y divide-dashed divide-amber-900/20 dark:divide-white/10">
                       {Object.keys(takeawayCart).length === 0 ? (
-                        <p className="py-6 text-center text-xs text-stone-500 dark:text-[#9A8878]">
+                        <p className="py-6 text-center text-xs text-ink-muted dark:text-ink-muted">
                           Your takeaway bag is empty. Please select items from the menu.
                         </p>
                       ) : (
@@ -1823,10 +1823,10 @@ export default function Booking() {
                           const effectivePrice = item.discountedPrice || item.price;
                           return (
                             <div key={itemId} className="flex items-center justify-between gap-3 py-2 text-xs">
-                              <span className="min-w-0 text-stone-700 dark:text-[#EDE8DF]">
+                              <span className="min-w-0 text-ink-muted dark:text-ink">
                                 {item.name} × <strong>{qty}</strong>
                               </span>
-                              <span className="font-semibold text-stone-900 dark:text-[#EDE8DF]">
+                              <span className="font-semibold text-ink dark:text-ink">
                                 Rs {effectivePrice * qty}
                               </span>
                             </div>
@@ -1838,9 +1838,9 @@ export default function Booking() {
                     {/* Total Calculation */}
                     {Object.keys(takeawayCart).length > 0 && (
                       <div className="mt-4 pt-4 border-t border-amber-900/15 dark:border-white/10 space-y-2">
-                        <div className="flex justify-between items-center text-sm font-bold text-stone-900 dark:text-[#EDE8DF]">
+                        <div className="flex justify-between items-center text-sm font-bold text-ink dark:text-ink">
                           <span>Total Amount</span>
-                          <span className="text-lg text-amber-800 dark:text-[#C8956A]">
+                          <span className="text-lg text-amber-800 dark:text-brand">
                             Rs{" "}
                             {Object.entries(takeawayCart).reduce((sum, [id, qty]) => {
                               const it = menuItems.find((m) => String(m._id) === id);
@@ -1854,16 +1854,16 @@ export default function Booking() {
 
                     {/* Schedule Overview */}
                     {takeawayForm.pickupDate && (
-                      <div className="mt-4 rounded-xl bg-amber-500/10 p-3 text-xs text-stone-700 dark:text-[#C4B9AD] space-y-1">
+                      <div className="mt-4 rounded-xl bg-amber-500/10 p-3 text-xs text-ink-muted dark:text-ink-muted space-y-1">
                         <div className="flex justify-between">
                           <span>Pickup Date:</span>
-                          <strong className="text-stone-900 dark:text-[#EDE8DF]">
+                          <strong className="text-ink dark:text-ink">
                             {takeawayForm.pickupDate}
                           </strong>
                         </div>
                         <div className="flex justify-between">
                           <span>Pickup Time:</span>
-                          <strong className="text-stone-900 dark:text-[#EDE8DF]">
+                          <strong className="text-ink dark:text-ink">
                             {takeawayForm.pickupTime}
                           </strong>
                         </div>
@@ -1881,7 +1881,7 @@ export default function Booking() {
                         !takeawayForm.phone.trim() ||
                         !takeawayForm.pickupDate
                       }
-                      className="mt-6 w-full rounded-2xl bg-linear-to-r from-amber-700 via-amber-800 to-amber-900 py-3.5 text-xs font-bold uppercase tracking-widest text-white shadow-xl shadow-amber-950/20 transition-all duration-200 hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 dark:from-[#C8956A] dark:via-[#B9855A] dark:to-[#A9774C] dark:text-[#13100C]"
+                      className="mt-6 w-full rounded-2xl bg-linear-to-r from-amber-700 via-amber-800 to-amber-900 py-3.5 text-xs font-bold uppercase tracking-widest text-white shadow-xl shadow-amber-950/20 transition-all duration-200 hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 dark:from-[#C8956A] dark:via-[#B9855A] dark:to-[#A9774C] dark:text-espresso-deep"
                     >
                       {takeawayStatus === "loading" ? (
                         <div className="flex items-center justify-center gap-2">
@@ -1893,7 +1893,7 @@ export default function Booking() {
                       )}
                     </button>
 
-                    <p className="mt-3 text-center text-[11px] text-stone-500 dark:text-[#9A8878]">
+                    <p className="mt-3 text-center text-xs text-ink-muted dark:text-ink-muted">
                       Orders are marked as PENDING until confirmed by kitchen concierge.
                     </p>
                   </div>
@@ -1913,13 +1913,13 @@ export default function Booking() {
             className={`${cardClass} mx-auto mt-12 max-w-xl p-6 sm:p-9`}
           >
             <div className="text-center">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-800 dark:bg-amber-500/15 dark:text-[#C8956A]">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-800 dark:bg-amber-500/15 dark:text-brand">
                 <Search className="h-6 w-6" />
               </div>
-              <h2 className="mt-3 font-display text-2xl font-bold text-stone-900 dark:text-[#EDE8DF]">
+              <h2 className="mt-3 font-display text-2xl font-bold text-ink dark:text-ink">
                 Check Reservation or Order Status
               </h2>
-              <p className="mt-1 text-xs text-stone-500 dark:text-[#9A8878] leading-relaxed">
+              <p className="mt-1 text-xs text-ink-muted dark:text-ink-muted leading-relaxed">
                 Enter your unique booking or order reference with your verification phone or email to view live confirmation status and messages from our team.
               </p>
             </div>
@@ -1935,8 +1935,8 @@ export default function Booking() {
                 }}
                 className={`flex-1 rounded-full py-2 text-xs font-semibold capitalize transition ${
                   lookupKind === "booking"
-                    ? "bg-amber-800 text-white shadow dark:bg-[#C8956A] dark:text-[#13100C]"
-                    : "text-stone-600 dark:text-[#EDE8DF]/70"
+                    ? "bg-amber-800 text-white shadow dark:bg-brand dark:text-espresso-deep"
+                    : "text-ink-muted dark:text-ink/70"
                 }`}
               >
                 Table Reservation
@@ -1950,8 +1950,8 @@ export default function Booking() {
                 }}
                 className={`flex-1 rounded-full py-2 text-xs font-semibold capitalize transition ${
                   lookupKind === "takeaway"
-                    ? "bg-amber-800 text-white shadow dark:bg-[#C8956A] dark:text-[#13100C]"
-                    : "text-stone-600 dark:text-[#EDE8DF]/70"
+                    ? "bg-amber-800 text-white shadow dark:bg-brand dark:text-espresso-deep"
+                    : "text-ink-muted dark:text-ink/70"
                 }`}
               >
                 Takeaway Order
@@ -1976,7 +1976,7 @@ export default function Booking() {
                   value={lookupRef}
                   onChange={(e) => setLookupRef(e.target.value)}
                   placeholder={lookupKind === "booking" ? "e.g. BK-2026-123456" : "e.g. CB-2026-123456"}
-                  className="mt-2 w-full rounded-2xl border border-amber-900/15 bg-amber-50/50 p-3 text-xs font-mono font-semibold text-stone-900 outline-none transition focus:border-amber-700 dark:border-white/10 dark:bg-black/30 dark:text-[#EDE8DF]"
+                  className="mt-2 w-full rounded-2xl border border-amber-900/15 bg-amber-50/50 p-3 text-xs font-mono font-semibold text-ink outline-none transition focus:border-amber-700 dark:border-white/10 dark:bg-black/30 dark:text-ink"
                 />
               </div>
 
@@ -1990,14 +1990,14 @@ export default function Booking() {
                   value={lookupContact}
                   onChange={(e) => setLookupContact(e.target.value)}
                   placeholder={`e.g. ${CAFE_CONFIG.phone} or customer@email.com`}
-                  className="mt-2 w-full rounded-2xl border border-amber-900/15 bg-amber-50/50 p-3 text-xs text-stone-900 outline-none transition focus:border-amber-700 dark:border-white/10 dark:bg-black/30 dark:text-[#EDE8DF]"
+                  className="mt-2 w-full rounded-2xl border border-amber-900/15 bg-amber-50/50 p-3 text-xs text-ink outline-none transition focus:border-amber-700 dark:border-white/10 dark:bg-black/30 dark:text-ink"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={lookupLoading}
-                className="mt-4 w-full rounded-2xl bg-amber-800 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-lg transition hover:bg-amber-900 disabled:opacity-50 dark:bg-[#C8956A] dark:text-[#13100C]"
+                className="mt-4 w-full rounded-2xl bg-amber-800 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-lg transition hover:bg-amber-900 disabled:opacity-50 dark:bg-brand dark:text-espresso-deep"
               >
                 {lookupLoading ? "Searching Records…" : "Check Status"}
               </button>
@@ -2012,10 +2012,10 @@ export default function Booking() {
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-amber-900/15 dark:border-white/10">
                   <div>
-                    <span className="font-mono text-sm font-bold text-amber-800 dark:text-[#C8956A]">
+                    <span className="font-mono text-sm font-bold text-amber-800 dark:text-brand">
                       {lookupResult.bookingRef || lookupResult.orderNumber}
                     </span>
-                    <p className="text-[10px] text-stone-500 uppercase font-semibold">
+                    <p className="text-xs text-ink-muted uppercase font-semibold">
                       {lookupResult.kind === "booking" ? "Table Reservation" : "Takeaway Order"}
                     </p>
                   </div>
@@ -2041,8 +2041,8 @@ export default function Booking() {
                   </span>
                 </div>
 
-                <div className="mt-3 space-y-2 text-xs text-stone-700 dark:text-[#EDE8DF]">
-                  <p className="text-sm font-semibold text-stone-900 dark:text-[#f7eedf]">
+                <div className="mt-3 space-y-2 text-xs text-ink-muted dark:text-ink">
+                  <p className="text-sm font-semibold text-ink dark:text-[#f7eedf]">
                     Guest: {lookupResult.name || lookupResult.customerName}
                   </p>
                   <p>
@@ -2061,7 +2061,7 @@ export default function Booking() {
                     <div className="mt-2 pt-2 border-t border-amber-900/10 dark:border-white/10">
                       <p className="font-semibold mb-1">Items:</p>
                       {lookupResult.items.map((it, i) => (
-                        <p key={i} className="text-stone-600 dark:text-[#C4B9AD]">
+                        <p key={i} className="text-ink-muted dark:text-ink-muted">
                           • {it.name} × {it.quantity} (Rs {it.price * it.quantity})
                         </p>
                       ))}
@@ -2070,8 +2070,8 @@ export default function Booking() {
                 </div>
 
                 {/* Status Message */}
-                <div className="mt-4 rounded-xl bg-white/70 p-3.5 text-xs text-stone-800 dark:bg-black/30 dark:text-[#EDE8DF] leading-relaxed">
-                  <p className="font-semibold text-amber-800 dark:text-[#C8956A] mb-1">Status Summary</p>
+                <div className="mt-4 rounded-xl bg-white/70 p-3.5 text-xs text-ink dark:bg-black/30 dark:text-ink leading-relaxed">
+                  <p className="font-semibold text-amber-800 dark:text-brand mb-1">Status Summary</p>
                   {lookupResult.status === "confirmed" ? (
                     <p>Great news! Your {lookupResult.kind === "booking" ? "table reservation" : "takeaway order"} has been CONFIRMED. Thank you for choosing ChaiBean!</p>
                   ) : lookupResult.status === "ready" ? (
@@ -2099,8 +2099,8 @@ export default function Booking() {
 
                 {lookupResult.adminMessage && (
                   <div className="mt-3 rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-xs">
-                    <p className="font-bold text-amber-800 dark:text-[#C8956A]">Latest Message from ChaiBean:</p>
-                    <p className="mt-1 text-stone-800 dark:text-[#EDE8DF]">{lookupResult.adminMessage}</p>
+                    <p className="font-bold text-amber-800 dark:text-brand">Latest Message from ChaiBean:</p>
+                    <p className="mt-1 text-ink dark:text-ink">{lookupResult.adminMessage}</p>
                   </div>
                 )}
               </motion.div>

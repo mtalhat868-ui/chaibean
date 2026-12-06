@@ -184,32 +184,32 @@ export default function SecuritySettingsPage() {
   }
 
   const cardClass =
-    "rounded-2xl border border-stone-200/80 dark:border-white/[0.08] bg-white dark:bg-[#16100b] p-6 shadow-sm transition-colors";
+    "rounded-2xl border border-stone-200/80 dark:border-white/[0.08] bg-white dark:bg-card p-6 shadow-sm transition-colors";
   const inputClass =
-    "w-full rounded-xl border border-stone-200 dark:border-white/10 bg-stone-50 dark:bg-[#0e0906] px-3.5 py-2.5 text-sm text-stone-900 dark:text-[#f5f0e8] outline-none transition focus:border-amber-700 dark:focus:border-[#c4956a] focus:ring-2 focus:ring-amber-700/15 dark:focus:ring-[#c4956a]/15";
+    "w-full rounded-xl border border-stone-200 dark:border-white/10 bg-stone-50 dark:bg-[#0e0906] px-3.5 py-2.5 text-sm text-ink dark:text-ink outline-none transition focus:border-amber-700 dark:focus:border-brand focus:ring-2 focus:ring-amber-700/15 dark:focus:ring-[#c4956a]/15";
 
   return (
     <div className="space-y-6">
       {/* Page Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/25 bg-emerald-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/25 bg-emerald-500/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
             <ShieldCheck className="h-3.5 w-3.5" />
             <span>Database-Backed Security</span>
           </div>
-          <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl dark:text-[#f5f0e8]">
+          <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl dark:text-ink">
             Security & Account Settings
           </h1>
-          <p className="mt-1 text-sm text-stone-500 dark:text-[#9c8c7e]">
+          <p className="mt-1 text-sm text-ink-muted dark:text-[#9c8c7e]">
             Manage your MongoDB-backed owner login username, password credentials, and active session security.
           </p>
         </div>
 
         <Link
           to="/admin/logs"
-          className="inline-flex items-center gap-2 self-start rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#1a130d] px-4 py-2.5 text-xs font-semibold text-stone-700 dark:text-[#e6dcd1] shadow-xs transition hover:border-amber-700/40 dark:hover:border-[#c4956a]/40"
+          className="inline-flex items-center gap-2 self-start rounded-xl border border-stone-200 dark:border-white/10 bg-white dark:bg-[#1a130d] px-4 py-2.5 text-xs font-semibold text-ink-muted dark:text-[#e6dcd1] shadow-xs transition hover:border-amber-700/40 dark:hover:border-[#c4956a]/40"
         >
-          <Activity className="h-4 w-4 text-amber-700 dark:text-[#c4956a]" />
+          <Activity className="h-4 w-4 text-amber-700 dark:text-brand" />
           <span>View Security Audit Logs</span>
           <ArrowRight className="h-3.5 w-3.5 opacity-60" />
         </Link>
@@ -218,37 +218,37 @@ export default function SecuritySettingsPage() {
       {/* Security Summary Banner */}
       <div className="grid gap-4 sm:grid-cols-3">
         <div className={cardClass}>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-[#8c7b6d]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted dark:text-[#8c7b6d]">
             Active Login Username
           </p>
-          <p className="mt-1.5 font-display text-xl font-bold text-stone-900 dark:text-[#f5f0e8] truncate">
+          <p className="mt-1.5 font-display text-xl font-bold text-ink dark:text-ink truncate">
             {loadingProfile ? "Loading..." : currentUsername || "—"}
           </p>
-          <p className="mt-1 text-xs text-stone-500 dark:text-[#8c7b6d]">
+          <p className="mt-1 text-xs text-ink-muted dark:text-[#8c7b6d]">
             Display Name: {ownerName}
           </p>
         </div>
 
         <div className={cardClass}>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-[#8c7b6d]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted dark:text-[#8c7b6d]">
             Password Storage
           </p>
           <p className="mt-1.5 font-display text-xl font-bold text-emerald-700 dark:text-emerald-400">
             Bcrypt Hashed
           </p>
-          <p className="mt-1 text-xs text-stone-500 dark:text-[#8c7b6d]">
+          <p className="mt-1 text-xs text-ink-muted dark:text-[#8c7b6d]">
             Salted 10-round hash in MongoDB
           </p>
         </div>
 
         <div className={cardClass}>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-[#8c7b6d]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted dark:text-[#8c7b6d]">
             Session Protection
           </p>
-          <p className="mt-1.5 font-display text-xl font-bold text-stone-900 dark:text-[#f5f0e8] truncate">
+          <p className="mt-1.5 font-display text-xl font-bold text-ink dark:text-ink truncate">
             HttpOnly · 30m TTL
           </p>
-          <p className="mt-1 text-xs text-stone-500 dark:text-[#8c7b6d]">
+          <p className="mt-1 text-xs text-ink-muted dark:text-[#8c7b6d]">
             HMAC-SHA256 signed & rate-limited
           </p>
         </div>
@@ -259,14 +259,14 @@ export default function SecuritySettingsPage() {
         {/* 1. Update Username Card */}
         <section className={cardClass}>
           <div className="flex items-center gap-3 border-b border-stone-200/70 dark:border-white/[0.06] pb-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-700/10 text-amber-800 dark:bg-[#c4956a]/15 dark:text-[#c4956a]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-700/10 text-amber-800 dark:bg-brand/15 dark:text-brand">
               <UserCheck className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="font-display text-lg font-bold text-stone-900 dark:text-[#f5f0e8]">
+              <h2 className="font-display text-lg font-bold text-ink dark:text-ink">
                 Update Login Username
               </h2>
-              <p className="text-xs text-stone-500 dark:text-[#8c7b6d]">
+              <p className="text-xs text-ink-muted dark:text-[#8c7b6d]">
                 Change the username used to sign in to the owner dashboard.
               </p>
             </div>
@@ -276,7 +276,7 @@ export default function SecuritySettingsPage() {
             <div>
               <label
                 htmlFor="sec-new-username"
-                className="mb-1.5 block text-xs font-semibold text-stone-700 dark:text-[#d6c9bc]"
+                className="mb-1.5 block text-xs font-semibold text-ink-muted dark:text-[#d6c9bc]"
               >
                 New Username
               </label>
@@ -289,7 +289,7 @@ export default function SecuritySettingsPage() {
                 autoComplete="username"
                 className={inputClass}
               />
-              <p className="mt-1 text-[11px] text-stone-400 dark:text-[#78685a]">
+              <p className="mt-1 text-xs text-stone-400 dark:text-[#78685a]">
                 3–32 characters. Letters, numbers, underscores, and hyphens only.
               </p>
             </div>
@@ -297,7 +297,7 @@ export default function SecuritySettingsPage() {
             <div>
               <label
                 htmlFor="sec-username-pwd"
-                className="mb-1.5 block text-xs font-semibold text-stone-700 dark:text-[#d6c9bc]"
+                className="mb-1.5 block text-xs font-semibold text-ink-muted dark:text-[#d6c9bc]"
               >
                 Current Password (Required to Confirm)
               </label>
@@ -314,7 +314,7 @@ export default function SecuritySettingsPage() {
                 <button
                   type="button"
                   onClick={() => setShowUsernamePwd((s) => !s)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 dark:hover:text-white"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-ink-muted dark:hover:text-white"
                   aria-label="Toggle password visibility"
                 >
                   {showUsernamePwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -342,7 +342,7 @@ export default function SecuritySettingsPage() {
             <button
               type="submit"
               disabled={savingUsername}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-amber-800 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-amber-900 disabled:opacity-60 dark:bg-[#c4956a] dark:text-[#140b06] dark:hover:bg-[#d2a57b]"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-amber-800 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-amber-900 disabled:opacity-60 dark:bg-brand dark:text-espresso-deep dark:hover:bg-[#d2a57b]"
             >
               {savingUsername ? (
                 <>
@@ -362,14 +362,14 @@ export default function SecuritySettingsPage() {
         {/* 2. Change Password Card */}
         <section className={cardClass}>
           <div className="flex items-center gap-3 border-b border-stone-200/70 dark:border-white/[0.06] pb-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-700/10 text-amber-800 dark:bg-[#c4956a]/15 dark:text-[#c4956a]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-700/10 text-amber-800 dark:bg-brand/15 dark:text-brand">
               <KeyRound className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="font-display text-lg font-bold text-stone-900 dark:text-[#f5f0e8]">
+              <h2 className="font-display text-lg font-bold text-ink dark:text-ink">
                 Change Owner Password
               </h2>
-              <p className="text-xs text-stone-500 dark:text-[#8c7b6d]">
+              <p className="text-xs text-ink-muted dark:text-[#8c7b6d]">
                 Verify your current password and set a strong new passphrase.
               </p>
             </div>
@@ -379,7 +379,7 @@ export default function SecuritySettingsPage() {
             <div>
               <label
                 htmlFor="sec-curr-pwd"
-                className="mb-1.5 block text-xs font-semibold text-stone-700 dark:text-[#d6c9bc]"
+                className="mb-1.5 block text-xs font-semibold text-ink-muted dark:text-[#d6c9bc]"
               >
                 Current Password
               </label>
@@ -396,7 +396,7 @@ export default function SecuritySettingsPage() {
                 <button
                   type="button"
                   onClick={() => setShowCurrentPwd((s) => !s)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 dark:hover:text-white"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-ink-muted dark:hover:text-white"
                   aria-label="Toggle current password visibility"
                 >
                   {showCurrentPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -407,7 +407,7 @@ export default function SecuritySettingsPage() {
             <div>
               <label
                 htmlFor="sec-new-pwd"
-                className="mb-1.5 block text-xs font-semibold text-stone-700 dark:text-[#d6c9bc]"
+                className="mb-1.5 block text-xs font-semibold text-ink-muted dark:text-[#d6c9bc]"
               >
                 New Password
               </label>
@@ -424,7 +424,7 @@ export default function SecuritySettingsPage() {
                 <button
                   type="button"
                   onClick={() => setShowNewPwd((s) => !s)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 dark:hover:text-white"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-ink-muted dark:hover:text-white"
                   aria-label="Toggle new password visibility"
                 >
                   {showNewPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -439,7 +439,7 @@ export default function SecuritySettingsPage() {
                       style={{ width: `${Math.min(100, (strength.score / 5) * 100)}%` }}
                     />
                   </div>
-                  <p className="text-[11px] font-medium text-stone-500 dark:text-[#9c8c7e]">
+                  <p className="text-xs font-medium text-ink-muted dark:text-[#9c8c7e]">
                     Strength: <span className="font-bold">{strength.label}</span>
                   </p>
                 </div>
@@ -449,7 +449,7 @@ export default function SecuritySettingsPage() {
             <div>
               <label
                 htmlFor="sec-confirm-pwd"
-                className="mb-1.5 block text-xs font-semibold text-stone-700 dark:text-[#d6c9bc]"
+                className="mb-1.5 block text-xs font-semibold text-ink-muted dark:text-[#d6c9bc]"
               >
                 Confirm New Password
               </label>
@@ -466,7 +466,7 @@ export default function SecuritySettingsPage() {
                 <button
                   type="button"
                   onClick={() => setShowConfirmPwd((s) => !s)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 dark:hover:text-white"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-ink-muted dark:hover:text-white"
                   aria-label="Toggle confirm password visibility"
                 >
                   {showConfirmPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -494,7 +494,7 @@ export default function SecuritySettingsPage() {
             <button
               type="submit"
               disabled={savingPassword}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-amber-800 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-amber-900 disabled:opacity-60 dark:bg-[#c4956a] dark:text-[#140b06] dark:hover:bg-[#d2a57b]"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-amber-800 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-amber-900 disabled:opacity-60 dark:bg-brand dark:text-espresso-deep dark:hover:bg-[#d2a57b]"
             >
               {savingPassword ? (
                 <>
@@ -516,19 +516,19 @@ export default function SecuritySettingsPage() {
       <section className="rounded-3xl border border-stone-200/80 bg-white/80 p-5 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#1b120c]/75">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-bold text-stone-900 dark:text-[#f5efe6]">
+            <h2 className="text-sm font-bold text-ink dark:text-[#f5efe6]">
               Connection &amp; Proxy Verification
             </h2>
-            <p className="text-xs text-stone-500 dark:text-[#9c8c7e]">
+            <p className="text-xs text-ink-muted dark:text-[#9c8c7e]">
               Verify after deploy that your real client IP is detected (not Vercel&apos;s proxy IP). If wrong, adjust <code>TRUST_PROXY</code>.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
-            <span className="rounded-xl border border-stone-200 bg-stone-50 px-3 py-1.5 font-mono font-semibold text-stone-800 dark:border-white/10 dark:bg-white/5 dark:text-[#f5efe6] break-all">
+            <span className="rounded-xl border border-stone-200 bg-stone-50 px-3 py-1.5 font-mono font-semibold text-ink dark:border-white/10 dark:bg-white/5 dark:text-[#f5efe6] break-all">
               Detected IP: {detectedIp || "Loading..."}
             </span>
             {trustProxy !== null && (
-              <span className="rounded-xl border border-stone-200 bg-stone-50 px-3 py-1.5 font-mono text-stone-600 dark:border-white/10 dark:bg-white/5 dark:text-[#c7b8a8]">
+              <span className="rounded-xl border border-stone-200 bg-stone-50 px-3 py-1.5 font-mono text-ink-muted dark:border-white/10 dark:bg-white/5 dark:text-[#c7b8a8]">
                 TRUST_PROXY={String(trustProxy)}
               </span>
             )}

@@ -319,7 +319,7 @@ export default function DiscountsPage() {
       {/* KPI Stats */}
       <div className="grid gap-5 sm:grid-cols-3">
         <div className="rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 p-6 backdrop-blur-xl shadow-sm">
-          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-700 dark:text-emerald-400">
+          <span className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-700 dark:text-emerald-400">
             Active Live Offers
           </span>
           <p className="mt-2 font-display text-4xl font-bold tracking-tight text-stone-900 dark:text-[#f5f0e8]">
@@ -329,7 +329,7 @@ export default function DiscountsPage() {
         </div>
 
         <div className="rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 p-6 backdrop-blur-xl shadow-sm">
-          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-800 dark:text-[#c4956a]">
+          <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-800 dark:text-[#c4956a]">
             Archived Audit History
           </span>
           <p className="mt-2 font-display text-4xl font-bold tracking-tight text-stone-900 dark:text-[#f5f0e8]">
@@ -339,7 +339,7 @@ export default function DiscountsPage() {
         </div>
 
         <div className="rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 p-6 backdrop-blur-xl shadow-sm">
-          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-800 dark:text-[#c4956a]">
+          <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-800 dark:text-[#c4956a]">
             Total Campaigns
           </span>
           <p className="mt-2 font-display text-4xl font-bold tracking-tight text-stone-900 dark:text-[#f5f0e8]">
@@ -350,7 +350,7 @@ export default function DiscountsPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap sm:flex-nowrap rounded-2xl sm:rounded-full border border-amber-900/10 dark:border-white/10 p-1 text-[11px] sm:text-xs font-semibold w-full max-w-lg bg-white/90 dark:bg-[#16100b]/90 shadow-sm gap-1">
+      <div className="flex flex-wrap sm:flex-nowrap rounded-2xl sm:rounded-full border border-amber-900/10 dark:border-white/10 p-1 text-xs sm:text-xs font-semibold w-full max-w-lg bg-white/90 dark:bg-[#16100b]/90 shadow-sm gap-1">
         <button
           type="button"
           onClick={() => setTab("all")}
@@ -397,7 +397,7 @@ export default function DiscountsPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left text-xs">
               <thead>
-                <tr className="border-b border-amber-900/10 dark:border-white/10 bg-amber-900/5 dark:bg-black/20 text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-[#ede8df]/60">
+                <tr className="border-b border-amber-900/10 dark:border-white/10 bg-amber-900/5 dark:bg-black/20 text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-[#ede8df]/60">
                   <th className="py-3 px-4">Product Name</th>
                   <th className="py-3 px-4">Discount %</th>
                   <th className="py-3 px-4">Original Price</th>
@@ -436,7 +436,7 @@ export default function DiscountsPage() {
                     <td className="py-4 px-4 text-stone-700 dark:text-[#ede8df]/80">{disc.createdBy}</td>
                     <td className="py-4 px-4">
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold capitalize ${
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold capitalize ${
                           disc.status === "active"
                             ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300"
                             : disc.status === "expired"
@@ -453,7 +453,7 @@ export default function DiscountsPage() {
                         <button
                           type="button"
                           onClick={() => setDiscountToRevoke(disc)}
-                          className="min-h-[36px] rounded-lg border border-red-600/30 bg-red-50 dark:bg-red-500/10 px-2.5 py-1 text-[11px] font-bold text-red-800 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/20 transition outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+                          className="min-h-[36px] rounded-lg border border-red-600/30 bg-red-50 dark:bg-red-500/10 px-2.5 py-1 text-xs font-bold text-red-800 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/20 transition outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
                         >
                           Revoke
                         </button>

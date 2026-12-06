@@ -516,24 +516,24 @@ export default function Home() {
                 exit={{ opacity: 0, x: 25 }}
                 transition={{ duration: 0.4 }}
               >
-                <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-amber-900/15 bg-amber-100/60 px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-amber-900 dark:border-white/10 dark:bg-white/[0.05] dark:text-[#C8956A]">
+                <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-amber-900/15 bg-amber-100/60 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.22em] text-amber-900 dark:border-white/10 dark:bg-white/[0.05] dark:text-brand">
                   <Sparkles className="h-3 w-3" />
                   <span>Artisan Roastery · Slow Chai</span>
                 </div>
-                <h1 className="font-display text-3xl font-semibold leading-[1.15] text-stone-900 sm:text-5xl 2xl:text-6xl dark:text-[#EDE8DF]">
+                <h1 className="font-display text-3xl font-semibold leading-[1.15] text-ink sm:text-5xl 2xl:text-6xl dark:text-ink">
                   {activeDrink.title}
                 </h1>
 
-                <p className="mx-auto mt-5 max-w-md text-sm leading-relaxed text-stone-600 sm:text-base xl:mx-0 dark:text-[#9A8878]">
+                <p className="mx-auto mt-5 max-w-md text-sm leading-relaxed text-ink-muted sm:text-base xl:mx-0 dark:text-ink-muted">
                   {activeDrink.desc}
                 </p>
 
                 {/* Price tag synchronized with MongoDB */}
                 <div className="mt-5 flex items-center justify-center gap-2.5 xl:justify-start">
-                  <span className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-[#5C504A]">
+                  <span className="text-xs font-bold uppercase tracking-wider text-ink-muted dark:text-ink-muted">
                     Live Price:
                   </span>
-                  <span className="font-display text-2xl font-bold text-amber-700 dark:text-[#C8956A]">
+                  <span className="font-display text-2xl font-bold text-amber-700 dark:text-brand">
                     Rs {getDrinkPrice(activeDrink)}
                   </span>
                 </div>
@@ -543,7 +543,7 @@ export default function Home() {
                   <button
                     type="button"
                     onClick={() => handleOrderDrink(activeDrink)}
-                    className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-800 to-amber-950 px-7 py-3 text-sm font-semibold text-white shadow-lg shadow-amber-950/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.98] dark:from-[#C8956A] dark:to-[#A77545] dark:text-[#140B06] dark:shadow-black/40"
+                    className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-800 to-amber-950 px-7 py-3 text-sm font-semibold text-white shadow-lg shadow-amber-950/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.98] dark:from-[#C8956A] dark:to-[#A77545] dark:text-espresso-deep dark:shadow-black/40"
                   >
                     <span>Order Now</span>
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -551,7 +551,7 @@ export default function Home() {
 
                   <a
                     href="#menu-section"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-amber-900/20 bg-white/60 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-amber-900 backdrop-blur-xs transition-all hover:border-amber-800/40 hover:bg-white dark:border-white/15 dark:bg-white/[0.04] dark:text-[#C8956A] dark:hover:bg-white/[0.08]"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-amber-900/20 bg-white/60 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-amber-900 backdrop-blur-xs transition-all hover:border-amber-800/40 hover:bg-white dark:border-white/15 dark:bg-white/[0.04] dark:text-brand dark:hover:bg-white/[0.08]"
                   >
                     Explore Menu ↓
                   </a>
@@ -593,7 +593,7 @@ export default function Home() {
 
                 {/* Hover overlay */}
                 <div className="absolute inset-0 z-[3] flex flex-col items-center justify-center gap-2.5 bg-gradient-to-t from-black/85 via-black/50 to-black/25 p-6 text-center opacity-0 backdrop-blur-[3px] transition-opacity duration-300 group-hover:opacity-100">
-                  <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-gold">
+                  <span className="text-xs font-bold uppercase tracking-[0.25em] text-gold">
                     {activeDrink.category}
                   </span>
                   <h4 className="font-display text-xl font-bold text-white">
@@ -629,11 +629,11 @@ export default function Home() {
                 transition={{ duration: 0.4 }}
                 className="max-w-md"
               >
-                <h3 className="font-display text-2xl italic text-stone-900 sm:text-3xl dark:text-[#EDE8DF]">
+                <h3 className="font-display text-2xl italic text-ink sm:text-3xl dark:text-ink">
                   {activeDrink.subTitle}
                 </h3>
 
-                <p className="mt-3 text-xs leading-relaxed text-stone-600 sm:text-sm dark:text-[#9A8878]">
+                <p className="mt-3 text-xs leading-relaxed text-ink-muted sm:text-sm dark:text-ink-muted">
                   {activeDrink.subDesc}
                 </p>
               </motion.div>
@@ -685,7 +685,7 @@ export default function Home() {
             </div>
 
             {/* Minimalist Social Icons */}
-            <div className="mt-8 flex items-center gap-4 text-xs text-stone-500 dark:text-[#5C504A]">
+            <div className="mt-8 flex items-center gap-4 text-xs text-ink-muted dark:text-ink-muted">
               <a
                 href="https://instagram.com"
                 target="_blank"
@@ -723,83 +723,83 @@ export default function Home() {
       </section>
 
       {/* SECTION 2 */}
-      <section className="relative border-y border-amber-900/10 bg-[#F4EDE2] px-6 py-14 transition-colors dark:border-white/[0.06] dark:bg-[#13100C]">
+      <section className="relative border-y border-amber-900/10 bg-[#F4EDE2] px-6 py-14 transition-colors dark:border-white/[0.06] dark:bg-card">
         <div className="mx-auto max-w-7xl">
           {/* Eyebrow & Headline */}
           <div className="text-center mb-10" data-aos="fade-up">
-            <span className="text-xs font-bold uppercase tracking-[0.25em] text-amber-800 dark:text-[#C8956A]">
+            <span className="text-xs font-bold uppercase tracking-[0.25em] text-amber-800 dark:text-brand">
               The Craft Philosophy
             </span>
-            <h2 className="mt-2 font-display text-3xl font-bold text-stone-900 sm:text-5xl dark:text-[#EDE8DF]">
+            <h2 className="mt-2 font-display text-3xl font-bold text-ink sm:text-5xl dark:text-ink">
               Four Pillars of Our Hearth
             </h2>
           </div>
 
           {/* 4 Feature Cards with Micro-Stats */}
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            <div data-aos="fade-up" data-aos-delay="0" className="group relative flex h-full flex-col rounded-3xl border border-amber-900/15 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-700 hover:shadow-md dark:border-white/[0.07] dark:bg-[#1C1510]">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100/80 text-amber-900 dark:bg-[#2A201A] dark:text-[#C8956A]">
+            <div data-aos="fade-up" data-aos-delay="0" className="group relative flex h-full flex-col rounded-3xl border border-amber-900/15 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-700 hover:shadow-md dark:border-white/[0.07] dark:bg-card">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100/80 text-amber-900 dark:bg-card-elevated dark:text-brand">
                 <Leaf className="h-6 w-6" />
               </div>
-              <h3 className="mt-4 font-display text-lg font-bold text-stone-900 dark:text-[#EDE8DF]">
+              <h3 className="mt-4 font-display text-lg font-bold text-ink dark:text-ink">
                 Direct-Trade Assam Tea
               </h3>
-              <p className="mt-2 flex-1 text-sm leading-relaxed text-stone-600 dark:text-[#9A8878]">
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-muted dark:text-ink-muted">
                 Single-estate organic leaves simmered slowly in thick buffalo milk with cracked green cardamom and saffron.
               </p>
               <div className="mt-4 pt-3 border-t border-amber-900/10 dark:border-white/[0.05]">
-                <span className="inline-block rounded-full bg-amber-50 px-3 py-1 text-[11px] font-bold text-amber-900 dark:bg-white/[0.04] dark:text-[#C8956A]">
+                <span className="inline-block rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900 dark:bg-white/[0.04] dark:text-brand">
                   100% Biodynamic Garden
                 </span>
               </div>
             </div>
 
-            <div data-aos="fade-up" data-aos-delay="80" className="group relative flex h-full flex-col rounded-3xl border border-amber-900/15 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-700 hover:shadow-md dark:border-white/[0.07] dark:bg-[#1C1510]">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100/80 text-amber-900 dark:bg-[#2A201A] dark:text-[#C8956A]">
+            <div data-aos="fade-up" data-aos-delay="80" className="group relative flex h-full flex-col rounded-3xl border border-amber-900/15 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-700 hover:shadow-md dark:border-white/[0.07] dark:bg-card">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100/80 text-amber-900 dark:bg-card-elevated dark:text-brand">
                 <Coffee className="h-6 w-6" />
               </div>
-              <h3 className="mt-4 font-display text-lg font-bold text-stone-900 dark:text-[#EDE8DF]">
+              <h3 className="mt-4 font-display text-lg font-bold text-ink dark:text-ink">
                 Calibrated 9-Bar Espresso
               </h3>
-              <p className="mt-2 flex-1 text-sm leading-relaxed text-stone-600 dark:text-[#9A8878]">
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-muted dark:text-ink-muted">
                 Single-origin Colombian and Ethiopian beans roasted weekly, ground on demand, and extracted at 93.5°C.
               </p>
               <div className="mt-4 pt-3 border-t border-amber-900/10 dark:border-white/[0.05]">
-                <span className="inline-block rounded-full bg-amber-50 px-3 py-1 text-[11px] font-bold text-amber-900 dark:bg-white/[0.04] dark:text-[#C8956A]">
+                <span className="inline-block rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900 dark:bg-white/[0.04] dark:text-brand">
                   Dual-Boiler PID Precision
                 </span>
               </div>
             </div>
 
-            <div data-aos="fade-up" data-aos-delay="160" className="group relative flex h-full flex-col rounded-3xl border border-amber-900/15 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-700 hover:shadow-md dark:border-white/[0.07] dark:bg-[#1C1510]">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100/80 text-amber-900 dark:bg-[#2A201A] dark:text-[#C8956A]">
+            <div data-aos="fade-up" data-aos-delay="160" className="group relative flex h-full flex-col rounded-3xl border border-amber-900/15 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-700 hover:shadow-md dark:border-white/[0.07] dark:bg-card">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100/80 text-amber-900 dark:bg-card-elevated dark:text-brand">
                 <Sparkles className="h-6 w-6" />
               </div>
-              <h3 className="mt-4 font-display text-lg font-bold text-stone-900 dark:text-[#EDE8DF]">
+              <h3 className="mt-4 font-display text-lg font-bold text-ink dark:text-ink">
                 Hearth Bakery & Savories
               </h3>
-              <p className="mt-2 flex-1 text-sm leading-relaxed text-stone-600 dark:text-[#9A8878]">
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-muted dark:text-ink-muted">
                 Crispy golden samosas fried to order and sourdough chicken sandwiches prepared fresh every morning.
               </p>
               <div className="mt-4 pt-3 border-t border-amber-900/10 dark:border-white/[0.05]">
-                <span className="inline-block rounded-full bg-amber-50 px-3 py-1 text-[11px] font-bold text-amber-900 dark:bg-white/[0.04] dark:text-[#C8956A]">
+                <span className="inline-block rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900 dark:bg-white/[0.04] dark:text-brand">
                   Baked Fresh Every Dawn
                 </span>
               </div>
             </div>
 
-            <div data-aos="fade-up" data-aos-delay="240" className="group relative flex h-full flex-col rounded-3xl border border-amber-900/15 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-700 hover:shadow-md dark:border-white/[0.07] dark:bg-[#1C1510]">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100/80 text-amber-900 dark:bg-[#2A201A] dark:text-[#C8956A]">
+            <div data-aos="fade-up" data-aos-delay="240" className="group relative flex h-full flex-col rounded-3xl border border-amber-900/15 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-700 hover:shadow-md dark:border-white/[0.07] dark:bg-card">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100/80 text-amber-900 dark:bg-card-elevated dark:text-brand">
                 <Wifi className="h-6 w-6" />
               </div>
-              <h3 className="mt-4 font-display text-lg font-bold text-stone-900 dark:text-[#EDE8DF]">
+              <h3 className="mt-4 font-display text-lg font-bold text-ink dark:text-ink">
                 Living Room Sanctuary
               </h3>
-              <p className="mt-2 flex-1 text-sm leading-relaxed text-stone-600 dark:text-[#9A8878]">
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-muted dark:text-ink-muted">
                 Acoustic vinyl records, deep velvet armchairs, ultra-fast 200 Mbps fiber internet, and quiet study sockets.
               </p>
               <div className="mt-4 pt-3 border-t border-amber-900/10 dark:border-white/[0.05]">
-                <span className="inline-block rounded-full bg-amber-50 px-3 py-1 text-[11px] font-bold text-amber-900 dark:bg-white/[0.04] dark:text-[#C8956A]">
+                <span className="inline-block rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900 dark:bg-white/[0.04] dark:text-brand">
                   High-Speed Study Outlets
                 </span>
               </div>
@@ -814,18 +814,24 @@ export default function Home() {
       <section id="menu-section" className="px-6 py-20">
         <div className="mx-auto max-w-7xl">
           <div className="text-center" data-aos="fade-up">
-            <span className="text-xs font-bold uppercase tracking-[0.25em] text-amber-800 dark:text-[#C8956A]">
+            <span className="text-xs font-bold uppercase tracking-[0.25em] text-amber-800 dark:text-brand">
               Handcrafted Menu
             </span>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-stone-900 sm:text-5xl dark:text-[#EDE8DF]">
+            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl dark:text-ink">
               Signature Alchemy
             </h2>
-            <p className="mx-auto mt-3 max-w-xl text-sm text-stone-600 sm:text-base dark:text-[#9A8878]">
+            <p className="mx-auto mt-3 max-w-xl text-sm text-ink-muted sm:text-base dark:text-ink-muted">
               Explore freshly roasted coffees, slow-simmered spiced teas, and savory bakery treats.
             </p>
 
+            <div className="mx-auto mt-6 flex items-center justify-center gap-3">
+              <span className="h-px w-12 bg-border-soft" />
+              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">Select Category</span>
+              <span className="h-px w-12 bg-border-soft" />
+            </div>
+
             {/* Category Filter Pills */}
-            <div className="mt-8 flex flex-wrap justify-center gap-2">
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
               {["All", "Coffee", "Chai", "Cold Drinks", "Snacks"].map((cat) => (
                 <button
                   key={cat}
@@ -834,7 +840,7 @@ export default function Home() {
                   className={`rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
                     activeCategory.toLowerCase() === cat.toLowerCase()
                       ? "bg-gradient-to-r from-amber-700 to-amber-900 text-white shadow-md dark:from-gold dark:to-caramel dark:text-espresso"
-                      : "border border-amber-900/15 bg-white/70 text-stone-700 hover:bg-amber-100 dark:border-white/[0.08] dark:bg-transparent dark:text-[#B0A498] dark:hover:bg-gold/15"
+                      : "border border-amber-900/15 bg-white/70 text-ink-muted hover:bg-amber-100 dark:border-white/[0.08] dark:bg-transparent dark:text-ink-muted dark:hover:bg-gold/15"
                   }`}
                 >
                   {cat}
@@ -851,7 +857,7 @@ export default function Home() {
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.35, delay: idx * 0.04 }}
-                className="group relative flex flex-col overflow-hidden rounded-[2rem] border border-amber-900/15 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-700 hover:shadow-xl dark:border-white/[0.06] dark:bg-[#1C1510] dark:hover:border-gold"
+                className="group relative flex flex-col overflow-hidden rounded-[2rem] border border-amber-900/15 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-700 hover:shadow-xl dark:border-white/[0.06] dark:bg-card dark:hover:border-gold"
               >
                 {/* Product Image with Hover Overlay */}
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-black/10">
@@ -866,7 +872,7 @@ export default function Home() {
                   <div className="absolute right-3.5 top-3.5 rounded-full bg-gradient-to-r from-amber-700 to-amber-900 px-3.5 py-1 text-xs font-bold text-white shadow dark:from-gold dark:to-caramel dark:text-espresso">
                     Rs {item.price}
                   </div>
-                  <div className="absolute left-3.5 top-3.5 rounded-full border border-black/10 bg-white/90 px-3 py-0.5 text-[11px] font-semibold text-stone-800 backdrop-blur-md dark:border-white/20 dark:bg-black/75 dark:text-[#EDE8DF]">
+                  <div className="absolute left-3.5 top-3.5 rounded-full border border-black/10 bg-white/90 px-3 py-0.5 text-xs font-semibold text-ink backdrop-blur-md dark:border-white/20 dark:bg-black/75 dark:text-ink">
                     {item.category}
                   </div>
 
@@ -884,10 +890,10 @@ export default function Home() {
                 </div>
 
                 <div className="flex flex-1 flex-col p-5">
-                  <h3 className="font-display text-xl font-bold text-stone-900 group-hover:text-amber-800 transition-colors dark:text-[#EDE8DF] dark:group-hover:text-gold">
+                  <h3 className="font-display text-xl font-bold text-ink group-hover:text-amber-800 transition-colors dark:text-ink dark:group-hover:text-gold">
                     {item.name}
                   </h3>
-                  <p className="mt-2 flex-1 text-sm text-stone-600 line-clamp-2 dark:text-[#9A8878]">
+                  <p className="mt-2 flex-1 text-sm text-ink-muted line-clamp-2 dark:text-ink-muted">
                     {item.description}
                   </p>
 
@@ -895,13 +901,13 @@ export default function Home() {
                     <button
                       type="button"
                       onClick={() => setSelectedItem(item)}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-amber-800 hover:underline dark:text-[#C8956A]"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-amber-800 hover:underline dark:text-brand"
                     >
                       <Info className="h-3.5 w-3.5" /> Recipe & notes
                     </button>
                     <Link
                       to="/menu"
-                      className="text-xs font-semibold text-stone-500 hover:text-amber-800 dark:text-[#7A6A5A] dark:hover:text-gold"
+                      className="text-xs font-semibold text-ink-muted hover:text-amber-800 dark:text-ink-muted dark:hover:text-gold"
                     >
                       View all menu →
                     </Link>
@@ -916,16 +922,16 @@ export default function Home() {
       {/* ========================================================================================= */}
       {/* SECTION 4: THE KADAK KETTLE & THE 9-BAR PULL (Duel-of-Crafts Exhibition)                  */}
       {/* ========================================================================================= */}
-      <section className="border-t border-amber-900/10 bg-[#F5EDE1] px-6 py-20 transition-colors dark:border-white/[0.05] dark:bg-[#13100C]">
+      <section className="border-t border-amber-900/10 bg-[#F5EDE1] px-6 py-20 transition-colors dark:border-white/[0.05] dark:bg-card">
         <div className="mx-auto max-w-7xl">
           <div className="mx-auto max-w-3xl text-center" data-aos="fade-up">
-            <span className="text-xs font-bold uppercase tracking-[0.25em] text-amber-800 dark:text-[#C8956A]">
+            <span className="text-xs font-bold uppercase tracking-[0.25em] text-amber-800 dark:text-brand">
               Two Crafts · One Hearth
             </span>
-            <h2 className="mt-2 font-display text-3xl font-bold text-stone-900 sm:text-5xl dark:text-[#EDE8DF]">
+            <h2 className="mt-2 font-display text-3xl font-bold text-ink sm:text-5xl dark:text-ink">
               The Kadak Kettle & The 9-Bar Pull
             </h2>
-            <p className="mt-3 text-sm text-stone-600 sm:text-base dark:text-[#B0A498]">
+            <p className="mt-3 text-sm text-ink-muted sm:text-base dark:text-ink-muted">
               We unite the ancient patience of slow-boiled Indian tea with the calibrated precision
               of specialty Italian espresso extraction.
             </p>
@@ -935,47 +941,47 @@ export default function Home() {
             {/* Side A: Kadak Chai Ritual with Calibration Specs */}
             <div
               data-aos="fade-right"
-              className="rounded-[2rem] sm:rounded-[2.5rem] border border-amber-900/15 bg-white p-6 sm:p-8 shadow-md dark:border-white/[0.08] dark:bg-[#1C1510] dark:shadow-xl flex flex-col justify-between"
+              className="rounded-[2rem] sm:rounded-[2.5rem] border border-amber-900/15 bg-white p-6 sm:p-8 shadow-md dark:border-white/[0.08] dark:bg-card dark:shadow-xl flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-200/60 text-amber-900 dark:bg-[#2A201A] dark:text-[#C8956A]">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-200/60 text-amber-900 dark:bg-card-elevated dark:text-brand">
                     <Flame className="h-6 w-6" />
                   </div>
-                  <span className="rounded-full bg-amber-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-900 dark:bg-[#2A201A] dark:text-[#C8956A]">
+                  <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-900 dark:bg-card-elevated dark:text-brand">
                     Heritage Simmer
                   </span>
                 </div>
 
-                <h3 className="mt-5 font-display text-2xl font-bold text-stone-900 dark:text-[#EDE8DF]">
+                <h3 className="mt-5 font-display text-2xl font-bold text-ink dark:text-ink">
                   The Kadak Chai Ritual
                 </h3>
-                <p className="mt-3 text-sm leading-relaxed text-stone-600 dark:text-[#C4B9AD]">
+                <p className="mt-3 text-sm leading-relaxed text-ink-muted dark:text-ink-muted">
                   Single-estate Assam CTC tea leaves simmered gently in thick buffalo milk with hand-cracked cardamom, crushed ginger root, and saffron threads. Poured from height into porous clay kulhads for authentic kiln warmth.
                 </p>
 
                 {/* Micro-specs Exhibition Grid */}
                 <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div className="rounded-2xl border border-amber-900/10 bg-amber-50/60 p-3 dark:border-white/[0.05] dark:bg-[#0D0905]/60">
-                    <span className="block text-[10px] uppercase font-bold text-stone-500 dark:text-[#5C504A]">Boiling Method</span>
-                    <span className="font-semibold text-stone-900 dark:text-[#EDE8DF]">100°C Brass Kettle</span>
+                  <div className="rounded-2xl border border-amber-900/10 bg-amber-50/60 p-3 dark:border-white/[0.05] dark:bg-base/60">
+                    <span className="block text-xs uppercase font-bold text-ink-muted dark:text-ink-muted">Boiling Method</span>
+                    <span className="font-semibold text-ink dark:text-ink">100°C Brass Kettle</span>
                   </div>
-                  <div className="rounded-2xl border border-amber-900/10 bg-amber-50/60 p-3 dark:border-white/[0.05] dark:bg-[#0D0905]/60">
-                    <span className="block text-[10px] uppercase font-bold text-stone-500 dark:text-[#5C504A]">Vessel Style</span>
-                    <span className="font-semibold text-stone-900 dark:text-[#EDE8DF]">Kiln-Fired Clay Kulhad</span>
+                  <div className="rounded-2xl border border-amber-900/10 bg-amber-50/60 p-3 dark:border-white/[0.05] dark:bg-base/60">
+                    <span className="block text-xs uppercase font-bold text-ink-muted dark:text-ink-muted">Vessel Style</span>
+                    <span className="font-semibold text-ink dark:text-ink">Kiln-Fired Clay Kulhad</span>
                   </div>
-                  <div className="rounded-2xl border border-amber-900/10 bg-amber-50/60 p-3 dark:border-white/[0.05] dark:bg-[#0D0905]/60">
-                    <span className="block text-[10px] uppercase font-bold text-stone-500 dark:text-[#5C504A]">Tea Origin</span>
-                    <span className="font-semibold text-stone-900 dark:text-[#EDE8DF]">Upper Assam Biodynamic</span>
+                  <div className="rounded-2xl border border-amber-900/10 bg-amber-50/60 p-3 dark:border-white/[0.05] dark:bg-base/60">
+                    <span className="block text-xs uppercase font-bold text-ink-muted dark:text-ink-muted">Tea Origin</span>
+                    <span className="font-semibold text-ink dark:text-ink">Upper Assam Biodynamic</span>
                   </div>
-                  <div className="rounded-2xl border border-amber-900/10 bg-amber-50/60 p-3 dark:border-white/[0.05] dark:bg-[#0D0905]/60">
-                    <span className="block text-[10px] uppercase font-bold text-stone-500 dark:text-[#5C504A]">Spices</span>
-                    <span className="font-semibold text-stone-900 dark:text-[#EDE8DF]">Wild Saffron & Cardamom</span>
+                  <div className="rounded-2xl border border-amber-900/10 bg-amber-50/60 p-3 dark:border-white/[0.05] dark:bg-base/60">
+                    <span className="block text-xs uppercase font-bold text-ink-muted dark:text-ink-muted">Spices</span>
+                    <span className="font-semibold text-ink dark:text-ink">Wild Saffron & Cardamom</span>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-amber-900/10 dark:border-white/[0.05] flex items-center justify-between text-xs font-semibold text-amber-800 dark:text-[#C8956A]">
+              <div className="mt-6 pt-4 border-t border-amber-900/10 dark:border-white/[0.05] flex items-center justify-between text-xs font-semibold text-amber-800 dark:text-brand">
                 <span>Slow Aeration Technique</span>
                 <CheckCircle2 className="h-4 w-4" />
               </div>
@@ -984,47 +990,47 @@ export default function Home() {
             {/* Side B: Specialty Espresso Science with Calibration Specs */}
             <div
               data-aos="fade-left"
-              className="rounded-[2rem] sm:rounded-[2.5rem] border border-amber-900/15 bg-white p-6 sm:p-8 shadow-md dark:border-white/[0.08] dark:bg-[#1C1510] dark:shadow-xl flex flex-col justify-between"
+              className="rounded-[2rem] sm:rounded-[2.5rem] border border-amber-900/15 bg-white p-6 sm:p-8 shadow-md dark:border-white/[0.08] dark:bg-card dark:shadow-xl flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-200/60 text-amber-900 dark:bg-[#2A201A] dark:text-[#C8956A]">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-200/60 text-amber-900 dark:bg-card-elevated dark:text-brand">
                     <Gauge className="h-6 w-6" />
                   </div>
-                  <span className="rounded-full bg-amber-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-900 dark:bg-[#2A201A] dark:text-[#C8956A]">
+                  <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-900 dark:bg-card-elevated dark:text-brand">
                     Italian Extraction
                   </span>
                 </div>
 
-                <h3 className="mt-5 font-display text-2xl font-bold text-stone-900 dark:text-[#EDE8DF]">
+                <h3 className="mt-5 font-display text-2xl font-bold text-ink dark:text-ink">
                   The Science of Slow Roasting
                 </h3>
-                <p className="mt-3 text-sm leading-relaxed text-stone-600 dark:text-[#C4B9AD]">
+                <p className="mt-3 text-sm leading-relaxed text-ink-muted dark:text-ink-muted">
                   Single-origin Colombian and Ethiopian beans dialed in every morning. Extracted at 93.5°C and 9 bars of pressure to create velvety hazelnut micro-foam, caramel sweetness, and zero harsh bitterness.
                 </p>
 
                 {/* Micro-specs Exhibition Grid */}
                 <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div className="rounded-2xl border border-amber-900/10 bg-amber-50/60 p-3 dark:border-white/[0.05] dark:bg-[#0D0905]/60">
-                    <span className="block text-[10px] uppercase font-bold text-stone-500 dark:text-[#5C504A]">Pump Pressure</span>
-                    <span className="font-semibold text-stone-900 dark:text-[#EDE8DF]">9.0 Bars Calibrated</span>
+                  <div className="rounded-2xl border border-amber-900/10 bg-amber-50/60 p-3 dark:border-white/[0.05] dark:bg-base/60">
+                    <span className="block text-xs uppercase font-bold text-ink-muted dark:text-ink-muted">Pump Pressure</span>
+                    <span className="font-semibold text-ink dark:text-ink">9.0 Bars Calibrated</span>
                   </div>
-                  <div className="rounded-2xl border border-amber-900/10 bg-amber-50/60 p-3 dark:border-white/[0.05] dark:bg-[#0D0905]/60">
-                    <span className="block text-[10px] uppercase font-bold text-stone-500 dark:text-[#5C504A]">Water Temp</span>
-                    <span className="font-semibold text-stone-900 dark:text-[#EDE8DF]">93.5°C Dual Boiler PID</span>
+                  <div className="rounded-2xl border border-amber-900/10 bg-amber-50/60 p-3 dark:border-white/[0.05] dark:bg-base/60">
+                    <span className="block text-xs uppercase font-bold text-ink-muted dark:text-ink-muted">Water Temp</span>
+                    <span className="font-semibold text-ink dark:text-ink">93.5°C Dual Boiler PID</span>
                   </div>
-                  <div className="rounded-2xl border border-amber-900/10 bg-amber-50/60 p-3 dark:border-white/[0.05] dark:bg-[#0D0905]/60">
-                    <span className="block text-[10px] uppercase font-bold text-stone-500 dark:text-[#5C504A]">Bean Origin</span>
-                    <span className="font-semibold text-stone-900 dark:text-[#EDE8DF]">Colombian Huila 100%</span>
+                  <div className="rounded-2xl border border-amber-900/10 bg-amber-50/60 p-3 dark:border-white/[0.05] dark:bg-base/60">
+                    <span className="block text-xs uppercase font-bold text-ink-muted dark:text-ink-muted">Bean Origin</span>
+                    <span className="font-semibold text-ink dark:text-ink">Colombian Huila 100%</span>
                   </div>
-                  <div className="rounded-2xl border border-amber-900/10 bg-amber-50/60 p-3 dark:border-white/[0.05] dark:bg-[#0D0905]/60">
-                    <span className="block text-[10px] uppercase font-bold text-stone-500 dark:text-[#5C504A]">Shot Yield</span>
-                    <span className="font-semibold text-stone-900 dark:text-[#EDE8DF]">36g Silk in 27 Seconds</span>
+                  <div className="rounded-2xl border border-amber-900/10 bg-amber-50/60 p-3 dark:border-white/[0.05] dark:bg-base/60">
+                    <span className="block text-xs uppercase font-bold text-ink-muted dark:text-ink-muted">Shot Yield</span>
+                    <span className="font-semibold text-ink dark:text-ink">36g Silk in 27 Seconds</span>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-amber-900/10 dark:border-white/[0.05] flex items-center justify-between text-xs font-semibold text-amber-800 dark:text-[#C8956A]">
+              <div className="mt-6 pt-4 border-t border-amber-900/10 dark:border-white/[0.05] flex items-center justify-between text-xs font-semibold text-amber-800 dark:text-brand">
                 <span>Rested 10 Days Post-Roast</span>
                 <CheckCircle2 className="h-4 w-4" />
               </div>
@@ -1039,13 +1045,13 @@ export default function Home() {
       <section className="px-6 py-20 border-t border-amber-900/10 dark:border-white/[0.05]">
         <div className="mx-auto max-w-7xl">
           <div className="text-center" data-aos="fade-up">
-            <span className="text-xs font-bold uppercase tracking-[0.25em] text-amber-800 dark:text-[#C8956A]">
+            <span className="text-xs font-bold uppercase tracking-[0.25em] text-amber-800 dark:text-brand">
               Atmosphere & Aesthetic
             </span>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-stone-900 sm:text-5xl dark:text-[#EDE8DF]">
+            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl dark:text-ink">
               A Space to Linger
             </h2>
-            <p className="mt-2 text-sm text-stone-600 dark:text-[#9A8878]">
+            <p className="mt-2 text-sm text-ink-muted dark:text-ink-muted">
               Natural sunlight, hand-hewn oak tables, and acoustic jazz spinning on vinyl.
             </p>
           </div>
@@ -1083,16 +1089,16 @@ export default function Home() {
       {/* ========================================================================================= */}
       {/* SECTION 6: "LOVED BY DEVOTEES" (Coffeehouse Devotee Journal)                              */}
       {/* ========================================================================================= */}
-      <section className="border-t border-amber-900/10 bg-[#F5EDE1] px-6 py-20 transition-colors dark:border-white/[0.05] dark:bg-[#13100C]">
+      <section className="border-t border-amber-900/10 bg-[#F5EDE1] px-6 py-20 transition-colors dark:border-white/[0.05] dark:bg-card">
         <div className="mx-auto max-w-7xl">
           <div className="text-center" data-aos="fade-up">
-            <span className="text-xs font-bold uppercase tracking-[0.25em] text-amber-800 dark:text-[#C8956A]">
+            <span className="text-xs font-bold uppercase tracking-[0.25em] text-amber-800 dark:text-brand">
               Devotee Journal
             </span>
-            <h2 className="mt-2 font-display text-3xl font-bold text-stone-900 sm:text-5xl dark:text-[#EDE8DF]">
+            <h2 className="mt-2 font-display text-3xl font-bold text-ink sm:text-5xl dark:text-ink">
               Loved by Devotees
             </h2>
-            <p className="mt-2 text-sm text-stone-600 dark:text-[#9A8878] max-w-lg mx-auto">
+            <p className="mt-2 text-sm text-ink-muted dark:text-ink-muted max-w-lg mx-auto">
               Real reflections from regular visitors, remote creators, and weekend brunch enthusiasts.
             </p>
           </div>
@@ -1101,15 +1107,15 @@ export default function Home() {
             {/* Spotlight Feature Patron Card (7 cols) */}
             <div
               data-aos="fade-right"
-              className="lg:col-span-7 flex flex-col justify-between rounded-[2.5rem] border border-amber-900/15 bg-white p-8 sm:p-10 shadow-lg dark:border-white/[0.08] dark:bg-[#1C1510]"
+              className="lg:col-span-7 flex flex-col justify-between rounded-[2.5rem] border border-amber-900/15 bg-white p-8 sm:p-10 shadow-lg dark:border-white/[0.08] dark:bg-card"
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3.5 py-1 text-xs font-bold text-amber-900 dark:bg-[#2A201A] dark:text-[#C8956A]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3.5 py-1 text-xs font-bold text-amber-900 dark:bg-card-elevated dark:text-brand">
                     <Sparkles className="h-3.5 w-3.5" />
                     {SPOTLIGHT_PATRON.badge}
                   </span>
-                  <div className="flex items-center gap-1 text-amber-600 dark:text-[#C8956A]">
+                  <div className="flex items-center gap-1 text-amber-600 dark:text-brand">
                     {[...Array(SPOTLIGHT_PATRON.rating)].map((_, i) => (
                       <Star key={i} className="h-4 w-4 fill-current" />
                     ))}
@@ -1118,7 +1124,7 @@ export default function Home() {
 
                 <div className="mt-6 flex items-start gap-3 text-amber-800/40 dark:text-gold/40">
                   <Quote className="h-8 w-8 shrink-0 rotate-180" />
-                  <p className="font-display italic text-lg sm:text-xl leading-relaxed text-stone-800 dark:text-[#EDE8DF]">
+                  <p className="font-display italic text-lg sm:text-xl leading-relaxed text-ink dark:text-ink">
                     &ldquo;{SPOTLIGHT_PATRON.quote}&rdquo;
                   </p>
                 </div>
@@ -1137,16 +1143,16 @@ export default function Home() {
                     className="h-12 w-12 rounded-full object-cover border-2 border-amber-700/40 dark:border-gold/50 shadow"
                   />
                   <div>
-                    <h4 className="font-display text-base font-bold text-stone-900 dark:text-[#EDE8DF]">
+                    <h4 className="font-display text-base font-bold text-ink dark:text-ink">
                       {SPOTLIGHT_PATRON.name}
                     </h4>
-                    <p className="text-xs text-stone-500 dark:text-[#7A6A5A]">
+                    <p className="text-xs text-ink-muted dark:text-ink-muted">
                       {SPOTLIGHT_PATRON.role}
                     </p>
                   </div>
                 </div>
 
-                <span className="rounded-full border border-amber-900/20 bg-amber-50/80 px-3.5 py-1 text-xs font-semibold text-amber-900 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-[#C8956A]">
+                <span className="rounded-full border border-amber-900/20 bg-amber-50/80 px-3.5 py-1 text-xs font-semibold text-amber-900 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-brand">
                   Brew: {SPOTLIGHT_PATRON.favorite}
                 </span>
               </div>
@@ -1159,21 +1165,21 @@ export default function Home() {
                   key={patron.name}
                   data-aos="fade-left"
                   data-aos-delay={idx * 80}
-                  className="flex-1 flex flex-col justify-between rounded-[2.25rem] border border-amber-900/15 bg-white p-7 shadow-sm transition-all hover:shadow-md dark:border-white/[0.07] dark:bg-[#1C1510]"
+                  className="flex-1 flex flex-col justify-between rounded-[2.25rem] border border-amber-900/15 bg-white p-7 shadow-sm transition-all hover:shadow-md dark:border-white/[0.07] dark:bg-card"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-1 text-amber-600 dark:text-[#C8956A]">
+                      <div className="flex items-center gap-1 text-amber-600 dark:text-brand">
                         {[...Array(patron.rating)].map((_, i) => (
                           <Star key={i} className="h-3.5 w-3.5 fill-current" />
                         ))}
                       </div>
-                      <span className="text-[11px] font-semibold text-stone-500 dark:text-[#5C504A]">
+                      <span className="text-xs font-semibold text-ink-muted dark:text-ink-muted">
                         {patron.badge}
                       </span>
                     </div>
 
-                    <p className="text-sm leading-relaxed text-stone-700 dark:text-[#C4B9AD] italic">
+                    <p className="text-sm leading-relaxed text-ink-muted dark:text-ink-muted italic">
                       &ldquo;{patron.quote}&rdquo;
                     </p>
                   </div>
@@ -1191,16 +1197,16 @@ export default function Home() {
                         className="h-9 w-9 rounded-full object-cover border border-amber-700/30"
                       />
                       <div>
-                        <h4 className="text-xs font-bold text-stone-900 dark:text-[#EDE8DF]">
+                        <h4 className="text-xs font-bold text-ink dark:text-ink">
                           {patron.name}
                         </h4>
-                        <p className="text-[11px] text-stone-500 dark:text-[#7A6A5A]">
+                        <p className="text-xs text-ink-muted dark:text-ink-muted">
                           {patron.role}
                         </p>
                       </div>
                     </div>
 
-                    <span className="text-[11px] font-medium text-amber-800 dark:text-[#C8956A] truncate max-w-[130px]">
+                    <span className="text-xs font-medium text-amber-800 dark:text-brand truncate max-w-[130px]">
                       {patron.favorite}
                     </span>
                   </div>
@@ -1221,20 +1227,20 @@ export default function Home() {
         <div className="mx-auto max-w-6xl">
           {/* Eyebrow & Title with Proper Vertical Separation */}
           <div className="text-center mb-12" data-aos="fade-up">
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-900/15 bg-amber-100/70 px-4 py-1 text-xs font-bold uppercase tracking-[0.25em] text-amber-900 dark:border-white/[0.08] dark:bg-[#2A201A] dark:text-[#C8956A] mb-3">
+            <div className="inline-flex items-center gap-2 rounded-full border border-amber-900/15 bg-amber-100/70 px-4 py-1 text-xs font-bold uppercase tracking-[0.25em] text-amber-900 dark:border-white/[0.08] dark:bg-card-elevated dark:text-brand mb-3">
               <Sparkles className="h-3.5 w-3.5" />
               <span>Priority Seating</span>
             </div>
-            <h2 className="font-display text-3xl font-bold tracking-tight text-stone-900 sm:text-5xl dark:text-[#EDE8DF]">
+            <h2 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl dark:text-ink">
               Reserve Your Table
             </h2>
-            <p className="mt-3 text-sm text-stone-600 dark:text-[#9A8878] max-w-lg mx-auto">
+            <p className="mt-3 text-sm text-ink-muted dark:text-ink-muted max-w-lg mx-auto">
               Secure your favorite booth or study corner in advance. Enjoy immediate seating and complimentary house biscuits.
             </p>
           </div>
 
           {/* Split Luxury Concierge Card */}
-          <div className="overflow-hidden rounded-[2.5rem] border border-amber-900/15 bg-white shadow-2xl dark:border-white/[0.08] dark:bg-[#1C1510]">
+          <div className="overflow-hidden rounded-[2.5rem] border border-amber-900/15 bg-white shadow-2xl dark:border-white/[0.08] dark:bg-card">
             {bookingFeedback ? (
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
@@ -1244,29 +1250,29 @@ export default function Home() {
                 <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400">
                   <CheckCircle2 className="h-9 w-9" />
                 </div>
-                <h3 className="mt-5 font-display text-3xl font-bold text-stone-900 dark:text-[#EDE8DF]">
+                <h3 className="mt-5 font-display text-3xl font-bold text-ink dark:text-ink">
                   Table Reserved for {bookingFeedback.name}!
                 </h3>
-                <p className="mt-2 text-sm text-stone-600 dark:text-[#C4B9AD] max-w-md mx-auto">
+                <p className="mt-2 text-sm text-ink-muted dark:text-ink-muted max-w-md mx-auto">
                   Your reservation is saved in our database. We will have your table ready upon arrival.
                 </p>
 
                 <div className="mx-auto mt-6 max-w-md rounded-2xl border border-amber-900/15 bg-amber-50/70 p-5 text-left text-xs dark:border-white/[0.08] dark:bg-black/40">
                   <div className="flex items-center justify-between border-b border-amber-900/10 pb-2.5 dark:border-white/[0.06]">
-                    <span className="font-semibold text-amber-800 dark:text-[#C8956A] uppercase tracking-wider">
+                    <span className="font-semibold text-amber-800 dark:text-brand uppercase tracking-wider">
                       Confirmation Code:
                     </span>
-                    <span className="font-mono text-sm font-bold text-stone-900 dark:text-[#EDE8DF]">
+                    <span className="font-mono text-sm font-bold text-ink dark:text-ink">
                       {bookingFeedback.id}
                     </span>
                   </div>
-                  <div className="mt-2.5 flex justify-between text-stone-700 dark:text-[#B0A498]">
+                  <div className="mt-2.5 flex justify-between text-ink-muted dark:text-ink-muted">
                     <span>Date & Time:</span>
-                    <span className="font-medium text-stone-900 dark:text-[#EDE8DF]">{bookingFeedback.date} at {bookingFeedback.time}</span>
+                    <span className="font-medium text-ink dark:text-ink">{bookingFeedback.date} at {bookingFeedback.time}</span>
                   </div>
-                  <div className="mt-1 flex justify-between text-stone-700 dark:text-[#B0A498]">
+                  <div className="mt-1 flex justify-between text-ink-muted dark:text-ink-muted">
                     <span>Party Size:</span>
-                    <span className="font-medium text-stone-900 dark:text-[#EDE8DF]">{bookingFeedback.guests} Guests</span>
+                    <span className="font-medium text-ink dark:text-ink">{bookingFeedback.guests} Guests</span>
                   </div>
                 </div>
 
@@ -1289,7 +1295,7 @@ export default function Home() {
                 {/* Left Panel: Atmosphere & Selected Brew Preview (5 cols) */}
                 <div className="relative lg:col-span-5 flex flex-col justify-between p-5 sm:p-8 lg:p-10 bg-gradient-to-br from-[#24120a] to-[#120804] text-cream">
                   <div className="relative z-10">
-                    <div className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/15 px-3 py-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-gold mb-2 sm:mb-3">
+                    <div className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/15 px-3 py-1 text-xs sm:text-xs font-bold uppercase tracking-widest text-gold mb-2 sm:mb-3">
                       <BookmarkCheck className="h-3.5 w-3.5" />
                       <span>Concierge Desk</span>
                     </div>
@@ -1312,7 +1318,7 @@ export default function Home() {
                           <button
                             type="button"
                             onClick={() => setForm((prev) => ({ ...prev, note: "" }))}
-                            className="text-[10px] text-cream/50 hover:text-white"
+                            className="text-xs text-cream/50 hover:text-white"
                           >
                             Remove
                           </button>
@@ -1338,7 +1344,7 @@ export default function Home() {
                     </div>
                   </div>
 
-                  <div className="relative z-10 mt-4 sm:mt-10 pt-3 sm:pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-cream/60">
+                  <div className="relative z-10 mt-4 sm:mt-10 pt-3 sm:pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-xs text-cream/60">
                     <span>Last Booking {CAFE_CONFIG.openingHours.lastBooking}</span>
                     <a href="tel:+923001234567" className="text-gold hover:underline flex items-center gap-1 font-semibold">
                       <Phone className="h-3 w-3" /> Call Concierge
@@ -1370,12 +1376,12 @@ export default function Home() {
                       <div>
                         <label
                           htmlFor="home-name"
-                          className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-stone-800 dark:text-stone-200"
+                          className="block text-xs sm:text-xs font-bold uppercase tracking-wider text-ink dark:text-stone-200"
                         >
                           Full Name *
                         </label>
                         <div className="relative mt-1.5 sm:mt-2 flex items-center">
-                          <User className="pointer-events-none absolute left-4 h-4 w-4 sm:h-5 sm:w-5 text-amber-700 dark:text-[#C8956A] shrink-0 z-10" />
+                          <User className="pointer-events-none absolute left-4 h-4 w-4 sm:h-5 sm:w-5 text-amber-700 dark:text-brand shrink-0 z-10" />
                           <input
                             id="home-name"
                             name="name"
@@ -1393,12 +1399,12 @@ export default function Home() {
                       <div>
                         <label
                           htmlFor="home-phone"
-                          className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-stone-800 dark:text-stone-200"
+                          className="block text-xs sm:text-xs font-bold uppercase tracking-wider text-ink dark:text-stone-200"
                         >
                           Phone Number *
                         </label>
                         <div className="relative mt-1.5 sm:mt-2 flex items-center">
-                          <Phone className="pointer-events-none absolute left-4 h-4 w-4 sm:h-5 sm:w-5 text-amber-700 dark:text-[#C8956A] shrink-0 z-10" />
+                          <Phone className="pointer-events-none absolute left-4 h-4 w-4 sm:h-5 sm:w-5 text-amber-700 dark:text-brand shrink-0 z-10" />
                           <input
                             id="home-phone"
                             name="phone"
@@ -1419,7 +1425,7 @@ export default function Home() {
                       <div>
                         <label
                           htmlFor="home-date"
-                          className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-stone-800 dark:text-stone-200"
+                          className="block text-xs sm:text-xs font-bold uppercase tracking-wider text-ink dark:text-stone-200"
                         >
                           Date *
                         </label>
@@ -1439,7 +1445,7 @@ export default function Home() {
                       <div>
                         <label
                           htmlFor="home-time"
-                          className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-stone-800 dark:text-stone-200"
+                          className="block text-xs sm:text-xs font-bold uppercase tracking-wider text-ink dark:text-stone-200"
                         >
                           Time *
                         </label>
@@ -1458,10 +1464,10 @@ export default function Home() {
                     {/* Interactive Party Size Chips */}
                     <div>
                       <div className="flex items-center justify-between">
-                        <label className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-stone-800 dark:text-stone-200">
+                        <label className="block text-xs sm:text-xs font-bold uppercase tracking-wider text-ink dark:text-stone-200">
                           Party Size *
                         </label>
-                        <span className="text-[11px] text-stone-500 dark:text-[#5C504A]">
+                        <span className="text-xs text-ink-muted dark:text-ink-muted">
                           {form.guests} Guests
                         </span>
                       </div>
@@ -1476,7 +1482,7 @@ export default function Home() {
                               className={`flex h-9 w-9 sm:h-10 sm:w-11 items-center justify-center rounded-xl sm:rounded-2xl text-xs font-bold transition-all active:scale-95 ${
                                 isSelected
                                   ? "bg-gradient-to-r from-amber-700 to-amber-900 text-white shadow-md shadow-amber-950/20 scale-105 dark:from-gold dark:to-caramel dark:text-espresso"
-                                  : "border border-amber-900/15 bg-stone-50/80 text-stone-800 hover:border-amber-700 hover:bg-amber-50 dark:border-white/[0.07] dark:bg-[#130703] dark:text-[#C4B9AD] dark:hover:bg-gold/15"
+                                  : "border border-amber-900/15 bg-stone-50/80 text-ink hover:border-amber-700 hover:bg-amber-50 dark:border-white/[0.07] dark:bg-[#130703] dark:text-ink-muted dark:hover:bg-gold/15"
                               }`}
                             >
                               {size}
@@ -1504,7 +1510,7 @@ export default function Home() {
                     <div>
                       <label
                         htmlFor="home-note"
-                        className="block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-stone-800 dark:text-stone-200"
+                        className="block text-xs sm:text-xs font-bold uppercase tracking-wider text-ink dark:text-stone-200"
                       >
                         Special Notes (Optional)
                       </label>
@@ -1527,14 +1533,14 @@ export default function Home() {
                       <button
                         type="submit"
                         disabled={bookingStatus === "loading"}
-                        className="w-full rounded-2xl bg-gradient-to-r from-amber-800 via-amber-900 to-amber-950 py-3.5 text-center text-xs sm:text-sm font-bold uppercase tracking-wider text-white shadow-lg shadow-amber-950/25 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.98] disabled:opacity-50 dark:from-[#C8956A] dark:to-[#A77545] dark:text-[#140B06] dark:shadow-black/40"
+                        className="w-full rounded-2xl bg-gradient-to-r from-amber-800 via-amber-900 to-amber-950 py-3.5 text-center text-xs sm:text-sm font-bold uppercase tracking-wider text-white shadow-lg shadow-amber-950/25 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.98] disabled:opacity-50 dark:from-[#C8956A] dark:to-[#A77545] dark:text-espresso-deep dark:shadow-black/40"
                       >
                         {bookingStatus === "loading" ? "Saving Reservation..." : "Confirm Priority Reservation"}
                       </button>
                     </div>
 
-                    <div className="flex items-center justify-center gap-2 text-[11px] text-stone-500 dark:text-[#5C504A]">
-                      <ShieldCheck className="h-3.5 w-3.5 text-amber-700 dark:text-[#C8956A]" />
+                    <div className="flex items-center justify-center gap-2 text-xs text-ink-muted dark:text-ink-muted">
+                      <ShieldCheck className="h-3.5 w-3.5 text-amber-700 dark:text-brand" />
                       <span>Instant confirmation · Held for 20 mins</span>
                     </div>
                   </form>
@@ -1548,51 +1554,51 @@ export default function Home() {
       {/* ========================================================================================= */}
       {/* SECTION 8: HOURS OF WARMTH & CAFE SANCTUARY                                               */}
       {/* ========================================================================================= */}
-      <section className="border-t border-amber-900/10 bg-[#F4EDE2] px-6 py-16 transition-colors dark:border-white/[0.06] dark:bg-[#13100C]">
+      <section className="border-t border-amber-900/10 bg-[#F4EDE2] px-6 py-16 transition-colors dark:border-white/[0.06] dark:bg-card">
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-6 sm:gap-8 md:grid-cols-3">
             {/* Card 1: Hours of Warmth */}
-            <div className="flex h-full flex-col rounded-3xl border border-amber-900/15 bg-white p-6 sm:p-7 shadow-sm dark:border-white/[0.06] dark:bg-[#1C1510]">
+            <div className="flex h-full flex-col rounded-3xl border border-amber-900/15 bg-white p-6 sm:p-7 shadow-sm dark:border-white/[0.06] dark:bg-card">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-amber-800 dark:text-[#C8956A]">
+                <div className="flex items-center gap-2 text-amber-800 dark:text-brand">
                   <Clock className="h-5 w-5" />
-                  <h3 className="font-display text-lg font-bold text-stone-900 dark:text-[#EDE8DF]">
+                  <h3 className="font-display text-lg font-bold text-ink dark:text-ink">
                     Hours of Warmth
                   </h3>
                 </div>
-                <span className="flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   Open Now
                 </span>
               </div>
-              <ul className="mt-5 flex-1 space-y-2.5 text-sm text-stone-600 dark:text-[#C4B9AD]">
+              <ul className="mt-5 flex-1 space-y-2.5 text-sm text-ink-muted dark:text-ink-muted">
                 <li className="flex justify-between gap-2 border-b border-amber-900/10 pb-2 dark:border-white/[0.04]">
                   <span>Mon – Thu</span>
-                  <span className="font-semibold text-stone-900 dark:text-[#EDE8DF]">{CAFE_CONFIG.openingHours.weekday}</span>
+                  <span className="font-semibold text-ink dark:text-ink">{CAFE_CONFIG.openingHours.weekday}</span>
                 </li>
                 <li className="flex justify-between gap-2 border-b border-amber-900/10 pb-2 dark:border-white/[0.04]">
                   <span>Fri – Sat</span>
-                  <span className="font-semibold text-stone-900 dark:text-[#EDE8DF]">{CAFE_CONFIG.openingHours.weekend}</span>
+                  <span className="font-semibold text-ink dark:text-ink">{CAFE_CONFIG.openingHours.weekend}</span>
                 </li>
                 <li className="flex justify-between gap-2 pt-0.5">
                   <span>Sunday</span>
-                  <span className="font-semibold text-stone-900 dark:text-[#EDE8DF]">{CAFE_CONFIG.openingHours.sunday}</span>
+                  <span className="font-semibold text-ink dark:text-ink">{CAFE_CONFIG.openingHours.sunday}</span>
                 </li>
               </ul>
             </div>
 
             {/* Card 2: Neighborhood Location */}
-            <div className="flex h-full flex-col rounded-3xl border border-amber-900/15 bg-white p-6 sm:p-7 shadow-sm dark:border-white/[0.06] dark:bg-[#1C1510]">
-              <div className="flex items-center gap-2 text-amber-800 dark:text-[#C8956A]">
+            <div className="flex h-full flex-col rounded-3xl border border-amber-900/15 bg-white p-6 sm:p-7 shadow-sm dark:border-white/[0.06] dark:bg-card">
+              <div className="flex items-center gap-2 text-amber-800 dark:text-brand">
                 <MapPin className="h-5 w-5" />
-                <h3 className="font-display text-lg font-bold text-stone-900 dark:text-[#EDE8DF]">
+                <h3 className="font-display text-lg font-bold text-ink dark:text-ink">
                   Neighborhood Location
                 </h3>
               </div>
-              <p className="mt-5 text-sm leading-relaxed text-stone-600 dark:text-[#C4B9AD]">
+              <p className="mt-5 text-sm leading-relaxed text-ink-muted dark:text-ink-muted">
                 ChaiBean Cafe, Plot 42-C, Artisan Roasters Lane, Commercial Phase 5.
               </p>
-              <p className="mt-2 flex-1 text-xs text-stone-500 dark:text-[#7A6A5A]">
+              <p className="mt-2 flex-1 text-xs text-ink-muted dark:text-ink-muted">
                 Complimentary valet parking available during evening hours (6:00 PM – 11:00 PM).
               </p>
               <div className="mt-5">
@@ -1600,7 +1606,7 @@ export default function Home() {
                   href="https://maps.google.com"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-800 hover:underline dark:text-[#C8956A]"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-800 hover:underline dark:text-brand"
                 >
                   <span>Open in Google Maps</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -1609,28 +1615,28 @@ export default function Home() {
             </div>
 
             {/* Card 3: Sanctuary Amenities */}
-            <div className="flex h-full flex-col rounded-3xl border border-amber-900/15 bg-white p-6 sm:p-7 shadow-sm dark:border-white/[0.06] dark:bg-[#1C1510]">
-              <div className="flex items-center gap-2 text-amber-800 dark:text-[#C8956A]">
+            <div className="flex h-full flex-col rounded-3xl border border-amber-900/15 bg-white p-6 sm:p-7 shadow-sm dark:border-white/[0.06] dark:bg-card">
+              <div className="flex items-center gap-2 text-amber-800 dark:text-brand">
                 <ShieldCheck className="h-5 w-5" />
-                <h3 className="font-display text-lg font-bold text-stone-900 dark:text-[#EDE8DF]">
+                <h3 className="font-display text-lg font-bold text-ink dark:text-ink">
                   Sanctuary Amenities
                 </h3>
               </div>
-              <ul className="mt-5 space-y-2.5 text-xs text-stone-600 dark:text-[#C4B9AD]">
+              <ul className="mt-5 space-y-2.5 text-xs text-ink-muted dark:text-ink-muted">
                 <li className="flex items-center gap-2.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber-700 dark:bg-[#C8956A]/70 shrink-0" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-700 dark:bg-brand/70 shrink-0" />
                   Ultra-fast 200 Mbps fiber Wi-Fi throughout
                 </li>
                 <li className="flex items-center gap-2.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber-700 dark:bg-[#C8956A]/70 shrink-0" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-700 dark:bg-brand/70 shrink-0" />
                   Quiet reading nooks & study power sockets at every booth
                 </li>
                 <li className="flex items-center gap-2.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber-700 dark:bg-[#C8956A]/70 shrink-0" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-700 dark:bg-brand/70 shrink-0" />
                   Pet-friendly shaded outdoor garden patio
                 </li>
                 <li className="flex items-center gap-2.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber-700 dark:bg-[#C8956A]/70 shrink-0" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-700 dark:bg-brand/70 shrink-0" />
                   Authentic kiln-fired earthen kulhad service for chai
                 </li>
               </ul>
@@ -1649,26 +1655,26 @@ export default function Home() {
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="relative w-full max-w-md overflow-hidden rounded-3xl border border-amber-900/20 bg-white p-6 shadow-2xl dark:border-gold/40 dark:bg-[#1C1510]"
+              className="relative w-full max-w-md overflow-hidden rounded-3xl border border-amber-900/20 bg-white p-6 shadow-2xl dark:border-gold/40 dark:bg-card"
             >
               <button
                 type="button"
                 onClick={() => setSelectedItem(null)}
                 aria-label="Close"
-                className="absolute right-4 top-4 rounded-full p-1 text-stone-500 hover:bg-stone-100 hover:text-stone-900 dark:text-[#7A6A5A] dark:hover:bg-white/10 dark:hover:text-cream"
+                className="absolute right-4 top-4 rounded-full p-1 text-ink-muted hover:bg-stone-100 hover:text-ink dark:text-ink-muted dark:hover:bg-white/10 dark:hover:text-cream"
               >
                 <X className="h-5 w-5" />
               </button>
 
               <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-900 dark:bg-[#2A201A] dark:text-[#C8956A]">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-900 dark:bg-card-elevated dark:text-brand">
                   {selectedItem.category === "Chai" ? <Leaf className="h-6 w-6" /> : <Coffee className="h-6 w-6" />}
                 </div>
                 <div>
-                  <h3 className="font-display text-xl font-bold text-stone-900 dark:text-[#EDE8DF]">
+                  <h3 className="font-display text-xl font-bold text-ink dark:text-ink">
                     {selectedItem.name}
                   </h3>
-                  <span className="text-xs font-semibold text-amber-800 dark:text-[#C8956A]">
+                  <span className="text-xs font-semibold text-amber-800 dark:text-brand">
                     Rs {selectedItem.price} · {selectedItem.category}
                   </span>
                 </div>
@@ -1687,12 +1693,12 @@ export default function Home() {
                 />
               </div>
 
-              <div className="mt-4 space-y-3 text-xs leading-relaxed text-stone-600 dark:text-[#C4B9AD]">
+              <div className="mt-4 space-y-3 text-xs leading-relaxed text-ink-muted dark:text-ink-muted">
                 <p>
-                  <strong className="text-stone-900 dark:text-[#EDE8DF]">Description:</strong> {selectedItem.description}
+                  <strong className="text-ink dark:text-ink">Description:</strong> {selectedItem.description}
                 </p>
                 <p>
-                  <strong className="text-stone-900 dark:text-[#EDE8DF]">Recipe Notes:</strong> {selectedItem.notes}
+                  <strong className="text-ink dark:text-ink">Recipe Notes:</strong> {selectedItem.notes}
                 </p>
               </div>
 
@@ -1710,7 +1716,7 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={() => setSelectedItem(null)}
-                  className="rounded-full border border-stone-300 px-5 py-2.5 text-xs font-semibold text-stone-700 hover:bg-stone-100 dark:border-white/20 dark:text-[#EDE8DF] dark:hover:bg-white/10"
+                  className="rounded-full border border-stone-300 px-5 py-2.5 text-xs font-semibold text-ink-muted hover:bg-stone-100 dark:border-white/20 dark:text-ink dark:hover:bg-white/10"
                 >
                   Close
                 </button>

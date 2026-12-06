@@ -197,7 +197,7 @@ export default function LogsPage() {
       {stats && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-3xl border border-amber-900/10 dark:border-[#d4a24a]/20 bg-white/80 dark:bg-[#150f0b] p-5 shadow-sm">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-700 dark:text-[#d4a24a]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-[#d4a24a]">
               24h Total Telemetry
             </span>
             <p className="mt-2 font-display text-3xl font-bold text-stone-900 dark:text-[#fcf9f5]">
@@ -207,7 +207,7 @@ export default function LogsPage() {
           </div>
 
           <div className="rounded-3xl border border-amber-900/10 dark:border-[#d4a24a]/20 bg-white/80 dark:bg-[#150f0b] p-5 shadow-sm">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            <span className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
               Verified Logins
             </span>
             <p className="mt-2 font-display text-3xl font-bold text-stone-900 dark:text-[#fcf9f5]">
@@ -217,7 +217,7 @@ export default function LogsPage() {
           </div>
 
           <div className="rounded-3xl border border-amber-900/10 dark:border-[#d4a24a]/20 bg-white/80 dark:bg-[#150f0b] p-5 shadow-sm">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+            <span className="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
               Failed Attempts
             </span>
             <p className="mt-2 font-display text-3xl font-bold text-stone-900 dark:text-[#fcf9f5]">
@@ -227,7 +227,7 @@ export default function LogsPage() {
           </div>
 
           <div className="rounded-3xl border border-amber-900/10 dark:border-[#d4a24a]/20 bg-white/80 dark:bg-[#150f0b] p-5 shadow-sm">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-700 dark:text-[#d4a24a]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-[#d4a24a]">
               Admin Operations
             </span>
             <p className="mt-2 font-display text-3xl font-bold text-stone-900 dark:text-[#fcf9f5]">
@@ -310,10 +310,10 @@ export default function LogsPage() {
                     </span>
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[10px] font-bold text-amber-700 dark:text-[#d4a24a]">
+                        <span className="font-mono text-xs font-bold text-amber-700 dark:text-[#d4a24a]">
                           {log.type}
                         </span>
-                        <span className="text-[10px] text-stone-400 dark:text-[#ede8df]/40 font-mono">
+                        <span className="text-xs text-stone-400 dark:text-[#ede8df]/40 font-mono">
                           IP: {log.ip}
                         </span>
                       </div>
@@ -324,7 +324,7 @@ export default function LogsPage() {
                   </div>
 
                   <div className="flex items-center gap-3 sm:justify-end">
-                    <span className="text-[11px] text-stone-500 dark:text-[#ede8df]/45 whitespace-nowrap">
+                    <span className="text-xs text-stone-500 dark:text-[#ede8df]/45 whitespace-nowrap">
                       {new Date(log.timestamp).toLocaleTimeString([], {
                         hour: "2-digit",
                         minute: "2-digit",
@@ -346,8 +346,8 @@ export default function LogsPage() {
 
                 {/* Expanded Details JSON */}
                 {isExpanded && hasDetails && (
-                  <div className="border-t border-black/5 dark:border-white/5 bg-stone-50 dark:bg-[#0a0705] p-4 text-[11px] font-mono text-amber-900 dark:text-[#d4a24a]/90">
-                    <span className="text-[10px] uppercase tracking-wider text-stone-400 dark:text-[#ede8df]/40 block mb-1">
+                  <div className="border-t border-black/5 dark:border-white/5 bg-stone-50 dark:bg-[#0a0705] p-4 text-xs font-mono text-amber-900 dark:text-[#d4a24a]/90">
+                    <span className="text-xs uppercase tracking-wider text-stone-400 dark:text-[#ede8df]/40 block mb-1">
                       Event Metadata (Sanitized)
                     </span>
                     <pre className="overflow-x-auto whitespace-pre-wrap leading-relaxed">

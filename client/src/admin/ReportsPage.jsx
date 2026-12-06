@@ -134,7 +134,7 @@ export default function ReportsPage() {
         <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-700/15 text-[#c4956a]">
           <MessageSquareWarning className="h-7 w-7 animate-pulse" />
         </div>
-        <p className="font-display text-base text-stone-900 dark:text-[#f5f0e8]">Loading reports and feedback…</p>
+        <p className="font-display text-base text-ink dark:text-ink">Loading reports and feedback…</p>
       </div>
     );
   }
@@ -151,15 +151,15 @@ export default function ReportsPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <span className="flex h-2.5 w-2.5 rounded-full bg-amber-700 dark:bg-[#c4956a]" />
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-800 dark:text-[#c4956a]">
+            <span className="flex h-2.5 w-2.5 rounded-full bg-amber-700 dark:bg-brand" />
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-800 dark:text-brand">
               Quality Assurance & Customer Feedback
             </p>
           </div>
-          <h1 className="mt-1 font-display text-3xl sm:text-4xl font-bold tracking-tight text-stone-900 dark:text-[#f5f0e8]">
+          <h1 className="mt-1 font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink dark:text-ink">
             Reports & Complaints
           </h1>
-          <p className="mt-1 text-xs text-stone-600 dark:text-[#ede8df]/65 leading-relaxed">
+          <p className="mt-1 text-xs text-ink-muted dark:text-ink/65 leading-relaxed">
             Customer inquiries, service complaints, roastery feedback, and resolution telemetry.
           </p>
         </div>
@@ -169,10 +169,10 @@ export default function ReportsPage() {
             type="button"
             onClick={handleExportCsv}
             disabled={filtered.length === 0}
-            className="flex min-h-[40px] items-center gap-2 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 px-4 py-2 text-xs font-semibold text-stone-800 dark:text-[#ede8df] backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:opacity-50 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+            className="flex min-h-[40px] items-center gap-2 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-card/90 px-4 py-2 text-xs font-semibold text-ink dark:text-ink backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:opacity-50 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand"
             title="Export reports to CSV"
           >
-            <Download className="h-3.5 w-3.5 text-amber-700 dark:text-[#c4956a]" />
+            <Download className="h-3.5 w-3.5 text-amber-700 dark:text-brand" />
             <span>Export CSV</span>
           </button>
 
@@ -180,26 +180,26 @@ export default function ReportsPage() {
             type="button"
             onClick={loadReports}
             disabled={refreshing}
-            className="flex min-h-[40px] items-center gap-2 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 px-4 py-2 text-xs font-semibold text-stone-800 dark:text-[#ede8df] backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:opacity-50 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+            className="flex min-h-[40px] items-center gap-2 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-card/90 px-4 py-2 text-xs font-semibold text-ink dark:text-ink backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:opacity-50 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin text-amber-700 dark:text-[#c4956a]" : ""}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin text-amber-700 dark:text-brand" : ""}`} />
             <span>{refreshing ? "Syncing…" : "Refresh Reports"}</span>
           </button>
         </div>
       </div>
 
       {/* Filter and Search */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 p-4 backdrop-blur-xl shadow-sm">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-card/90 p-4 backdrop-blur-xl shadow-sm">
         <div className="flex flex-wrap items-center gap-1.5">
           {STATUS_FILTERS.map((st) => (
             <button
               key={st}
               type="button"
               onClick={() => setStatusFilter(st)}
-              className={`min-h-[36px] rounded-full px-4 py-1.5 text-xs font-semibold capitalize transition outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a] ${
+              className={`min-h-[36px] rounded-full px-4 py-1.5 text-xs font-semibold capitalize transition outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand ${
                 statusFilter === st
-                  ? "bg-linear-to-r from-amber-800 to-amber-950 text-white font-bold shadow-sm dark:from-[#c4956a] dark:to-[#b88655] dark:text-[#0d0906]"
-                  : "text-stone-600 dark:text-[#ede8df]/70 hover:bg-amber-900/5 dark:hover:bg-white/5 hover:text-stone-900 dark:hover:text-[#f5f0e8]"
+                  ? "bg-linear-to-r from-amber-800 to-amber-950 text-white font-bold shadow-sm dark:from-[#c4956a] dark:to-[#b88655] dark:text-espresso-deep"
+                  : "text-ink-muted dark:text-ink/70 hover:bg-amber-900/5 dark:hover:bg-white/5 hover:text-ink dark:hover:text-ink"
               }`}
             >
               {st}
@@ -208,22 +208,22 @@ export default function ReportsPage() {
         </div>
 
         <div className="relative lg:max-w-xs w-full">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-stone-400 dark:text-[#ede8df]/60" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-stone-400 dark:text-ink/60" />
           <input
             type="text"
             placeholder="Search complaints, customer…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             aria-label="Search reports"
-            className="w-full rounded-full border border-black/10 dark:border-white/10 bg-white dark:bg-[#0e0a07] py-2 pl-9 pr-3 text-xs text-stone-900 dark:text-[#fcf9f5] placeholder:text-stone-400 dark:placeholder:text-[#ede8df]/60 outline-none focus:border-amber-700 dark:focus:border-[#c4956a] focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+            className="w-full rounded-full border border-black/10 dark:border-white/10 bg-white dark:bg-card py-2 pl-9 pr-3 text-xs text-ink dark:text-[#fcf9f5] placeholder:text-stone-400 dark:placeholder:text-ink/60 outline-none focus:border-amber-700 dark:focus:border-brand focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand"
           />
         </div>
       </div>
 
       {/* Reports Table */}
-      <section className="rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 p-4 sm:p-8 backdrop-blur-xl shadow-sm">
+      <section className="rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-card/90 p-4 sm:p-8 backdrop-blur-xl shadow-sm">
         {filtered.length === 0 ? (
-          <div className="py-12 text-center text-stone-600 dark:text-[#ede8df]/65 text-xs">
+          <div className="py-12 text-center text-ink-muted dark:text-ink/65 text-xs">
             <CheckCircle className="mx-auto h-8 w-8 text-emerald-500 mb-2" />
             No reports or complaints matching your criteria.
           </div>
@@ -231,7 +231,7 @@ export default function ReportsPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left text-xs">
               <thead>
-                <tr className="border-b border-amber-900/10 dark:border-white/10 bg-amber-900/5 dark:bg-black/20 text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-[#ede8df]/60">
+                <tr className="border-b border-amber-900/10 dark:border-white/10 bg-amber-900/5 dark:bg-black/20 text-xs font-bold uppercase tracking-wider text-ink-muted dark:text-ink/60">
                   <th className="py-3 px-4">Ticket #</th>
                   <th className="py-3 px-4">Customer</th>
                   <th className="py-3 px-4">Category</th>
@@ -248,31 +248,31 @@ export default function ReportsPage() {
                     key={rep._id}
                     className="transition hover:bg-amber-900/5 dark:hover:bg-white/5"
                   >
-                    <td className="py-4 px-4 font-mono font-bold text-amber-800 dark:text-[#c4956a]">
+                    <td className="py-4 px-4 font-mono font-bold text-amber-800 dark:text-brand">
                       {rep.reportNumber}
                     </td>
                     <td className="py-4 px-4">
-                      <p className="font-bold text-stone-900 dark:text-[#f5f0e8]">{rep.customerName}</p>
-                      <p className="text-[11px] text-stone-600 dark:text-[#ede8df]/60">{rep.customerPhone || rep.customerEmail || "Website Guest"}</p>
+                      <p className="font-bold text-ink dark:text-ink">{rep.customerName}</p>
+                      <p className="text-xs text-ink-muted dark:text-ink/60">{rep.customerPhone || rep.customerEmail || "Website Guest"}</p>
                     </td>
                     <td className="py-4 px-4">
-                      <span className="rounded-md bg-amber-900/5 dark:bg-white/5 px-2 py-0.5 font-medium text-stone-800 dark:text-[#ede8df]/85">
+                      <span className="rounded-md bg-amber-900/5 dark:bg-white/5 px-2 py-0.5 font-medium text-ink dark:text-ink/85">
                         {rep.category}
                       </span>
                     </td>
                     <td className="py-4 px-4 max-w-xs">
-                      <p className="line-clamp-2 leading-relaxed text-stone-700 dark:text-[#ede8df]/80">"{rep.message}"</p>
+                      <p className="line-clamp-2 leading-relaxed text-ink-muted dark:text-ink/80">"{rep.message}"</p>
                     </td>
-                    <td className="py-4 px-4 text-stone-600 dark:text-[#ede8df]/75 font-mono">
+                    <td className="py-4 px-4 text-ink-muted dark:text-ink/75 font-mono">
                       {rep.relatedOrderId ? rep.relatedOrderId : "—"}
                     </td>
                     <td className="py-4 px-4">
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold capitalize ${
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold capitalize ${
                           rep.status === "resolved"
                             ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300"
                             : rep.status === "in-review"
-                            ? "bg-amber-100 text-amber-900 dark:bg-[#c4956a]/20 dark:text-[#c4956a]"
+                            ? "bg-amber-100 text-amber-900 dark:bg-brand/20 dark:text-brand"
                             : "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300"
                         }`}
                       >
@@ -280,7 +280,7 @@ export default function ReportsPage() {
                         {rep.status}
                       </span>
                     </td>
-                    <td className="py-4 px-4 text-stone-600 dark:text-[#ede8df]/70">
+                    <td className="py-4 px-4 text-ink-muted dark:text-ink/70">
                       {new Date(rep.createdAt).toLocaleDateString([], {
                         month: "short",
                         day: "numeric",
@@ -292,7 +292,7 @@ export default function ReportsPage() {
                       <button
                         type="button"
                         onClick={() => openReviewModal(rep)}
-                        className="min-h-[36px] rounded-lg border border-amber-700/30 bg-amber-50 dark:border-[#c4956a]/30 dark:bg-[#c4956a]/10 px-3 py-1 text-[11px] font-bold text-amber-800 dark:text-[#c4956a] hover:bg-amber-100 dark:hover:bg-[#c4956a]/20 transition outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+                        className="min-h-[36px] rounded-lg border border-amber-700/30 bg-amber-50 dark:border-brand/30 dark:bg-brand/10 px-3 py-1 text-xs font-bold text-amber-800 dark:text-brand hover:bg-amber-100 dark:hover:bg-[#c4956a]/20 transition outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand"
                       >
                         Review
                       </button>
@@ -317,26 +317,26 @@ export default function ReportsPage() {
           <div className="space-y-4 text-xs">
             <div className="rounded-2xl border border-amber-900/10 dark:border-white/10 bg-stone-50 dark:bg-white/[0.03] p-4 space-y-2">
               <div className="flex justify-between">
-                <span className="text-stone-600 dark:text-[#ede8df]/65">Customer:</span>
-                <span className="font-bold text-stone-900 dark:text-[#f5f0e8]">{reviewingReport.customerName}</span>
+                <span className="text-ink-muted dark:text-ink/65">Customer:</span>
+                <span className="font-bold text-ink dark:text-ink">{reviewingReport.customerName}</span>
               </div>
               <div className="flex justify-between gap-3">
-                <span className="text-stone-600 dark:text-[#ede8df]/65 shrink-0">Contact:</span>
-                <span className="text-stone-800 dark:text-[#ede8df]/85 truncate text-right">{reviewingReport.customerPhone || reviewingReport.customerEmail || "Not provided"}</span>
+                <span className="text-ink-muted dark:text-ink/65 shrink-0">Contact:</span>
+                <span className="text-ink dark:text-ink/85 truncate text-right">{reviewingReport.customerPhone || reviewingReport.customerEmail || "Not provided"}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-stone-600 dark:text-[#ede8df]/65">Category:</span>
-                <span className="font-bold text-stone-900 dark:text-[#f5f0e8]">{reviewingReport.category}</span>
+                <span className="text-ink-muted dark:text-ink/65">Category:</span>
+                <span className="font-bold text-ink dark:text-ink">{reviewingReport.category}</span>
               </div>
               {reviewingReport.relatedOrderId && (
                 <div className="flex justify-between">
-                  <span className="text-stone-600 dark:text-[#ede8df]/65">Related Order:</span>
-                  <span className="font-mono font-bold text-amber-800 dark:text-[#c4956a]">{reviewingReport.relatedOrderId}</span>
+                  <span className="text-ink-muted dark:text-ink/65">Related Order:</span>
+                  <span className="font-mono font-bold text-amber-800 dark:text-brand">{reviewingReport.relatedOrderId}</span>
                 </div>
               )}
               <div className="pt-2 border-t border-amber-900/10 dark:border-white/10">
-                <span className="text-stone-600 dark:text-[#ede8df]/65 block mb-1">Customer Description:</span>
-                <p className="p-3 rounded-xl bg-white dark:bg-[#0e0a07] border border-black/5 dark:border-white/5 leading-relaxed italic text-stone-800 dark:text-[#ede8df]/85">
+                <span className="text-ink-muted dark:text-ink/65 block mb-1">Customer Description:</span>
+                <p className="p-3 rounded-xl bg-white dark:bg-card border border-black/5 dark:border-white/5 leading-relaxed italic text-ink dark:text-ink/85">
                   "{reviewingReport.message}"
                 </p>
               </div>
@@ -344,7 +344,7 @@ export default function ReportsPage() {
 
             <form onSubmit={handleSaveReview} className="space-y-4">
               <div>
-                <label className="block font-bold mb-1.5 text-stone-800 dark:text-[#ede8df]/85">Update Ticket Status</label>
+                <label className="block font-bold mb-1.5 text-ink dark:text-ink/85">Update Ticket Status</label>
                 <Select
                   value={reviewStatus}
                   onChange={setReviewStatus}
@@ -354,7 +354,7 @@ export default function ReportsPage() {
               </div>
 
               <div>
-                <label htmlFor="report-admin-notes" className="block font-bold mb-1.5 text-stone-800 dark:text-[#ede8df]/85">
+                <label htmlFor="report-admin-notes" className="block font-bold mb-1.5 text-ink dark:text-ink/85">
                   Administrative Resolution Notes
                 </label>
                 <textarea
@@ -363,7 +363,7 @@ export default function ReportsPage() {
                   value={adminNotes}
                   onChange={(e) => setAdminNotes(e.target.value)}
                   placeholder="Enter resolution steps, staff notes, or remedies applied…"
-                  className="w-full rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#0e0a07] p-3 text-xs text-stone-900 dark:text-[#f5f0e8] placeholder:text-stone-400 dark:placeholder:text-[#ede8df]/60 outline-none focus:border-amber-700 dark:focus:border-[#c4956a] focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+                  className="w-full rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-card p-3 text-xs text-ink dark:text-ink placeholder:text-stone-400 dark:placeholder:text-ink/60 outline-none focus:border-amber-700 dark:focus:border-brand focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand"
                 />
               </div>
 
@@ -372,14 +372,14 @@ export default function ReportsPage() {
                   type="button"
                   disabled={savingStatus}
                   onClick={() => setReviewingReport(null)}
-                  className="flex-1 min-h-[40px] rounded-full border border-black/10 dark:border-white/10 bg-stone-100 dark:bg-white/5 py-2.5 font-bold text-stone-700 dark:text-[#ede8df]/80 hover:bg-stone-200 dark:hover:bg-white/10 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+                  className="flex-1 min-h-[40px] rounded-full border border-black/10 dark:border-white/10 bg-stone-100 dark:bg-white/5 py-2.5 font-bold text-ink-muted dark:text-ink/80 hover:bg-stone-200 dark:hover:bg-white/10 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingStatus}
-                  className="flex-1 min-h-[40px] rounded-full bg-linear-to-r from-amber-800 to-amber-950 dark:from-[#c4956a] dark:to-[#b88655] text-white dark:text-[#0d0906] py-2.5 font-bold shadow-lg hover:brightness-110 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+                  className="flex-1 min-h-[40px] rounded-full bg-linear-to-r from-amber-800 to-amber-950 dark:from-[#c4956a] dark:to-[#b88655] text-white dark:text-espresso-deep py-2.5 font-bold shadow-lg hover:brightness-110 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand"
                 >
                   {savingStatus ? "Saving…" : "Save Resolution"}
                 </button>

@@ -163,8 +163,8 @@ export default function OwnerProfileModal({
           transition={{ duration: 0.25 }}
           className={`relative z-10 w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-3xl border p-5 sm:p-8 shadow-2xl backdrop-blur-xl ${
             isDark
-              ? "border-amber-500/20 bg-[#16100b]/95 text-[#ede8df]"
-              : "border-amber-900/15 bg-white/95 text-stone-900"
+              ? "border-amber-500/20 bg-[#16100b]/95 text-ink"
+              : "border-amber-900/15 bg-white/95 text-ink"
           }`}
         >
           {/* Header */}
@@ -193,7 +193,7 @@ export default function OwnerProfileModal({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full bg-amber-700 dark:bg-[#c4956a] text-white dark:text-[#140b06] shadow-lg hover:bg-amber-800 transition"
+                  className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full bg-amber-700 dark:bg-brand text-white dark:text-espresso-deep shadow-lg hover:bg-amber-800 transition"
                   aria-label="Upload profile picture"
                   title="Upload profile picture"
                 >
@@ -272,7 +272,7 @@ export default function OwnerProfileModal({
                     className={`w-full rounded-2xl py-2.5 pl-10 pr-4 text-xs font-medium outline-none transition ${
                       isDark
                         ? "border border-white/10 bg-[#0f0b08]/80 text-[#fcf9f5] focus:border-amber-500"
-                        : "border border-stone-300 bg-white text-stone-900 focus:border-amber-700"
+                        : "border border-stone-300 bg-white text-ink focus:border-amber-700"
                     }`}
                   />
                 </div>
@@ -292,7 +292,7 @@ export default function OwnerProfileModal({
                     className={`w-full rounded-2xl py-2.5 pl-10 pr-4 text-xs font-medium outline-none transition ${
                       isDark
                         ? "border border-white/10 bg-[#0f0b08]/80 text-[#fcf9f5] focus:border-amber-500"
-                        : "border border-stone-300 bg-white text-stone-900 focus:border-amber-700"
+                        : "border border-stone-300 bg-white text-ink focus:border-amber-700"
                     }`}
                   />
                 </div>
@@ -312,7 +312,7 @@ export default function OwnerProfileModal({
                     className={`w-full rounded-2xl py-2.5 pl-10 pr-4 text-xs font-medium outline-none transition ${
                       isDark
                         ? "border border-white/10 bg-[#0f0b08]/80 text-[#fcf9f5] focus:border-amber-500"
-                        : "border border-stone-300 bg-white text-stone-900 focus:border-amber-700"
+                        : "border border-stone-300 bg-white text-ink focus:border-amber-700"
                     }`}
                   />
                 </div>
@@ -328,15 +328,15 @@ export default function OwnerProfileModal({
                   }}
                   className={`w-full flex items-center justify-between rounded-2xl p-3 border text-xs font-semibold transition ${
                     isDark
-                      ? "border-white/10 bg-white/5 hover:bg-white/10 text-[#ede8df]"
-                      : "border-stone-200 bg-stone-50 hover:bg-stone-100 text-stone-800"
+                      ? "border-white/10 bg-white/5 hover:bg-white/10 text-ink"
+                      : "border-stone-200 bg-stone-50 hover:bg-stone-100 text-ink"
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
-                    <ShieldCheck className="h-4 w-4 text-amber-600 dark:text-[#c4956a]" />
+                    <ShieldCheck className="h-4 w-4 text-amber-600 dark:text-brand" />
                     <span>Change Login Username</span>
                   </div>
-                  <span className="text-[11px] opacity-60">Security Settings &rarr;</span>
+                  <span className="text-xs opacity-60">Security Settings &rarr;</span>
                 </button>
 
                 {onOpenChangePassword && (
@@ -348,15 +348,15 @@ export default function OwnerProfileModal({
                     }}
                     className={`w-full flex items-center justify-between rounded-2xl p-3 border text-xs font-semibold transition ${
                       isDark
-                        ? "border-white/10 bg-white/5 hover:bg-white/10 text-[#ede8df]"
-                        : "border-stone-200 bg-stone-50 hover:bg-stone-100 text-stone-800"
+                        ? "border-white/10 bg-white/5 hover:bg-white/10 text-ink"
+                        : "border-stone-200 bg-stone-50 hover:bg-stone-100 text-ink"
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <Key className="h-4 w-4 text-amber-600 dark:text-[#c4956a]" />
+                      <Key className="h-4 w-4 text-amber-600 dark:text-brand" />
                       <span>Change Admin Password</span>
                     </div>
-                    <span className="text-[11px] opacity-60">Update key &rarr;</span>
+                    <span className="text-xs opacity-60">Update key &rarr;</span>
                   </button>
                 )}
               </div>

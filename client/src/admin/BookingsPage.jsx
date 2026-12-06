@@ -189,7 +189,7 @@ export default function BookingsPage() {
               Floor Management
             </p>
             {source && (
-              <span className="rounded-full bg-amber-900/10 dark:bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-stone-700 dark:text-[#ede8df]/75 uppercase tracking-wider">
+              <span className="rounded-full bg-amber-900/10 dark:bg-white/10 px-2.5 py-0.5 text-xs font-semibold text-stone-700 dark:text-[#ede8df]/75 uppercase tracking-wider">
                 {source === "database" ? "Cloud Sync" : "Local Store"}
               </span>
             )}
@@ -274,7 +274,7 @@ export default function BookingsPage() {
               >
                 <span>{st}</span>
                 <span
-                  className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold ${
+                  className={`rounded-full px-1.5 py-0.5 text-xs font-bold ${
                     isActive
                       ? "bg-white/20 text-white dark:bg-black/20 dark:text-[#0d0906]"
                       : "bg-amber-900/10 text-stone-700 dark:bg-white/10 dark:text-[#ede8df]/80"
@@ -338,7 +338,7 @@ export default function BookingsPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left text-xs">
               <thead>
-                <tr className="border-b border-amber-900/10 dark:border-white/10 bg-amber-900/5 dark:bg-black/20 text-[11px] font-bold uppercase tracking-wider text-stone-500 dark:text-[#ede8df]/60">
+                <tr className="border-b border-amber-900/10 dark:border-white/10 bg-amber-900/5 dark:bg-black/20 text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-[#ede8df]/60">
                   <th className="py-3.5 px-5">Guest Name</th>
                   <th className="py-3.5 px-4">Contact</th>
                   <th className="py-3.5 px-4">Schedule</th>
@@ -361,7 +361,7 @@ export default function BookingsPage() {
                         </div>
                         <div>
                           <span>{b.name}</span>
-                          <p className="text-[11px] text-stone-500 dark:text-[#ede8df]/60 font-mono">
+                          <p className="text-xs text-stone-500 dark:text-[#ede8df]/60 font-mono">
                             {b.bookingRef || `ID: ${b._id.slice(-6)}`}
                           </p>
                         </div>
@@ -375,7 +375,7 @@ export default function BookingsPage() {
                         {b.phone}
                       </a>
                       {b.email && (
-                        <span className="text-[11px] text-stone-500 dark:text-[#ede8df]/60 truncate block max-w-[150px]">
+                        <span className="text-xs text-stone-500 dark:text-[#ede8df]/60 truncate block max-w-[150px]">
                           {b.email}
                         </span>
                       )}
@@ -403,7 +403,7 @@ export default function BookingsPage() {
                     </td>
                     <td className="py-4 px-4">
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold capitalize ${
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold capitalize ${
                           b.status === "confirmed"
                             ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300"
                             : b.status === "rejected"
@@ -431,7 +431,7 @@ export default function BookingsPage() {
                             type="button"
                             disabled={busyId === b._id}
                             onClick={() => openActionModal(b._id, "confirmed")}
-                            className="min-h-[36px] rounded-lg border border-emerald-600/30 bg-emerald-50 dark:bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-bold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+                            className="min-h-[36px] rounded-lg border border-emerald-600/30 bg-emerald-50 dark:bg-emerald-500/10 px-2.5 py-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
                           >
                             Confirm
                           </button>
@@ -441,7 +441,7 @@ export default function BookingsPage() {
                             type="button"
                             disabled={busyId === b._id}
                             onClick={() => openActionModal(b._id, "rejected")}
-                            className="min-h-[36px] rounded-lg border border-red-600/30 bg-red-50 dark:bg-red-500/10 px-2.5 py-1.5 text-[11px] font-bold text-red-800 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/20 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+                            className="min-h-[36px] rounded-lg border border-red-600/30 bg-red-50 dark:bg-red-500/10 px-2.5 py-1.5 text-xs font-bold text-red-800 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/20 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
                           >
                             Reject
                           </button>
@@ -476,7 +476,7 @@ export default function BookingsPage() {
                     </div>
                   </div>
                   <span
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold capitalize ${
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-bold capitalize ${
                       b.status === "confirmed"
                         ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300"
                         : b.status === "rejected"
@@ -584,7 +584,7 @@ export default function BookingsPage() {
             className="w-full rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#0e0a07] p-3 text-xs text-stone-900 dark:text-[#fcf9f5] placeholder:text-stone-400 dark:placeholder:text-[#ede8df]/60 outline-none focus:border-amber-700 dark:focus:border-[#c4956a] focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a] resize-none"
             placeholder="Enter a message to be shown to the customer…"
           />
-          <span className="text-[11px] text-stone-500 dark:text-[#ede8df]/60 mt-1 block text-right">
+          <span className="text-xs text-stone-500 dark:text-[#ede8df]/60 mt-1 block text-right">
             {adminMessageInput.length}/500
           </span>
         </div>
@@ -678,7 +678,7 @@ export default function BookingsPage() {
               <div className="flex items-center justify-between rounded-xl bg-stone-50 dark:bg-white/[0.03] p-3 border border-amber-900/10 dark:border-white/10">
                 <span className="text-stone-600 dark:text-[#ede8df]/65">Current Status</span>
                 <span
-                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${
+                  className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${
                     selectedBooking.status === "confirmed"
                       ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300"
                       : selectedBooking.status === "rejected"
@@ -692,7 +692,7 @@ export default function BookingsPage() {
 
               {selectedBooking.adminMessage && (
                 <div className="rounded-xl bg-stone-50 dark:bg-white/[0.03] p-3 border border-amber-900/10 dark:border-white/10">
-                  <span className="block text-[11px] font-semibold text-stone-500 dark:text-[#ede8df]/60 uppercase tracking-wider mb-1">
+                  <span className="block text-xs font-semibold text-stone-500 dark:text-[#ede8df]/60 uppercase tracking-wider mb-1">
                     Latest Admin Message
                   </span>
                   <p className="text-stone-700 dark:text-[#ede8df]/85">
@@ -703,7 +703,7 @@ export default function BookingsPage() {
 
               {selectedBooking.note && (
                 <div className="rounded-xl bg-stone-50 dark:bg-white/[0.03] p-3 border border-amber-900/10 dark:border-white/10">
-                  <span className="block text-[11px] font-semibold text-stone-500 dark:text-[#ede8df]/60 uppercase tracking-wider mb-1">
+                  <span className="block text-xs font-semibold text-stone-500 dark:text-[#ede8df]/60 uppercase tracking-wider mb-1">
                     Special Request
                   </span>
                   <p className="text-stone-700 dark:text-[#ede8df]/85 italic">

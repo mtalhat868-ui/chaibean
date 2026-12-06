@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import Button from "../components/ui/Button";
 import Select from "../components/ui/Select";
+import Container from "../components/ui/Container";
 import { apiRequest } from "../lib/apiClient";
 import { usePageMeta } from "../lib/usePageMeta";
 import { CAFE_CONFIG } from "../lib/cafeConfig";
@@ -126,24 +127,24 @@ export default function Report() {
   }
 
   return (
-    <article className="min-h-screen bg-[#FAF7F2] text-stone-900 transition-colors duration-300 dark:bg-[#0D0906] dark:text-[#EDE8DF]">
+    <article className="min-h-screen bg-base text-ink transition-colors duration-300">
       {/* Header Banner */}
-      <section className="relative overflow-hidden border-b border-amber-900/10 px-4 pt-32 pb-16 sm:px-8 sm:pt-36 sm:pb-20 dark:border-white/5">
-        <div className="mx-auto max-w-4xl text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-700/20 bg-amber-700/5 px-3.5 py-1 text-xs font-semibold tracking-wider text-amber-800 uppercase dark:border-[#C4956A]/30 dark:bg-[#C4956A]/10 dark:text-[#C4956A]">
+      <section className="relative overflow-hidden border-b border-border-soft pt-32 pb-16 sm:pt-36 sm:pb-24">
+        <Container className="max-w-4xl text-center">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/25 bg-brand/5 px-3.5 py-1 text-xs font-semibold tracking-wider text-brand uppercase">
             <HeartHandshake className="h-3.5 w-3.5" /> Patron Care & Feedback
           </span>
-          <h1 className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-5xl text-stone-900 dark:text-[#EDE8DF]">
+          <h1 className="mt-4 font-display text-4xl font-bold tracking-tight sm:text-6xl text-ink">
             Feedback & Inquiries
           </h1>
-          <p className="mt-3 text-sm leading-relaxed text-stone-600 sm:text-base dark:text-[#A69587]">
+          <p className="mt-3 text-base leading-relaxed text-ink-muted">
             Your reflections shape our craft. Whether praising an exceptional roast pull or notifying our team of an issue, we review every note personally.
           </p>
-        </div>
+        </Container>
       </section>
 
       {/* Main Content Form */}
-      <section className="mx-auto max-w-2xl px-6 py-12 sm:px-8">
+      <Container as="section" className="max-w-2xl py-16 sm:py-24">
         <AnimatePresence mode="wait">
           {submissionSuccess ? (
             <motion.div
@@ -151,18 +152,18 @@ export default function Report() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="rounded-3xl border border-emerald-500/30 bg-emerald-500/5 p-6 text-center dark:bg-emerald-950/20 sm:p-12"
+              className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-6 text-center dark:bg-emerald-950/20 sm:p-12"
             >
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400">
                 <CheckCircle2 className="h-8 w-8" />
               </div>
-              <h2 className="mt-4 font-display text-2xl font-bold text-stone-900 dark:text-[#EDE8DF]">
+              <h2 className="mt-4 font-display text-3xl font-bold text-ink">
                 Report Received with Gratitude
               </h2>
-              <div className="mx-auto mt-4 inline-block rounded-2xl border border-emerald-600/30 bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-emerald-700 shadow-sm dark:bg-[#1A130E] dark:text-emerald-400">
+              <div className="mx-auto mt-4 inline-block rounded-2xl border border-emerald-600/30 bg-card px-4 py-2 text-xs font-bold uppercase tracking-wider text-emerald-700 shadow-sm dark:text-emerald-400">
                 Reference ID: {submissionSuccess.reportNumber}
               </div>
-              <p className="mt-4 text-xs sm:text-sm leading-relaxed text-stone-600 dark:text-[#A69587]">
+              <p className="mt-4 text-sm leading-relaxed text-ink-muted">
                 {submissionSuccess.message}
               </p>
               <div className="mt-8">
@@ -177,7 +178,7 @@ export default function Report() {
               onSubmit={handleSubmit}
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-[#1A130E] sm:p-8 space-y-6"
+              className="rounded-2xl border border-border-soft bg-card p-6 shadow-sm sm:p-8 space-y-6"
             >
               {/* API Error Alert */}
               {apiError && (
@@ -203,18 +204,18 @@ export default function Report() {
 
               {/* Name field */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300 mb-1.5">
-                  Your Full Name <span className="text-amber-700 dark:text-[#C4956A]">*</span>
+                <label className="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5">
+                  Your Full Name <span className="text-brand">*</span>
                 </label>
                 <input
                   type="text"
                   value={formData.customerName}
                   onChange={(e) => handleChange("customerName", e.target.value)}
                   placeholder="e.g. Ayesha Malik"
-                  className={`w-full rounded-2xl border px-4 py-3 text-sm focus:outline-none focus:ring-2 dark:bg-[#0D0906] ${
+                  className={`w-full rounded-2xl border px-4 py-3 text-sm text-ink focus:outline-none focus:ring-2 bg-card dark:bg-base ${
                     clientErrors.customerName
                       ? "border-rose-500 focus:ring-rose-500/20"
-                      : "border-stone-200 focus:border-amber-700 focus:ring-amber-700/20 dark:border-white/10 dark:focus:border-[#C4956A]"
+                      : "border-border-soft focus:border-brand focus:ring-brand/20"
                   }`}
                 />
                 {clientErrors.customerName && (
@@ -227,18 +228,18 @@ export default function Report() {
               {/* Email & Phone Grid */}
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300 mb-1.5">
-                    Email Address <span className="text-stone-400 normal-case font-normal">(optional)</span>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5">
+                    Email Address <span className="text-ink-muted normal-case font-normal">(optional)</span>
                   </label>
                   <input
                     type="email"
                     value={formData.customerEmail}
                     onChange={(e) => handleChange("customerEmail", e.target.value)}
                     placeholder="you@example.com"
-                    className={`w-full rounded-2xl border px-4 py-3 text-sm focus:outline-none focus:ring-2 dark:bg-[#0D0906] ${
+                    className={`w-full rounded-2xl border px-4 py-3 text-sm text-ink focus:outline-none focus:ring-2 bg-card dark:bg-base ${
                       clientErrors.customerEmail
                         ? "border-rose-500 focus:ring-rose-500/20"
-                        : "border-stone-200 focus:border-amber-700 focus:ring-amber-700/20 dark:border-white/10 dark:focus:border-[#C4956A]"
+                        : "border-border-soft focus:border-brand focus:ring-brand/20"
                     }`}
                   />
                   {clientErrors.customerEmail && (
@@ -249,18 +250,18 @@ export default function Report() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300 mb-1.5">
-                    Phone Number <span className="text-stone-400 normal-case font-normal">(optional)</span>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5">
+                    Phone Number <span className="text-ink-muted normal-case font-normal">(optional)</span>
                   </label>
                   <input
                     type="tel"
                     value={formData.customerPhone}
                     onChange={(e) => handleChange("customerPhone", e.target.value)}
                     placeholder={CAFE_CONFIG.phone}
-                    className={`w-full rounded-2xl border px-4 py-3 text-sm focus:outline-none focus:ring-2 dark:bg-[#0D0906] ${
+                    className={`w-full rounded-2xl border px-4 py-3 text-sm text-ink focus:outline-none focus:ring-2 bg-card dark:bg-base ${
                       clientErrors.customerPhone
                         ? "border-rose-500 focus:ring-rose-500/20"
-                        : "border-stone-200 focus:border-amber-700 focus:ring-amber-700/20 dark:border-white/10 dark:focus:border-[#C4956A]"
+                        : "border-border-soft focus:border-brand focus:ring-brand/20"
                     }`}
                   />
                   {clientErrors.customerPhone && (
@@ -274,8 +275,8 @@ export default function Report() {
               {/* Category & Order ID Grid */}
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300 mb-1.5">
-                    Topic Category <span className="text-amber-700 dark:text-[#C4956A]">*</span>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5">
+                    Topic Category <span className="text-brand">*</span>
                   </label>
                   <Select
                     value={formData.category}
@@ -286,15 +287,15 @@ export default function Report() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300 mb-1.5">
-                    Related Order ID <span className="text-stone-400 normal-case font-normal">(optional)</span>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5">
+                    Related Order ID <span className="text-ink-muted normal-case font-normal">(optional)</span>
                   </label>
                   <input
                     type="text"
                     value={formData.relatedOrderId}
                     onChange={(e) => handleChange("relatedOrderId", e.target.value.toUpperCase())}
                     placeholder="e.g. CB-2026-101"
-                    className="w-full rounded-2xl border border-stone-200 px-4 py-3 text-sm font-semibold uppercase placeholder:normal-case placeholder:font-normal focus:border-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-700/20 dark:border-white/10 dark:bg-[#0D0906] dark:focus:border-[#C4956A]"
+                    className="w-full rounded-2xl border border-border-soft bg-card px-4 py-3 text-sm font-semibold uppercase text-ink placeholder:normal-case placeholder:font-normal focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 dark:bg-base"
                   />
                 </div>
               </div>
@@ -302,14 +303,14 @@ export default function Report() {
               {/* Message field with Character Count */}
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300">
-                    Your Message / Reflection <span className="text-amber-700 dark:text-[#C4956A]">*</span>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-ink">
+                    Your Message / Reflection <span className="text-brand">*</span>
                   </label>
                   <span
-                    className={`text-[11px] font-semibold ${
+                    className={`text-xs font-semibold ${
                       formData.message.length > 950
                         ? "text-rose-600 dark:text-rose-400"
-                        : "text-stone-400 dark:text-stone-500"
+                        : "text-ink-muted"
                     }`}
                   >
                     {formData.message.length} / 1000
@@ -321,10 +322,10 @@ export default function Report() {
                   onChange={(e) => handleChange("message", e.target.value)}
                   placeholder="Share details about your visit, drinks, or service experience…"
                   maxLength={1000}
-                  className={`w-full rounded-2xl border p-4 text-sm leading-relaxed focus:outline-none focus:ring-2 dark:bg-[#0D0906] ${
+                  className={`w-full rounded-2xl border p-4 text-sm leading-relaxed text-ink focus:outline-none focus:ring-2 bg-card dark:bg-base ${
                     clientErrors.message
                       ? "border-rose-500 focus:ring-rose-500/20"
-                      : "border-stone-200 focus:border-amber-700 focus:ring-amber-700/20 dark:border-white/10 dark:focus:border-[#C4956A]"
+                      : "border-border-soft focus:border-brand focus:ring-brand/20"
                   }`}
                 />
                 {clientErrors.message && (
@@ -346,14 +347,14 @@ export default function Report() {
                 >
                   {submitting ? "Transmitting..." : "Send Feedback"}
                 </Button>
-                <p className="mt-3 text-center text-[11px] text-stone-400 dark:text-stone-500">
+                <p className="mt-3 text-center text-xs text-ink-muted">
                   Protected with end-to-end audit logging & instant ticket routing.
                 </p>
               </div>
             </motion.form>
           )}
         </AnimatePresence>
-      </section>
+      </Container>
     </article>
   );
 }

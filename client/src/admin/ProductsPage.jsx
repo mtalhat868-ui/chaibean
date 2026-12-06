@@ -414,7 +414,7 @@ export default function ProductsPage() {
                     <button
                       type="button"
                       onClick={() => handleToggleAvailability(prod)}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold backdrop-blur-md transition shadow-md border outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a] ${
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold backdrop-blur-md transition shadow-md border outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a] ${
                         prod.isAvailable
                           ? "bg-emerald-600/90 text-white border-emerald-400/30 hover:bg-emerald-600"
                           : "bg-red-600/90 text-white border-red-400/30 hover:bg-red-600"
@@ -436,7 +436,7 @@ export default function ProductsPage() {
                   </div>
 
                   {prod.discountPercentage > 0 && (
-                    <div className="absolute left-3 bottom-3 rounded-full bg-red-600/95 text-white px-2.5 py-0.5 text-[11px] font-bold shadow-md border border-white/20 animate-pulse">
+                    <div className="absolute left-3 bottom-3 rounded-full bg-red-600/95 text-white px-2.5 py-0.5 text-xs font-bold shadow-md border border-white/20 animate-pulse">
                       {prod.discountPercentage}% OFF
                     </div>
                   )}
@@ -448,7 +448,7 @@ export default function ProductsPage() {
                     <h3 className="font-display text-lg font-bold text-stone-900 dark:text-[#f5f0e8] truncate">
                       {prod.name}
                     </h3>
-                    <span className="rounded-lg bg-amber-900/5 dark:bg-white/5 border border-amber-900/10 dark:border-white/10 px-2 py-0.5 text-[11px] font-semibold text-stone-700 dark:text-[#ede8df]/80 shrink-0">
+                    <span className="rounded-lg bg-amber-900/5 dark:bg-white/5 border border-amber-900/10 dark:border-white/10 px-2 py-0.5 text-xs font-semibold text-stone-700 dark:text-[#ede8df]/80 shrink-0">
                       {prod.category}
                     </span>
                   </div>
@@ -556,7 +556,7 @@ export default function ProductsPage() {
             <label htmlFor="product-image" className="block font-bold mb-1.5 text-stone-800 dark:text-[#ede8df]/85">
               Product Photo (Upload Recommended)
             </label>
-            <p className="text-[11px] text-stone-500 dark:text-[#ede8df]/60 mb-2">
+            <p className="text-xs text-stone-500 dark:text-[#ede8df]/60 mb-2">
               Upload a PNG/JPEG/WebP photo (stored on Cloudinary) or paste an allowed URL (<code>images.unsplash.com</code> / <code>res.cloudinary.com</code>).
             </p>
             <input
@@ -570,7 +570,7 @@ export default function ProductsPage() {
 
             {/* Curated Authentic Photo Picker */}
             <div className="mt-2">
-              <p className="text-[11px] font-semibold text-stone-600 dark:text-[#ede8df]/65 mb-1.5">
+              <p className="text-xs font-semibold text-stone-600 dark:text-[#ede8df]/65 mb-1.5">
                 Or select from verified ChaiBean café images:
               </p>
               <div className="flex gap-2 overflow-x-auto pb-2">
@@ -636,7 +636,7 @@ export default function ProductsPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-stone-50 dark:bg-white/[0.03] p-3">
             <div>
               <span className="font-bold text-stone-900 dark:text-[#f5f0e8]">Product Availability</span>
-              <p className="text-[11px] text-stone-600 dark:text-[#ede8df]/65">
+              <p className="text-xs text-stone-600 dark:text-[#ede8df]/65">
                 When off, customers see "Sold Out" on the public menu.
               </p>
             </div>
