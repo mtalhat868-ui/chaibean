@@ -147,13 +147,17 @@ export default function Menu() {
           </div>
 
           <div className="relative w-full max-w-xs">
+            <label htmlFor="menu-search" className="sr-only">
+              Search menu items
+            </label>
             <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted" />
             <input
+              id="menu-search"
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search brews, chai, snacks..."
-              className="w-full rounded-full border border-border-soft bg-card py-2.5 pl-10 pr-9 text-sm font-medium text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/20"
+              className="min-h-[44px] w-full rounded-full border border-border-soft bg-card py-2.5 pl-10 pr-10 text-sm font-medium text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/20"
             />
             {searchQuery && (
               <button

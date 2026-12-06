@@ -118,33 +118,47 @@ export default function Track() {
           <form onSubmit={handleSearch} className="mx-auto mt-8 max-w-2xl">
             <div className="flex flex-col gap-3 md:flex-row">
               <div className="relative flex-1">
+                <label htmlFor="track-order-number" className="sr-only">
+                  Order Number
+                </label>
                 <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
                 <input
+                  id="track-order-number"
                   type="text"
                   value={orderNumberInput}
                   onChange={(e) => {
                     setOrderNumberInput(e.target.value.toUpperCase());
                     if (clientError) setClientError("");
                   }}
+                  aria-invalid={Boolean(clientError)}
+                  aria-describedby={clientError ? "track-form-error" : undefined}
                   placeholder="e.g. CB-2026-123456"
-                  className="w-full rounded-2xl border border-border-soft bg-card py-3.5 pl-11 pr-4 text-sm font-semibold tracking-wide uppercase text-ink placeholder:normal-case placeholder:font-normal placeholder:text-ink-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                  className="min-h-[44px] w-full rounded-2xl border border-border-soft bg-card py-3.5 pl-11 pr-4 text-sm font-semibold tracking-wide uppercase text-ink placeholder:normal-case placeholder:font-normal placeholder:text-ink-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
               </div>
-              <input
-                type="text"
-                value={contactInput}
-                onChange={(e) => {
-                  setContactInput(e.target.value);
-                  if (clientError) setClientError("");
-                }}
-                placeholder="Phone or Email"
-                className="w-full md:w-48 rounded-2xl border border-border-soft bg-card py-3.5 px-4 text-sm text-ink placeholder:text-ink-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
-              />
+              <div>
+                <label htmlFor="track-contact" className="sr-only">
+                  Phone or Email
+                </label>
+                <input
+                  id="track-contact"
+                  type="text"
+                  value={contactInput}
+                  onChange={(e) => {
+                    setContactInput(e.target.value);
+                    if (clientError) setClientError("");
+                  }}
+                  aria-invalid={Boolean(clientError)}
+                  aria-describedby={clientError ? "track-form-error" : undefined}
+                  placeholder="Phone or Email"
+                  className="min-h-[44px] w-full md:w-48 rounded-2xl border border-border-soft bg-card py-3.5 px-4 text-sm text-ink placeholder:text-ink-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                />
+              </div>
               <Button
                 type="submit"
                 size="md"
                 isLoading={loading}
-                className="shrink-0"
+                className="shrink-0 min-h-[44px]"
                 rightIcon={<ArrowRight className="h-4 w-4" />}
               >
                 Track Order
@@ -152,7 +166,7 @@ export default function Track() {
             </div>
 
             {clientError && (
-              <p className="mt-2.5 text-left text-xs font-medium text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+              <p id="track-form-error" role="alert" className="mt-2.5 text-left text-xs font-medium text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
                 <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                 {clientError}
               </p>

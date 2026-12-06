@@ -204,22 +204,25 @@ export default function Report() {
 
               {/* Name field */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5">
+                <label htmlFor="report-name" className="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5">
                   Your Full Name <span className="text-brand">*</span>
                 </label>
                 <input
+                  id="report-name"
                   type="text"
                   value={formData.customerName}
                   onChange={(e) => handleChange("customerName", e.target.value)}
+                  aria-invalid={Boolean(clientErrors.customerName)}
+                  aria-describedby={clientErrors.customerName ? "report-name-error" : undefined}
                   placeholder="e.g. Ayesha Malik"
-                  className={`w-full rounded-2xl border px-4 py-3 text-sm text-ink focus:outline-none focus:ring-2 bg-card dark:bg-base ${
+                  className={`min-h-[44px] w-full rounded-2xl border px-4 py-3 text-sm text-ink focus:outline-none focus:ring-2 bg-card dark:bg-base ${
                     clientErrors.customerName
                       ? "border-rose-500 focus:ring-rose-500/20"
                       : "border-border-soft focus:border-brand focus:ring-brand/20"
                   }`}
                 />
                 {clientErrors.customerName && (
-                  <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
+                  <p id="report-name-error" role="alert" className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
                     {clientErrors.customerName}
                   </p>
                 )}
@@ -228,44 +231,50 @@ export default function Report() {
               {/* Email & Phone Grid */}
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5">
+                  <label htmlFor="report-email" className="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5">
                     Email Address <span className="text-ink-muted normal-case font-normal">(optional)</span>
                   </label>
                   <input
+                    id="report-email"
                     type="email"
                     value={formData.customerEmail}
                     onChange={(e) => handleChange("customerEmail", e.target.value)}
+                    aria-invalid={Boolean(clientErrors.customerEmail)}
+                    aria-describedby={clientErrors.customerEmail ? "report-email-error" : undefined}
                     placeholder="you@example.com"
-                    className={`w-full rounded-2xl border px-4 py-3 text-sm text-ink focus:outline-none focus:ring-2 bg-card dark:bg-base ${
+                    className={`min-h-[44px] w-full rounded-2xl border px-4 py-3 text-sm text-ink focus:outline-none focus:ring-2 bg-card dark:bg-base ${
                       clientErrors.customerEmail
                         ? "border-rose-500 focus:ring-rose-500/20"
                         : "border-border-soft focus:border-brand focus:ring-brand/20"
                     }`}
                   />
                   {clientErrors.customerEmail && (
-                    <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
+                    <p id="report-email-error" role="alert" className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
                       {clientErrors.customerEmail}
                     </p>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5">
+                  <label htmlFor="report-phone" className="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5">
                     Phone Number <span className="text-ink-muted normal-case font-normal">(optional)</span>
                   </label>
                   <input
+                    id="report-phone"
                     type="tel"
                     value={formData.customerPhone}
                     onChange={(e) => handleChange("customerPhone", e.target.value)}
+                    aria-invalid={Boolean(clientErrors.customerPhone)}
+                    aria-describedby={clientErrors.customerPhone ? "report-phone-error" : undefined}
                     placeholder={CAFE_CONFIG.phone}
-                    className={`w-full rounded-2xl border px-4 py-3 text-sm text-ink focus:outline-none focus:ring-2 bg-card dark:bg-base ${
+                    className={`min-h-[44px] w-full rounded-2xl border px-4 py-3 text-sm text-ink focus:outline-none focus:ring-2 bg-card dark:bg-base ${
                       clientErrors.customerPhone
                         ? "border-rose-500 focus:ring-rose-500/20"
                         : "border-border-soft focus:border-brand focus:ring-brand/20"
                     }`}
                   />
                   {clientErrors.customerPhone && (
-                    <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
+                    <p id="report-phone-error" role="alert" className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
                       {clientErrors.customerPhone}
                     </p>
                   )}
@@ -287,15 +296,16 @@ export default function Report() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5">
+                  <label htmlFor="report-order-id" className="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5">
                     Related Order ID <span className="text-ink-muted normal-case font-normal">(optional)</span>
                   </label>
                   <input
+                    id="report-order-id"
                     type="text"
                     value={formData.relatedOrderId}
                     onChange={(e) => handleChange("relatedOrderId", e.target.value.toUpperCase())}
                     placeholder="e.g. CB-2026-101"
-                    className="w-full rounded-2xl border border-border-soft bg-card px-4 py-3 text-sm font-semibold uppercase text-ink placeholder:normal-case placeholder:font-normal focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 dark:bg-base"
+                    className="min-h-[44px] w-full rounded-2xl border border-border-soft bg-card px-4 py-3 text-sm font-semibold uppercase text-ink placeholder:normal-case placeholder:font-normal focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 dark:bg-base"
                   />
                 </div>
               </div>
@@ -303,7 +313,7 @@ export default function Report() {
               {/* Message field with Character Count */}
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-ink">
+                  <label htmlFor="report-message" className="block text-xs font-bold uppercase tracking-wider text-ink">
                     Your Message / Reflection <span className="text-brand">*</span>
                   </label>
                   <span
@@ -317,9 +327,12 @@ export default function Report() {
                   </span>
                 </div>
                 <textarea
+                  id="report-message"
                   rows={5}
                   value={formData.message}
                   onChange={(e) => handleChange("message", e.target.value)}
+                  aria-invalid={Boolean(clientErrors.message)}
+                  aria-describedby={clientErrors.message ? "report-message-error" : undefined}
                   placeholder="Share details about your visit, drinks, or service experience…"
                   maxLength={1000}
                   className={`w-full rounded-2xl border p-4 text-sm leading-relaxed text-ink focus:outline-none focus:ring-2 bg-card dark:bg-base ${
@@ -329,7 +342,7 @@ export default function Report() {
                   }`}
                 />
                 {clientErrors.message && (
-                  <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
+                  <p id="report-message-error" role="alert" className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
                     {clientErrors.message}
                   </p>
                 )}

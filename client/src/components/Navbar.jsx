@@ -8,7 +8,7 @@
 //            Brand emblem fallback and the dark-theme palette are unchanged.
 // =================================================================================================
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { NavLink, Link, useLocation } from "react-router-dom";
 import { CAFE_CONFIG } from "../lib/cafeConfig";
 import { motion, AnimatePresence } from "motion/react";
@@ -74,11 +74,55 @@ function BeanEmblem() {
 }
 
 export default function Navbar({ dark, toggleDark }) {
-  const [open, setOpen] = useState(false);
+  const [openRoute, setOpenRoute] = useState(null);
   const [scrolled, setScrolled] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
   const [cartCount, setCartCount] = useState(readCartCount);
   const location = useLocation();
+  const currentRoute = `${location.pathname}${location.search}`;
+  const open = openRoute === currentRoute;
+  const setOpen = (next) => {
+    setOpenRoute((prev) => {
+      const resolved = typeof next === "function" ? next(prev === currentRoute) : next;
+      return resolved ? currentRoute : null;
+    });
+  };
+  const drawerRef = useRef(null);
+  const toggleBtnRef = useRef(null);
+
+  // Trap focus inside mobile drawer and close on Escape
+  useEffect(() => {
+    if (!open) return undefined;
+    const drawer = drawerRef.current;
+    const focusables = drawer
+      ? Array.from(drawer.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+      : [];
+    if (focusables.length > 0) {
+      focusables[0].focus();
+    }
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setOpenRoute(null);
+        toggleBtnRef.current?.focus();
+        return;
+      }
+      if (e.key === "Tab" && focusables.length > 0) {
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open]);
 
   useEffect(() => {
     const syncCart = () => setCartCount(readCartCount());
@@ -97,7 +141,7 @@ export default function Navbar({ dark, toggleDark }) {
   }, []);
 
   useEffect(() => {
-    const handleKey = (e) => e.key === "Escape" && setOpen(false);
+    const handleKey = (e) => e.key === "Escape" && setOpenRoute(null);
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
   }, []);
@@ -259,11 +303,13 @@ export default function Navbar({ dark, toggleDark }) {
 
           {/* Mobile Toggle */}
           <button
+            ref={toggleBtnRef}
             type="button"
             onClick={() => setOpen(!open)}
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-border-soft bg-card-elevated text-ink transition-colors hover:text-brand md:hidden dark:bg-card dark:text-ink-muted dark:hover:text-ink"
+            aria-controls="mobile-nav-drawer"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-border-soft bg-card-elevated text-ink transition-colors hover:text-brand md:hidden dark:bg-card dark:text-ink-muted dark:hover:text-ink"
           >
             {open ? <X className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
           </button>
@@ -274,6 +320,11 @@ export default function Navbar({ dark, toggleDark }) {
       <AnimatePresence>
         {open && (
           <motion.div
+            id="mobile-nav-drawer"
+            ref={drawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation"
             initial={{ opacity: 0, y: -10, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.98 }}
