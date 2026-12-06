@@ -2,12 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { Search, Sparkles, Coffee, Leaf, X, RefreshCw, AlertCircle } from "lucide-react";
-import MenuCard from "../components/MenuCard";
+import MenuCard, { getProductImage } from "../components/MenuCard";
 import Container from "../components/ui/Container";
 import Card from "../components/ui/Card";
 import { apiRequest } from "../lib/apiClient";
-import { handleImageFallback, getFallbackImage } from "../lib/imagePlaceholders";
-import { resolveMediaUrl } from "../lib/mediaUrl";
+import { handleImageFallback } from "../lib/imagePlaceholders";
 import { usePageMeta } from "../lib/usePageMeta";
 
 const CATEGORIES = ["All", "Coffee", "Chai", "Cold Drinks", "Snacks"];
@@ -303,12 +302,14 @@ export default function Menu() {
               </button>
 
               <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-900 dark:bg-card-elevated dark:text-brand">
-                  {(selectedItem.category || "").toLowerCase() === "chai" ? (
-                    <Leaf className="h-6 w-6" />
-                  ) : (
-                    <Coffee className="h-6 w-6" />
-                  )}
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-brand/25 bg-card-elevated p-1 dark:border-white/10">
+                  <img
+                    src={`${import.meta.env.BASE_URL}chaibean-logo.svg`}
+                    alt="ChaiBean Logo"
+                    width={44}
+                    height={44}
+                    className="h-full w-full object-contain"
+                  />
                 </div>
                 <div>
                   <h3 className="font-display text-xl font-bold text-ink">
@@ -320,13 +321,12 @@ export default function Menu() {
                 </div>
               </div>
 
-              <div className="mt-4 aspect-[16/9] w-full overflow-hidden rounded-2xl">
+              <div className="mt-4 aspect-[16/9] w-full overflow-hidden rounded-2xl bg-black/10">
                 <img
-                  src={selectedItem.image ? resolveMediaUrl(selectedItem.image) : getFallbackImage(selectedItem.name || selectedItem.category)}
+                  src={getProductImage(selectedItem)}
                   alt={selectedItem.name}
                   width={480}
                   height={270}
-                  loading="lazy"
                   decoding="async"
                   referrerPolicy="no-referrer"
                   onError={(e) => handleImageFallback(e, `${selectedItem.name} ${selectedItem.category}`)}

@@ -1304,8 +1304,14 @@ export default function Home() {
               </button>
 
               <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-900 dark:bg-card-elevated dark:text-brand">
-                  {selectedItem.category === "Chai" ? <Leaf className="h-6 w-6" /> : <Coffee className="h-6 w-6" />}
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-brand/25 bg-card-elevated p-1 dark:border-white/10">
+                  <img
+                    src={`${import.meta.env.BASE_URL}chaibean-logo.svg`}
+                    alt="ChaiBean Logo"
+                    width={44}
+                    height={44}
+                    className="h-full w-full object-contain"
+                  />
                 </div>
                 <div>
                   <h3 className="font-display text-xl font-bold text-ink dark:text-ink">
