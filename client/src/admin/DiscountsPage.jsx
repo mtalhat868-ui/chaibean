@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   Percent,
   Plus,
@@ -6,15 +6,18 @@ import {
   AlertCircle,
   Download,
   Upload,
+  Edit2,
 } from "lucide-react";
 import {
   getDiscounts,
   createDiscount,
+  updateDiscount,
   revokeDiscount,
   getProducts,
   uploadAdminImage,
   deleteAdminImage,
 } from "./api";
+import { useAdminCachedQuery, useAdminData } from "./adminDataHooks";
 import { exportToCsv } from "../lib/exportCsv";
 import { showToast } from "../lib/toast";
 import { handleImageFallback } from "../lib/imagePlaceholders";
@@ -36,11 +39,23 @@ function getInitialDates() {
 const initialDates = getInitialDates();
 
 export default function DiscountsPage() {
-  const [discounts, setDiscounts] = useState([]);
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState("");
+  const dataCtx = useAdminData();
+  const {
+    data: discountsBundle,
+    loading,
+    refreshing,
+    error,
+    refetch,
+  } = useAdminCachedQuery("discounts:all", async () => {
+    const [discRes, prodRes] = await Promise.all([getDiscounts(), getProducts()]);
+    return {
+      discounts: discRes.discounts || [],
+      products: prodRes.items || [],
+    };
+  });
+
+  const discounts = discountsBundle?.discounts || [];
+  const products = discountsBundle?.products || [];
   const [tab, setTab] = useState("all"); // "all" | "active" | "history"
 
   // Revoke state
@@ -49,6 +64,7 @@ export default function DiscountsPage() {
 
   // Modal
   const [modalOpen, setModalOpen] = useState(false);
+  const [editingDiscount, setEditingDiscount] = useState(null);
   const [selectedProductId, setSelectedProductId] = useState("");
   const [discountPct, setDiscountPct] = useState(15);
   const [startDate, setStartDate] = useState(initialDates.start);
@@ -60,47 +76,32 @@ export default function DiscountsPage() {
   const [formError, setFormError] = useState("");
 
   function loadData() {
-    setRefreshing(true);
-    Promise.all([getDiscounts(), getProducts()])
-      .then(([discRes, prodRes]) => {
-        setDiscounts(discRes.discounts || []);
-        setProducts(prodRes.items || []);
-        if (prodRes.items?.length > 0 && !selectedProductId) {
-          setSelectedProductId(prodRes.items[0]._id);
-        }
-        setError("");
-      })
-      .catch((err) => {
-        setError(err.message || "Failed to load discounts.");
-      })
-      .finally(() => {
-        setLoading(false);
-        setRefreshing(false);
-      });
+    refetch({ silent: true }).catch(() => {});
   }
 
-  useEffect(() => {
-    let active = true;
-    Promise.all([getDiscounts(), getProducts()])
-      .then(([discRes, prodRes]) => {
-        if (!active) return;
-        setDiscounts(discRes.discounts || []);
-        setProducts(prodRes.items || []);
-        if (prodRes.items?.length > 0) {
-          setSelectedProductId((current) => current || prodRes.items[0]._id);
-        }
-        setError("");
-        setLoading(false);
-      })
-      .catch((err) => {
-        if (!active) return;
-        setError(err.message || "Failed to load discounts.");
-        setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+  function openCreateModal() {
+    setEditingDiscount(null);
+    setSelectedProductId(products[0]?._id || "");
+    setDiscountPct(15);
+    setStartDate(initialDates.start);
+    setEndDate(initialDates.end);
+    setNote("");
+    setPromoImage("");
+    setFormError("");
+    setModalOpen(true);
+  }
+
+  function openEditModal(disc) {
+    setEditingDiscount(disc);
+    setSelectedProductId(disc.menuItemId || "");
+    setDiscountPct(disc.discountPercentage || 15);
+    setStartDate(disc.startDate ? new Date(disc.startDate).toISOString().slice(0, 10) : initialDates.start);
+    setEndDate(disc.endDate ? new Date(disc.endDate).toISOString().slice(0, 10) : initialDates.end);
+    setNote(disc.note || "");
+    setPromoImage(disc.image || "");
+    setFormError("");
+    setModalOpen(true);
+  }
 
   const selectedProduct = products.find((p) => p._id === selectedProductId);
   const calculatedOriginalPrice = selectedProduct ? Number(selectedProduct.price) : 0;
@@ -131,22 +132,36 @@ export default function DiscountsPage() {
     setSaving(true);
     setFormError("");
     try {
-      await createDiscount({
-        menuItemId: selectedProductId,
-        discountPercentage: pct,
-        startDate: new Date(startDate).toISOString(),
-        endDate: new Date(endDate).toISOString(),
-        note: note.trim(),
-        image: promoImage.trim(),
-        createdBy: "Owner",
-      });
-      showToast(`Applied ${pct}% discount on "${selectedProduct?.name || "Product"}".`, "success");
+      if (editingDiscount) {
+        await updateDiscount(editingDiscount._id, {
+          discountPercentage: pct,
+          startDate: new Date(startDate).toISOString(),
+          endDate: new Date(endDate).toISOString(),
+          note: note.trim(),
+          image: promoImage.trim(),
+        });
+        showToast(`Updated discount on "${editingDiscount.productName}".`, "success");
+      } else {
+        await createDiscount({
+          menuItemId: selectedProductId,
+          discountPercentage: pct,
+          startDate: new Date(startDate).toISOString(),
+          endDate: new Date(endDate).toISOString(),
+          note: note.trim(),
+          image: promoImage.trim(),
+          createdBy: "Owner",
+        });
+        showToast(`Applied ${pct}% discount on "${selectedProduct?.name || "Product"}".`, "success");
+      }
+      dataCtx?.invalidateCache("discounts");
+      dataCtx?.invalidateCache("products");
       setModalOpen(false);
+      setEditingDiscount(null);
       setPromoImage("");
       setNote("");
       loadData();
     } catch (err) {
-      setFormError(err.message || "Failed to apply discount.");
+      setFormError(err.message || "Failed to save discount.");
     } finally {
       setSaving(false);
     }
@@ -158,6 +173,8 @@ export default function DiscountsPage() {
     try {
       await revokeDiscount(discountToRevoke._id);
       showToast(`Discount on "${discountToRevoke.productName}" revoked.`, "success");
+      dataCtx?.invalidateCache("discounts");
+      dataCtx?.invalidateCache("products");
       setDiscountToRevoke(null);
       loadData();
     } catch (err) {
@@ -296,7 +313,7 @@ export default function DiscountsPage() {
 
           <button
             type="button"
-            onClick={() => setModalOpen(true)}
+            onClick={openCreateModal}
             className="flex min-h-[40px] items-center gap-2 rounded-full bg-linear-to-r from-amber-800 to-amber-950 dark:from-[#c4956a] dark:to-[#b88655] text-white dark:text-[#0d0906] px-5 py-2 text-xs font-bold shadow-lg hover:brightness-110 transition active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
           >
             <Plus className="h-4 w-4" />
@@ -439,6 +456,8 @@ export default function DiscountsPage() {
                         className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold capitalize ${
                           disc.status === "active"
                             ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300"
+                            : disc.status === "scheduled"
+                            ? "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300"
                             : disc.status === "expired"
                             ? "bg-stone-200 text-stone-700 dark:bg-white/10 dark:text-[#ede8df]/70"
                             : "bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300"
@@ -449,15 +468,25 @@ export default function DiscountsPage() {
                       </span>
                     </td>
                     <td className="py-4 px-4 text-right">
-                      {disc.status === "active" && (
+                      <div className="inline-flex items-center gap-1.5">
                         <button
                           type="button"
-                          onClick={() => setDiscountToRevoke(disc)}
-                          className="min-h-[36px] rounded-lg border border-red-600/30 bg-red-50 dark:bg-red-500/10 px-2.5 py-1 text-xs font-bold text-red-800 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/20 transition outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+                          onClick={() => openEditModal(disc)}
+                          className="min-h-[34px] inline-flex items-center gap-1 rounded-lg border border-amber-700/25 bg-amber-50 dark:bg-amber-500/10 px-2.5 py-1 text-xs font-bold text-amber-800 dark:text-[#c4956a] hover:bg-amber-100 dark:hover:bg-amber-500/20 transition"
                         >
-                          Revoke
+                          <Edit2 className="h-3 w-3" />
+                          <span>Edit</span>
                         </button>
-                      )}
+                        {(disc.status === "active" || disc.status === "scheduled") && (
+                          <button
+                            type="button"
+                            onClick={() => setDiscountToRevoke(disc)}
+                            className="min-h-[34px] rounded-lg border border-red-600/30 bg-red-50 dark:bg-red-500/10 px-2.5 py-1 text-xs font-bold text-red-800 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/20 transition outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+                          >
+                            Revoke
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -471,7 +500,7 @@ export default function DiscountsPage() {
       <Modal
         isOpen={modalOpen}
         onClose={() => !saving && setModalOpen(false)}
-        title="Apply Product Discount"
+        title={editingDiscount ? `Edit Discount: ${editingDiscount.productName}` : "Apply Product Discount"}
         description="Price Promotion"
         maxWidth="max-w-md"
       >

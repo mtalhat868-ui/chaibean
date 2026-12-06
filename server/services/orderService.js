@@ -3,6 +3,8 @@ const mongoose = require("mongoose");
 const Order = require("../models/Order");
 const MenuItem = require("../models/MenuItem");
 const { getEffectiveDiscountsMap } = require("./discountService");
+const { invalidateOverviewCache } = require("./analyticsService");
+const { emitNotification, broadcastEvent } = require("./notificationService");
 const {
   canTransitionOrderStatus,
   getAllowedNextOrderStatuses,
@@ -347,7 +349,17 @@ async function createPublicOrder(orderData) {
     try {
       newOrderDoc.orderNumber = generateOrderNumber();
       const created = await Order.create(newOrderDoc);
-      return created.toObject();
+      invalidateOverviewCache();
+      const obj = created.toObject();
+      emitNotification({
+        kind: isTakeaway ? "takeaway_order" : "dinein_order",
+        title: isTakeaway ? "New Takeaway Order" : "New Café Order",
+        customerName: obj.customerName,
+        reference: obj.orderNumber,
+        targetId: String(obj._id),
+        summary: `Rs ${obj.totalAmount} · ${(obj.items || []).length} item(s)`,
+      }).catch(() => {});
+      return obj;
     } catch (err) {
       if (err.code === 11000 && attempts < 4) {
         attempts++;
@@ -384,6 +396,9 @@ async function updateOrderStatus(id, nextStatus, details = {}) {
   if (typeof details.adminMessage === "string" && details.adminMessage.trim()) {
     safePatch.adminMessage = details.adminMessage.trim().slice(0, 500);
     safePatch.adminMessageAt = new Date();
+  } else if (nextStatus === "rejected") {
+    safePatch.adminMessage = "Unfortunately, your order could not be fulfilled and has been rejected. Please contact the café for assistance.";
+    safePatch.adminMessageAt = new Date();
   }
   if (nextStatus === "returned") {
     safePatch.returnStatus = "refunded";
@@ -393,7 +408,9 @@ async function updateOrderStatus(id, nextStatus, details = {}) {
   if (!updated) {
     throw fail(404, "Order not found.");
   }
+  invalidateOverviewCache();
   const obj = updated.toObject();
+  broadcastEvent("data_changed", { entity: "order", id: String(obj._id), status: obj.status });
   return { ...obj, allowedNext: getAllowedNextOrderStatuses(obj.status) };
 }
 
@@ -468,6 +485,7 @@ async function cancelPublicOrder(orderNumber, email, phone) {
 
   order.status = "cancelled";
   await order.save();
+  invalidateOverviewCache();
 
   return {
     orderNumber: order.orderNumber,

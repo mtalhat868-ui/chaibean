@@ -63,6 +63,11 @@ let overviewCache = null;
 let overviewCacheTime = 0;
 const OVERVIEW_CACHE_TTL = 30000; // 30 seconds
 
+function invalidateOverviewCache() {
+  overviewCache = null;
+  overviewCacheTime = 0;
+}
+
 async function getSalesAnalytics(options = {}) {
   checkDatabase();
 
@@ -311,10 +316,12 @@ async function overview() {
   const o = orderAgg?.[0] || {};
   const b = bookingAgg?.[0] || {};
 
+  const isConnected = mongoose.connection.readyState === 1;
   const result = {
+    dbConnected: isConnected,
     database: {
-      connected: true,
-      state: "connected",
+      connected: isConnected,
+      state: isConnected ? "connected" : "disconnected",
     },
     activeOrdersCount: o.activeOrdersCount || 0,
     todaysOrdersCount: o.todaysOrdersCount || 0,
@@ -353,4 +360,5 @@ module.exports = {
   getSalesAnalytics,
   getCustomersData,
   overview,
+  invalidateOverviewCache,
 };

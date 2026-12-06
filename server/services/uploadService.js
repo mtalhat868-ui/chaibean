@@ -107,7 +107,11 @@ async function uploadImageBuffer(buffer, { folder = "products" } = {}) {
         },
         (error, result) => {
           if (error || !result?.secure_url) {
-            const upErr = new Error("Cloud image upload failed. Please try again.");
+            const detail = error?.message || "Unexpected Cloudinary response";
+            console.error("Cloudinary upload error:", detail);
+            const upErr = new Error(
+              `Cloudinary image upload failed (${detail}). Verify Cloudinary credentials or try again.`
+            );
             upErr.status = 502;
             return reject(upErr);
           }

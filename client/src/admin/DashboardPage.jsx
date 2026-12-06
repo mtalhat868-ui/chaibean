@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import {
@@ -19,6 +19,7 @@ import {
   Radio,
 } from "lucide-react";
 import { getOverview, updateOrderStatus, getSessionMeta } from "./api";
+import { useAdminCachedQuery, useAdminData } from "./adminDataHooks";
 
 /**
  * MiniSparkline - Real data SVG trend visualization
@@ -201,63 +202,35 @@ function StatCard({
 
 export default function DashboardPage() {
   const navigate = useNavigate();
+  const dataCtx = useAdminData();
   const sessionMeta = getSessionMeta();
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [lastSyncTime, setLastSyncTime] = useState(null);
-  const [error, setError] = useState("");
+  const {
+    data,
+    loading,
+    refreshing,
+    error,
+    refetch,
+  } = useAdminCachedQuery("overview:main", getOverview);
+
+  const [lastSyncTime, setLastSyncTime] = useState(() => new Date());
   const [updatingOrderId, setUpdatingOrderId] = useState("");
 
   function loadData() {
-    setRefreshing(true);
-    getOverview()
-      .then((res) => {
-        setData(res);
-        setError("");
-        setLastSyncTime(new Date());
-      })
+    refetch({ silent: true })
+      .then(() => setLastSyncTime(new Date()))
       .catch((err) => {
         if (err.status === 401) {
           navigate("/admin/login?reason=timeout", { replace: true });
-        } else {
-          setError(err.message || "Failed to synchronize café telemetry.");
         }
-      })
-      .finally(() => {
-        setLoading(false);
-        setRefreshing(false);
       });
   }
-
-  useEffect(() => {
-    let active = true;
-    getOverview()
-      .then((res) => {
-        if (!active) return;
-        setData(res);
-        setError("");
-        setLastSyncTime(new Date());
-        setLoading(false);
-      })
-      .catch((err) => {
-        if (!active) return;
-        if (err.status === 401) {
-          navigate("/admin/login?reason=timeout", { replace: true });
-        } else {
-          setError(err.message || "Failed to load dashboard overview.");
-        }
-        setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [navigate]);
 
   async function handleQuickStatusUpdate(orderId, status) {
     setUpdatingOrderId(orderId);
     try {
       await updateOrderStatus(orderId, status);
+      dataCtx?.invalidateCache("orders");
+      dataCtx?.invalidateCache("takeaway");
       loadData();
     } catch (err) {
       alert(err.message || "Could not update order status.");

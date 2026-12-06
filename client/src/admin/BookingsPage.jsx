@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   CalendarClock,
@@ -11,6 +11,7 @@ import {
   Download,
 } from "lucide-react";
 import { adminFetch } from "./api";
+import { useAdminCachedQuery, useAdminData, formatExactDateTime } from "./adminDataHooks";
 import { exportToCsv } from "../lib/exportCsv";
 import { showToast } from "../lib/toast";
 import Modal from "../components/ui/Modal";
@@ -20,9 +21,16 @@ const STATUS_FILTERS = ["all", "pending", "confirmed", "rejected", "cancelled"];
 
 export default function BookingsPage() {
   const navigate = useNavigate();
-  const [bookings, setBookings] = useState([]);
-  const [source, setSource] = useState("");
-  const [loading, setLoading] = useState(true);
+  const dataCtx = useAdminData();
+  const {
+    data: bookingsData,
+    loading,
+    refreshing,
+    refetch,
+  } = useAdminCachedQuery("bookings:all", () => adminFetch("/api/admin/bookings"));
+
+  const bookings = useMemo(() => bookingsData?.bookings || [], [bookingsData]);
+  const source = bookingsData?.source || "database";
   const [filter, setFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [dateFilter, setDateFilter] = useState("all"); // 'all', 'today', 'upcoming'
@@ -30,72 +38,39 @@ export default function BookingsPage() {
   const [busyId, setBusyId] = useState("");
   const [selectedBooking, setSelectedBooking] = useState(null);
   const [adminMessageInput, setAdminMessageInput] = useState("");
-  const [showMessageModal, setShowMessageModal] = useState(null); // null | { id, action }
+  const [showMessageModal, setShowMessageModal] = useState(null); // null | { id, action, booking }
 
   function fetchBookings() {
-    return adminFetch("/api/admin/bookings")
-      .then((data) => {
-        setBookings(data.bookings || []);
-        setSource(data.source || "database");
-      })
-      .catch((err) => {
-        if (err.status === 401) {
-          navigate("/admin/login", { replace: true });
-        } else {
-          showToast(err.message || "Failed to load reservations.", "error");
-        }
-      })
-      .finally(() => {
-        setLoading(false);
-      });
+    return refetch({ silent: true }).catch((err) => {
+      if (err.status === 401) {
+        navigate("/admin/login", { replace: true });
+      } else {
+        showToast(err.message || "Failed to load reservations.", "error");
+      }
+    });
   }
-
-  useEffect(() => {
-    let active = true;
-    adminFetch("/api/admin/bookings")
-      .then((data) => {
-        if (active) {
-          setBookings(data.bookings || []);
-          setSource(data.source || "database");
-          setLoading(false);
-        }
-      })
-      .catch((err) => {
-        if (active) {
-          if (err.status === 401) {
-            navigate("/admin/login", { replace: true });
-          } else {
-            showToast(err.message || "Failed to load reservations.", "error");
-          }
-          setLoading(false);
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, [navigate]);
 
   async function setStatus(id, newStatus, adminMessage = "") {
     setBusyId(id);
     try {
-      await adminFetch(`/api/admin/bookings/${id}`, {
+      const updated = await adminFetch(`/api/admin/bookings/${id}`, {
         method: "PATCH",
         body: JSON.stringify({ status: newStatus, adminMessage }),
       });
-      setBookings((prev) =>
-        prev.map((b) =>
-          b._id === id ? { ...b, status: newStatus, adminMessage: adminMessage || b.adminMessage } : b
-        )
-      );
+      dataCtx?.invalidateCache("overview");
       if (selectedBooking && selectedBooking._id === id) {
-        setSelectedBooking((prev) => ({
-          ...prev,
-          status: newStatus,
-          adminMessage: adminMessage || prev.adminMessage,
-        }));
+        setSelectedBooking(updated);
       }
       showToast(
-        `Reservation ${newStatus === "confirmed" ? "confirmed" : newStatus === "rejected" ? "rejected" : "updated"} successfully.`,
+        `Reservation ${
+          newStatus === "confirmed"
+            ? "confirmed"
+            : newStatus === "rejected"
+            ? "rejected"
+            : newStatus === "cancelled"
+            ? "cancelled"
+            : "updated"
+        } successfully.`,
         "success"
       );
       setShowMessageModal(null);
@@ -109,24 +84,38 @@ export default function BookingsPage() {
     }
   }
 
-  function openActionModal(id, action) {
-    setShowMessageModal({ id, action });
-    setAdminMessageInput(
-      action === "confirmed"
-        ? "Great news! Your table reservation has been CONFIRMED. Thank you for choosing us. We look forward to welcoming you!"
-        : "Unfortunately, your table reservation has been REJECTED. We apologize for the inconvenience. Please contact us or try booking another available time."
-    );
+  function openActionModal(id, action, booking = null) {
+    setShowMessageModal({ id, action, booking });
+    if (action === "confirmed") {
+      setAdminMessageInput(
+        "Great news! Your table reservation has been CONFIRMED. Thank you for choosing ChaiBean. We look forward to welcoming you!"
+      );
+    } else if (action === "rejected") {
+      setAdminMessageInput(
+        "Unfortunately, your table reservation has been REJECTED as we are at capacity for that slot. Please contact us or book another available time."
+      );
+    } else if (action === "cancelled") {
+      setAdminMessageInput(
+        "Your table reservation has been CANCELLED as requested. Please reach out if you would like to reschedule."
+      );
+    } else {
+      setAdminMessageInput(booking?.adminMessage || "");
+    }
   }
 
   const filteredBookings = useMemo(() => {
     const todayStr = new Date().toISOString().slice(0, 10);
+    const q = searchQuery.trim().toLowerCase();
 
     return bookings.filter((b) => {
       const matchesStatus = filter === "all" || b.status === filter;
       const matchesSearch =
-        b.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        b.phone?.includes(searchQuery) ||
-        b.note?.toLowerCase().includes(searchQuery.toLowerCase());
+        !q ||
+        b.name?.toLowerCase().includes(q) ||
+        b.phone?.toLowerCase().includes(q) ||
+        b.email?.toLowerCase().includes(q) ||
+        b.bookingRef?.toLowerCase().includes(q) ||
+        b.note?.toLowerCase().includes(q);
 
       let matchesDate = true;
       if (dateFilter === "today") {
@@ -145,6 +134,7 @@ export default function BookingsPage() {
       pending: bookings.filter((b) => b.status === "pending").length,
       confirmed: bookings.filter((b) => b.status === "confirmed").length,
       rejected: bookings.filter((b) => b.status === "rejected").length,
+      cancelled: bookings.filter((b) => b.status === "cancelled").length,
     };
   }, [bookings]);
 
@@ -249,7 +239,7 @@ export default function BookingsPage() {
             className="flex min-h-[40px] items-center gap-2 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 px-4 py-2 text-xs font-semibold text-stone-800 dark:text-[#ede8df] backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
             title="Reload reservations"
           >
-            <RefreshCw className="h-3.5 w-3.5 text-amber-700 dark:text-[#c4956a]" />
+            <RefreshCw className={`h-3.5 w-3.5 text-amber-700 dark:text-[#c4956a] ${refreshing ? "animate-spin" : ""}`} />
             <span className="hidden sm:inline">Refresh</span>
           </button>
         </div>
@@ -345,7 +335,9 @@ export default function BookingsPage() {
                   <th className="py-3.5 px-4">Party</th>
                   <th className="py-3.5 px-4">Special Note</th>
                   <th className="py-3.5 px-4">Status</th>
-                  <th className="py-3.5 px-5 text-right">Floor Action</th>
+                  <th className="sticky right-0 z-10 bg-stone-100/95 dark:bg-[#1a130d]/95 backdrop-blur-md py-3.5 px-5 text-right shadow-[-6px_0_12px_-6px_rgba(0,0,0,0.12)]">
+                    Floor Action
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-amber-900/5 dark:divide-white/5">
@@ -415,35 +407,45 @@ export default function BookingsPage() {
                         {b.status}
                       </span>
                     </td>
-                    <td className="py-4 px-5 text-right">
+                    <td className="sticky right-0 z-10 bg-white/95 dark:bg-[#16100b]/95 backdrop-blur-md py-4 px-5 text-right shadow-[-6px_0_12px_-6px_rgba(0,0,0,0.12)]">
                       <div className="inline-flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => setSelectedBooking(b)}
                           aria-label={`View reservation details for ${b.name}`}
-                          className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-black/10 dark:border-white/10 bg-stone-50 dark:bg-white/5 p-1.5 text-stone-600 dark:text-[#ede8df]/75 hover:bg-stone-100 dark:hover:bg-white/10 hover:text-stone-900 dark:hover:text-white outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+                          className="min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-xl border border-black/10 dark:border-white/10 bg-stone-50 dark:bg-white/5 p-1.5 text-stone-600 dark:text-[#ede8df]/75 hover:bg-stone-100 dark:hover:bg-white/10 hover:text-stone-900 dark:hover:text-white outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
                           title="View Details"
                         >
                           <Eye className="h-3.5 w-3.5" />
                         </button>
-                        {b.status !== "confirmed" && (
+                        {b.status !== "confirmed" && b.status !== "cancelled" && (
                           <button
                             type="button"
                             disabled={busyId === b._id}
-                            onClick={() => openActionModal(b._id, "confirmed")}
-                            className="min-h-[36px] rounded-lg border border-emerald-600/30 bg-emerald-50 dark:bg-emerald-500/10 px-2.5 py-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+                            onClick={() => openActionModal(b._id, "confirmed", b)}
+                            className="min-h-[34px] rounded-xl border border-emerald-600/30 bg-emerald-50 dark:bg-emerald-500/10 px-2.5 py-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
                           >
                             Confirm
                           </button>
                         )}
-                        {b.status !== "rejected" && (
+                        {b.status !== "rejected" && b.status !== "cancelled" && (
                           <button
                             type="button"
                             disabled={busyId === b._id}
-                            onClick={() => openActionModal(b._id, "rejected")}
-                            className="min-h-[36px] rounded-lg border border-red-600/30 bg-red-50 dark:bg-red-500/10 px-2.5 py-1.5 text-xs font-bold text-red-800 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/20 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+                            onClick={() => openActionModal(b._id, "rejected", b)}
+                            className="min-h-[34px] rounded-xl border border-red-600/30 bg-red-50 dark:bg-red-500/10 px-2.5 py-1.5 text-xs font-bold text-red-800 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/20 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
                           >
                             Reject
+                          </button>
+                        )}
+                        {(b.status === "pending" || b.status === "confirmed") && (
+                          <button
+                            type="button"
+                            disabled={busyId === b._id}
+                            onClick={() => openActionModal(b._id, "cancelled", b)}
+                            className="min-h-[34px] rounded-xl border border-stone-300 dark:border-white/15 bg-stone-100 dark:bg-white/5 px-2.5 py-1.5 text-xs font-semibold text-stone-700 dark:text-[#ede8df]/80 hover:bg-stone-200 dark:hover:bg-white/10 disabled:opacity-50 outline-none"
+                          >
+                            Cancel
                           </button>
                         )}
                       </div>
@@ -563,6 +565,8 @@ export default function BookingsPage() {
         title={
           showMessageModal?.action === "confirmed"
             ? "Confirm Reservation"
+            : showMessageModal?.action === "cancelled"
+            ? "Cancel Reservation"
             : "Reject Reservation"
         }
         description="Personalized Customer Message"
@@ -600,7 +604,11 @@ export default function BookingsPage() {
                 : "bg-linear-to-r from-red-600 to-red-800 hover:brightness-110"
             }`}
           >
-            {showMessageModal?.action === "confirmed" ? "CONFIRM BOOKING" : "REJECT BOOKING"}
+            {showMessageModal?.action === "confirmed"
+              ? "CONFIRM BOOKING"
+              : showMessageModal?.action === "cancelled"
+              ? "CANCEL BOOKING"
+              : "REJECT BOOKING"}
           </button>
           <button
             type="button"
@@ -672,6 +680,13 @@ export default function BookingsPage() {
                 <span className="text-stone-600 dark:text-[#ede8df]/65">Total Party Size</span>
                 <span className="font-semibold text-amber-800 dark:text-[#c4956a]">
                   {selectedBooking.guests} Guests
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between rounded-xl bg-stone-50 dark:bg-white/[0.03] p-3 border border-amber-900/10 dark:border-white/10">
+                <span className="text-stone-600 dark:text-[#ede8df]/65">Submitted At</span>
+                <span className="font-semibold text-stone-900 dark:text-[#fcf9f5]">
+                  {formatExactDateTime(selectedBooking.createdAt)}
                 </span>
               </div>
 

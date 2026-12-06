@@ -313,6 +313,7 @@ app.use("/api/admin/reports", requireAdmin, require("./routes/adminReports"));
 app.use("/api/admin/returns", requireAdmin, require("./routes/adminReturns"));
 app.use("/api/admin/discounts", requireAdmin, require("./routes/adminDiscounts"));
 app.use("/api/admin/uploads", requireAdmin, require("./routes/adminUploads"));
+app.use("/api/admin/notifications", requireAdmin, require("./routes/adminNotifications"));
 app.use("/api/admin/login", loginLimiter);
 app.use("/api/admin/unlock", unlockLimiter);
 app.use("/api/admin", require("./routes/adminAuth"));

@@ -1157,5 +1157,51 @@ describe("ChaiBean API Automated Security & Logic Test Suite", () => {
         Booking.create = origBookingCreate;
       }
     });
+
+    it("Admin Panel Audit: updateBookingStatus auto-assigns bookingRef on legacy records & overview includes dbConnected", async () => {
+      const { updateBookingStatus } = require("../services/bookingService");
+      const { overview, invalidateOverviewCache } = require("../services/analyticsService");
+      const origFindById = Booking.findById;
+      const origOrderAgg = Order.aggregate;
+      const origBookingAgg = Booking.aggregate;
+
+      try {
+        await withMockedDb(null, async () => {
+          let saveCalls = 0;
+          const fakeBooking = {
+            _id: "507f1f77bcf86cd799439081",
+            name: "Legacy Guest",
+            status: "pending",
+            bookingRef: undefined,
+            statusHistory: [],
+            save: async function () {
+              saveCalls += 1;
+              if (!this.bookingRef) throw new Error("Validation failed: Path 'bookingRef' is required.");
+            },
+            toObject: function () {
+              return { ...this };
+            },
+          };
+          Booking.findById = async () => fakeBooking;
+
+          const updated = await updateBookingStatus("507f1f77bcf86cd799439081", "confirmed", "Welcome!");
+          expect(updated.bookingRef).toMatch(/^BK-/);
+          expect(updated.status).toBe("confirmed");
+          expect(saveCalls).toBe(1);
+
+          invalidateOverviewCache();
+          Order.aggregate = async () => [{ total: 1, pending: 1 }];
+          Booking.aggregate = async () => [{ total: 1, pending: 1 }];
+          const ov = await overview();
+          expect(ov.dbConnected).toBe(true);
+          expect(ov.database?.connected).toBe(true);
+        });
+      } finally {
+        invalidateOverviewCache();
+        Booking.findById = origFindById;
+        Order.aggregate = origOrderAgg;
+        Booking.aggregate = origBookingAgg;
+      }
+    });
   });
 });

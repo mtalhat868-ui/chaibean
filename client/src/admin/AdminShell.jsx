@@ -23,8 +23,13 @@ import {
   Calendar,
   ShieldCheck,
   Key,
+  CheckCheck,
+  CalendarClock,
+  Coffee,
 } from "lucide-react";
-import { adminLogout, getToken, getSessionMeta, verifyAdminSession, renewAdminSession, searchAll, getOverview, getAdminProfile } from "./api";
+import { adminLogout, getToken, getSessionMeta, verifyAdminSession, renewAdminSession, searchAll, getOverview, getAdminProfile, checkBackendHealth } from "./api";
+import { AdminDataProvider } from "./AdminDataContext";
+import { useAdminData, formatRelativeTime, formatExactDateTime } from "./adminDataHooks";
 import CoffeeBeansCanvas from "./CoffeeBeansCanvas";
 import OwnerProfileModal from "./OwnerProfileModal";
 import ChangePasswordModal from "./ChangePasswordModal";
@@ -84,6 +89,157 @@ const SECURITY_NAV = [
   { to: "/admin/logs", label: "Security & Audit Logs", icon: ShieldCheck, badge: null, end: false },
 ];
 
+function NotificationBellPanel({ isDark, notifRef, notificationsOpen, setNotificationsOpen }) {
+  const navigate = useNavigate();
+  const dataCtx = useAdminData();
+  const notifications = dataCtx?.notifications || [];
+  const unreadCount = dataCtx?.unreadCount || 0;
+  const sseConnected = dataCtx?.sseConnected || false;
+  const nowTick = dataCtx?.nowTick ?? 0;
+
+  function handleSelectNotification(item) {
+    if (!item.read && item._id) {
+      dataCtx?.markRead(item._id);
+    }
+    setNotificationsOpen(false);
+    if (item.kind === "table_booking") {
+      navigate("/admin/bookings");
+    } else if (item.kind === "takeaway_order") {
+      navigate("/admin/takeaway");
+    } else {
+      navigate("/admin/orders");
+    }
+  }
+
+  return (
+    <div ref={notifRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setNotificationsOpen((prev) => !prev)}
+        aria-label="View Activity Notifications"
+        className={`relative flex h-10 w-10 items-center justify-center rounded-2xl border transition-all duration-200 ${
+          isDark
+            ? "border-white/10 bg-[#16100b]/80 hover:bg-white/10 text-ink"
+            : "border-stone-300/80 bg-white/80 hover:bg-white text-ink shadow-sm"
+        }`}
+      >
+        <Bell className="h-4 w-4" />
+        {unreadCount > 0 && (
+          <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-linear-to-r from-red-600 to-amber-700 px-1 text-[11px] font-bold text-white shadow-lg">
+            {unreadCount > 99 ? "99+" : unreadCount}
+          </span>
+        )}
+      </button>
+
+      <AnimatePresence>
+        {notificationsOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: 8, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.97 }}
+            transition={{ duration: 0.16 }}
+            className={`absolute right-0 top-full mt-2 w-[calc(100vw-2rem)] sm:w-96 overflow-hidden rounded-3xl border shadow-2xl backdrop-blur-2xl z-50 ${
+              isDark
+                ? "border-white/10 bg-[#17100b]/95 text-ink"
+                : "border-stone-200 bg-white/95 text-ink shadow-xl"
+            }`}
+          >
+            <div className="flex items-center justify-between px-4 py-3.5 border-b border-black/5 dark:border-white/10">
+              <div className="flex items-center gap-2">
+                <span className="font-display font-bold text-sm">Live Activity</span>
+                <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-400">
+                  {unreadCount} unread
+                </span>
+                <span
+                  title={sseConnected ? "Real-time stream connected" : "Polling fallback active"}
+                  className={`h-2 w-2 rounded-full ${sseConnected ? "bg-emerald-500" : "bg-amber-500"}`}
+                />
+              </div>
+              {unreadCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => dataCtx?.markAllRead()}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-brand hover:underline"
+                >
+                  <CheckCheck className="h-3.5 w-3.5" />
+                  <span>Mark all read</span>
+                </button>
+              )}
+            </div>
+
+            {notifications.length === 0 ? (
+              <div className="py-10 px-4 text-center text-xs opacity-65">
+                <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-500 mb-2 opacity-80" />
+                No new orders or table bookings yet.
+              </div>
+            ) : (
+              <div className="max-h-80 overflow-y-auto divide-y divide-black/5 dark:divide-white/5">
+                {notifications.map((item) => {
+                  const isBooking = item.kind === "table_booking";
+                  const isTakeaway = item.kind === "takeaway_order";
+                  return (
+                    <button
+                      key={item._id || item.eventKey}
+                      type="button"
+                      onClick={() => handleSelectNotification(item)}
+                      className={`w-full text-left flex items-start gap-3 px-4 py-3 transition hover:bg-amber-500/10 ${
+                        !item.read
+                          ? isDark
+                            ? "bg-amber-500/[0.07]"
+                            : "bg-amber-50/80"
+                          : "opacity-75"
+                      }`}
+                    >
+                      <div
+                        className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
+                          isBooking
+                            ? "bg-sky-500/15 text-sky-600 dark:text-sky-400"
+                            : isTakeaway
+                            ? "bg-amber-500/15 text-amber-700 dark:text-amber-400"
+                            : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
+                        }`}
+                      >
+                        {isBooking ? (
+                          <CalendarClock className="h-4 w-4" />
+                        ) : isTakeaway ? (
+                          <ShoppingBag className="h-4 w-4" />
+                        ) : (
+                          <Coffee className="h-4 w-4" />
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-bold truncate">{item.title}</span>
+                          {!item.read && (
+                            <span className="h-2 w-2 shrink-0 rounded-full bg-amber-600 dark:bg-brand" />
+                          )}
+                        </div>
+                        <p className="mt-0.5 text-xs font-medium truncate">
+                          {item.customerName}{" "}
+                          <span className="font-mono text-[11px] opacity-75">({item.reference})</span>
+                        </p>
+                        {item.summary && (
+                          <p className="mt-0.5 text-[11px] opacity-70 truncate">{item.summary}</p>
+                        )}
+                        <div className="mt-1 flex items-center justify-between text-[11px] opacity-55">
+                          <span>{formatExactDateTime(item.createdAt)}</span>
+                          <span className="font-semibold text-amber-700 dark:text-[#c4956a]">
+                            {formatRelativeTime(item.createdAt, nowTick)}
+                          </span>
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
 export default function AdminShell() {
   const navigate = useNavigate();
   const token = getToken();
@@ -119,6 +275,7 @@ export default function AdminShell() {
   // Notifications state
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [overviewData, setOverviewData] = useState(null);
+  const [healthDbConnected, setHealthDbConnected] = useState(null);
   const [selectedNotificationOrder, setSelectedNotificationOrder] = useState(null);
   const notifRef = useRef(null);
   const [sessionWarningSeconds, setSessionWarningSeconds] = useState(null);
@@ -231,16 +388,23 @@ export default function AdminShell() {
       .catch(() => {});
   }, [token]);
 
-  // Load notification overview (poll every 60s and pause when tab is hidden)
+  // Load overview & DB health (poll every 60s and pause when tab is hidden)
   useEffect(() => {
-    if (!token) return;
+    if (!authChecked) return;
     const fetchOverview = () => {
       if (typeof document !== "undefined" && document.visibilityState !== "visible") {
         return;
       }
       getOverview()
-        .then((data) => setOverviewData(data))
-        .catch(() => {});
+        .then((data) => {
+          setOverviewData(data);
+          setHealthDbConnected(Boolean(data?.dbConnected ?? data?.database?.connected));
+        })
+        .catch(() => {
+          checkBackendHealth()
+            .then((h) => setHealthDbConnected(h?.database === "connected"))
+            .catch(() => setHealthDbConnected(false));
+        });
     };
     fetchOverview();
     const interval = setInterval(fetchOverview, 60000);
@@ -254,7 +418,7 @@ export default function AdminShell() {
       clearInterval(interval);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [token]);
+  }, [authChecked]);
 
   // Global search debounce
   useEffect(() => {
@@ -308,11 +472,10 @@ export default function AdminShell() {
     }
   }
 
-  if (!token) return null;
-
   const isDark = theme === "dark";
-  const unreadCount = overviewData?.notifications?.count || 0;
-  const unreadOrders = overviewData?.notifications?.unreadOrders || [];
+  const isDbOnline = Boolean(
+    overviewData?.dbConnected ?? overviewData?.database?.connected ?? healthDbConnected
+  );
 
   const renderNavGroup = (title, items) => (
     <div>
@@ -382,8 +545,9 @@ export default function AdminShell() {
   );
 
   return (
-    <div
-      className={`relative min-h-screen lg:h-screen lg:overflow-hidden transition-colors duration-300 flex flex-col ${
+    <AdminDataProvider active={authChecked}>
+      <div
+        className={`relative min-h-screen lg:h-screen lg:overflow-hidden transition-colors duration-300 flex flex-col ${
         isDark ? "bg-[#120c08] text-ink" : "bg-base text-[#24140e]"
       }`}
     >
@@ -456,15 +620,15 @@ export default function AdminShell() {
                   </span>
                 )}
                 <span
-                  title={overviewData?.dbConnected ? "MongoDB Atlas Active" : "MongoDB Offline"}
+                  title={isDbOnline ? "MongoDB Atlas Active" : "MongoDB Offline"}
                   className="hidden xl:inline-flex items-center gap-1 text-xs opacity-75 font-medium"
                 >
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
-                      overviewData?.dbConnected ? "bg-emerald-500" : "bg-rose-500"
+                      isDbOnline ? "bg-emerald-500" : "bg-rose-500"
                     }`}
                   />
-                  {overviewData?.dbConnected ? "Atlas Live" : "DB Offline"}
+                  {isDbOnline ? "Atlas Live" : "DB Offline"}
                 </span>
               </div>
               <p className="text-xs opacity-60">Café Management Suite</p>
@@ -601,98 +765,12 @@ export default function AdminShell() {
         {/* Right Header Controls */}
         <div className="flex items-center gap-2 sm:gap-3">
           {/* Notifications Bell */}
-          <div ref={notifRef} className="relative">
-            <button
-              type="button"
-              onClick={() => setNotificationsOpen((prev) => !prev)}
-              aria-label="View Order Notifications"
-              className={`relative flex h-10 w-10 items-center justify-center rounded-2xl border transition-all duration-200 ${
-                isDark
-                  ? "border-white/10 bg-[#16100b]/80 hover:bg-white/10 text-ink"
-                  : "border-stone-300/80 bg-white/80 hover:bg-white text-ink shadow-sm"
-              }`}
-            >
-              <Bell className="h-4 w-4" />
-              {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-linear-to-r from-red-600 to-amber-700 px-1 text-xs font-bold text-white shadow-lg animate-pulse">
-                  {unreadCount}
-                </span>
-              )}
-            </button>
-
-            {/* Notifications Dropdown Drawer */}
-            <AnimatePresence>
-              {notificationsOpen && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                  className={`absolute right-0 top-full mt-2 w-[calc(100vw-2rem)] sm:w-96 rounded-3xl p-4 shadow-2xl border backdrop-blur-2xl z-50 ${
-                    isDark
-                      ? "border-white/10 bg-[#17100b]/95 text-ink"
-                      : "border-stone-200 bg-white/95 text-ink shadow-xl"
-                  }`}
-                >
-                  <div className="flex items-center justify-between pb-3 border-b border-black/5 dark:border-white/10">
-                    <div className="flex items-center gap-2">
-                      <span className="font-display font-bold text-sm">New Orders & Alerts</span>
-                      <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-bold text-amber-600 dark:text-amber-400">
-                        {unreadCount} pending
-                      </span>
-                    </div>
-                    <Link
-                      to="/admin/orders"
-                      onClick={() => setNotificationsOpen(false)}
-                      className="text-xs font-semibold text-amber-700 dark:text-brand hover:underline"
-                    >
-                      All Orders
-                    </Link>
-                  </div>
-
-                  {unreadOrders.length === 0 ? (
-                    <div className="py-8 text-center text-xs opacity-60">
-                      <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-400 mb-2 opacity-80" />
-                      No pending orders. All orders up to date!
-                    </div>
-                  ) : (
-                    <div className="mt-3 max-h-72 overflow-y-auto space-y-2">
-                      {unreadOrders.map((ord) => (
-                        <div
-                          key={ord.id}
-                          onClick={() => {
-                            setSelectedNotificationOrder(ord);
-                            setNotificationsOpen(false);
-                          }}
-                          className="flex items-center justify-between rounded-2xl p-3 border border-amber-500/15 bg-amber-500/5 hover:bg-amber-500/10 cursor-pointer transition text-xs"
-                        >
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <span className="font-bold">{ord.orderNumber}</span>
-                              <span className="rounded-md bg-amber-500/20 px-1.5 py-0.5 text-xs font-bold text-amber-400">
-                                {ord.tableNumber}
-                              </span>
-                            </div>
-                            <p className="mt-0.5 opacity-70">
-                              {ord.customerName} · {ord.itemsCount} items
-                            </p>
-                          </div>
-                          <div className="text-right">
-                            <span className="font-bold text-amber-700 dark:text-brand">Rs {ord.totalAmount}</span>
-                            <p className="text-xs opacity-50">
-                              {new Date(ord.createdAt).toLocaleTimeString([], {
-                                hour: "2-digit",
-                                minute: "2-digit",
-                              })}
-                            </p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+          <NotificationBellPanel
+            isDark={isDark}
+            notifRef={notifRef}
+            notificationsOpen={notificationsOpen}
+            setNotificationsOpen={setNotificationsOpen}
+          />
 
           {/* Theme Toggle Button */}
           <button
@@ -957,8 +1035,14 @@ export default function AdminShell() {
           {authChecked ? (
             <Outlet />
           ) : (
-            <div className="flex min-h-[50vh] items-center justify-center">
-              <div className="h-8 w-8 animate-spin rounded-full border-2 border-amber-700 dark:border-brand border-t-transparent" />
+            <div className="space-y-6 animate-pulse">
+              <div className="h-9 w-56 rounded-2xl bg-amber-900/10 dark:bg-white/10" />
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {[1, 2, 3, 4].map((i) => (
+                  <div key={i} className="h-28 rounded-3xl bg-amber-900/10 dark:bg-white/5" />
+                ))}
+              </div>
+              <div className="h-64 rounded-3xl bg-amber-900/10 dark:bg-white/5" />
             </div>
           )}
         </main>
@@ -1152,5 +1236,6 @@ export default function AdminShell() {
       {/* Global Admin Toast Notification System */}
       <ToastContainer />
     </div>
+    </AdminDataProvider>
   );
 }

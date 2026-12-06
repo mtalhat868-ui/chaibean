@@ -24,11 +24,13 @@ function invalidateMenuCache() {
 }
 
 function applyEffectiveDiscount(item, discountRecord) {
+  const normalizedAvailable = item.isAvailable !== false;
   if (discountRecord) {
     const pct = Number(discountRecord.discountPercentage || 0);
     const liveDiscountedPrice = Math.max(0, Math.round(Number(item.price) * (1 - pct / 100)));
     return {
       ...item,
+      isAvailable: normalizedAvailable,
       discountPercentage: pct,
       discountedPrice: liveDiscountedPrice,
       discountExpiresAt: discountRecord.endDate,
@@ -36,6 +38,7 @@ function applyEffectiveDiscount(item, discountRecord) {
   }
   return {
     ...item,
+    isAvailable: normalizedAvailable,
     discountPercentage: 0,
     discountedPrice: null,
     discountExpiresAt: null,

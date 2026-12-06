@@ -2,6 +2,8 @@ const mongoose = require("mongoose");
 const Booking = require("../models/Booking");
 const { generateBookingRef } = require("../models/Booking");
 const { BOOKING_STATUSES, normalizePhone, isRealDate, registerSubmission } = require("../utils/sanitize");
+const { invalidateOverviewCache } = require("./analyticsService");
+const { emitNotification, broadcastEvent } = require("./notificationService");
 
 function fail(status, message) {
   const error = new Error(message);
@@ -119,7 +121,17 @@ async function createBooking(data) {
       registerSubmission(
         data.submissionKey || `booking:${cleanPhone}:${data.date}:${data.time}`
       );
-      return booking.toObject();
+      invalidateOverviewCache();
+      const obj = booking.toObject();
+      emitNotification({
+        kind: "table_booking",
+        title: "New Table Booking",
+        customerName: obj.name,
+        reference: obj.bookingRef,
+        targetId: String(obj._id),
+        summary: `${obj.guests} guest(s) · ${obj.date} at ${obj.time}`,
+      }).catch(() => {});
+      return obj;
     } catch (err) {
       if (err.code === 11000 && attempts < 4) {
         attempts++;
@@ -133,6 +145,25 @@ async function createBooking(data) {
 async function listBookings() {
   checkDatabase();
   const bookings = await Booking.find().sort({ date: -1, time: -1 }).lean();
+
+  // Backfill any legacy booking records that lack a bookingRef so validation never fails
+  const missingRefUpdates = [];
+  for (const b of bookings) {
+    if (!b.bookingRef) {
+      const newRef = generateBookingRef();
+      b.bookingRef = newRef;
+      missingRefUpdates.push({
+        updateOne: {
+          filter: { _id: b._id, $or: [{ bookingRef: { $exists: false } }, { bookingRef: "" }, { bookingRef: null }] },
+          update: { $set: { bookingRef: newRef } },
+        },
+      });
+    }
+  }
+  if (missingRefUpdates.length > 0 && typeof Booking.bulkWrite === "function") {
+    Booking.bulkWrite(missingRefUpdates).catch(() => {});
+  }
+
   return { bookings, count: bookings.length };
 }
 
@@ -155,6 +186,9 @@ async function updateBookingStatus(id, nextStatus, adminMessage = "", changedBy 
   const now = new Date();
   const cleanAdminMsg = String(adminMessage || "").trim().slice(0, 500);
 
+  if (!booking.bookingRef) {
+    booking.bookingRef = generateBookingRef();
+  }
   booking.status = nextStatus;
   if (cleanAdminMsg) {
     booking.adminMessage = cleanAdminMsg;
@@ -168,7 +202,10 @@ async function updateBookingStatus(id, nextStatus, adminMessage = "", changedBy 
   });
 
   await booking.save();
-  return booking.toObject();
+  invalidateOverviewCache();
+  const obj = booking.toObject();
+  broadcastEvent("data_changed", { entity: "booking", id: String(obj._id), status: obj.status });
+  return obj;
 }
 
 /**
@@ -263,6 +300,9 @@ async function cancelPublicBooking(ref, email, phone) {
     throw fail(400, `Booking cannot be cancelled because its status is "${booking.status}".`);
   }
 
+  if (!booking.bookingRef) {
+    booking.bookingRef = generateBookingRef();
+  }
   booking.status = "cancelled";
   booking.statusHistory.push({
     status: "cancelled",
@@ -271,6 +311,7 @@ async function cancelPublicBooking(ref, email, phone) {
     message: "Cancelled by customer via verified lookup",
   });
   await booking.save();
+  invalidateOverviewCache();
 
   return {
     bookingRef: booking.bookingRef,

@@ -1,13 +1,9 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { motion } from "motion/react";
 import {
   Search,
   Package,
-  Clock,
-  CheckCircle2,
   AlertCircle,
-  XCircle,
-  RotateCcw,
   Armchair,
   Receipt,
   ArrowRight,
@@ -16,17 +12,12 @@ import {
 import Button from "../components/ui/Button";
 import Container from "../components/ui/Container";
 import Card from "../components/ui/Card";
+import StatusTimeline from "../components/ui/StatusTimeline";
 import { apiRequest } from "../lib/apiClient";
 import { usePageMeta } from "../lib/usePageMeta";
+import { useOrderPolling } from "../lib/useOrderPolling";
 
 const ORDER_PATTERN = /^CB-\d{4}-\d{6}$/;
-
-const TIMELINE_STEPS = [
-  { key: "pending", label: "Order Received", desc: "Ticket queued for baristas" },
-  { key: "confirmed", label: "Preparing", desc: "Brewing and artisan plating" },
-  { key: "ready", label: "Ready for Pickup", desc: "Fresh and waiting at the counter" },
-  { key: "completed", label: "Completed", desc: "Picked up or served" },
-];
 
 export default function Track() {
   usePageMeta({
@@ -39,6 +30,21 @@ export default function Track() {
   const [loading, setLoading] = useState(false);
   const [order, setOrder] = useState(null);
   const [apiError, setApiError] = useState("");
+  const [activeQuery, setActiveQuery] = useState(null);
+
+  const pollOrder = useCallback(async () => {
+    if (!activeQuery) return;
+    const { cleanNum, query } = activeQuery;
+    const { data } = await apiRequest(`/api/orders/${encodeURIComponent(cleanNum)}?${query}`);
+    if (data) setOrder(data);
+  }, [activeQuery]);
+
+  const { lastUpdated, markUpdated, isPolling } = useOrderPolling({
+    enabled: Boolean(order && activeQuery),
+    status: order?.status,
+    onPoll: pollOrder,
+    intervalMs: 10000,
+  });
 
   function validateInput(val, contact) {
     const trimmed = val.trim().toUpperCase();
@@ -70,12 +76,16 @@ export default function Track() {
     const params = new URLSearchParams();
     if (contact.includes("@")) params.set("email", contact);
     else params.set("phone", contact);
+    const query = params.toString();
 
     try {
-      const { data } = await apiRequest(`/api/orders/${encodeURIComponent(cleanNum)}?${params.toString()}`);
+      const { data } = await apiRequest(`/api/orders/${encodeURIComponent(cleanNum)}?${query}`);
       setOrder(data);
+      setActiveQuery({ cleanNum, query });
+      markUpdated();
     } catch (err) {
       setOrder(null);
+      setActiveQuery(null);
       setApiError(
         err.status === 404
           ? "We could not find this order. Please verify the order number and contact details."
@@ -85,19 +95,6 @@ export default function Track() {
       setLoading(false);
     }
   }
-
-  const status = (order?.status || "").toLowerCase();
-  const isTerminalNegative = ["rejected", "cancelled", "returned"].includes(status);
-
-  function getStepIndex(currentStatus) {
-    if (currentStatus === "pending") return 0;
-    if (currentStatus === "confirmed") return 1;
-    if (currentStatus === "ready") return 2;
-    if (currentStatus === "completed") return 3;
-    return -1;
-  }
-
-  const currentStep = getStepIndex(status);
 
   return (
     <article className="min-h-screen bg-base text-ink transition-colors duration-300">
@@ -259,62 +256,21 @@ export default function Track() {
 
               {/* Status Timeline */}
               <div className="pt-8">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-ink-muted mb-6">
-                  Fulfillment Status
-                </h3>
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-ink-muted">
+                    Fulfillment Status
+                  </h3>
+                  {lastUpdated && (
+                    <span className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
+                      {isPolling && (
+                        <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
+                      )}
+                      Last updated: {lastUpdated.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+                    </span>
+                  )}
+                </div>
 
-                {isTerminalNegative ? (
-                  <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-rose-700 dark:text-rose-400 flex items-center gap-3">
-                    {status === "returned" ? (
-                      <RotateCcw className="h-6 w-6 shrink-0" />
-                    ) : (
-                      <XCircle className="h-6 w-6 shrink-0" />
-                    )}
-                    <div>
-                      <p className="font-bold capitalize text-sm">Order {status}</p>
-                      <p className="text-xs opacity-80">
-                        {status === "cancelled"
-                          ? "This reservation / ticket was cancelled."
-                          : status === "returned"
-                          ? "This order was processed for item return."
-                          : "This ticket could not be fulfilled by kitchen."}
-                      </p>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    {TIMELINE_STEPS.map((step, idx) => {
-                      const isDone = currentStep >= idx;
-                      const isCurrent = currentStep === idx;
-                      return (
-                        <div
-                          key={step.key}
-                          className={`relative rounded-2xl border p-4 transition-all ${
-                            isCurrent
-                              ? "border-brand bg-brand/10 shadow-sm"
-                              : isDone
-                              ? "border-emerald-600/30 bg-emerald-500/5"
-                              : "border-border-soft bg-card-elevated/50 opacity-60"
-                          }`}
-                        >
-                          <div className="flex items-center gap-2.5">
-                            {isDone ? (
-                              <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-                            ) : (
-                              <Clock className="h-5 w-5 text-ink-muted" />
-                            )}
-                            <h4 className="font-bold text-sm text-ink">
-                              {step.label}
-                            </h4>
-                          </div>
-                          <p className="mt-1.5 text-xs text-ink-muted">
-                            {step.desc}
-                          </p>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
+                <StatusTimeline status={order.status} mode="order" />
               </div>
             </Card>
 

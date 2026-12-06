@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
   ShoppingBag,
@@ -12,6 +12,7 @@ import {
   Download,
 } from "lucide-react";
 import { getOrders, updateOrderStatus, sendCustomerMessage, updateReturnStatus } from "./api";
+import { useAdminCachedQuery, useAdminData } from "./adminDataHooks";
 import { exportToCsv } from "../lib/exportCsv";
 import { showToast } from "../lib/toast";
 import ConfirmDialog from "../components/ui/ConfirmDialog";
@@ -28,15 +29,23 @@ const STATUS_TABS = [
 ];
 
 export default function OrdersPage() {
-  const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState("");
+  const dataCtx = useAdminData();
   const [activeTab, setActiveTab] = useState("all");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [total, setTotal] = useState(0);
   const limit = 25;
+
+  const cacheKey = `orders:${activeTab}:${search.trim()}:${page}`;
+  const {
+    data: ordersData,
+    loading,
+    refreshing,
+    error,
+    refetch,
+  } = useAdminCachedQuery(cacheKey, () => getOrders(activeTab, search, page, limit));
+
+  const orders = ordersData?.orders || [];
+  const total = typeof ordersData?.total === "number" ? ordersData.total : orders.length;
 
   // Modals
   const [selectedOrder, setSelectedOrder] = useState(null);
@@ -49,53 +58,26 @@ export default function OrdersPage() {
   const [rejecting, setRejecting] = useState(false);
   const [busyId, setBusyId] = useState("");
 
-  function loadOrders(targetPage = page) {
-    setRefreshing(true);
-    getOrders(activeTab, search, targetPage, limit)
-      .then((res) => {
-        setOrders(res.orders || []);
-        setTotal(typeof res.total === "number" ? res.total : (res.orders || []).length);
-        setError("");
-      })
-      .catch((err) => {
-        setError(err.message || "Failed to load orders.");
-      })
-      .finally(() => {
-        setLoading(false);
-        setRefreshing(false);
-      });
+  function loadOrders() {
+    refetch({ silent: true }).catch(() => {});
   }
 
-  useEffect(() => {
-    let active = true;
-    getOrders(activeTab, search, page, limit)
-      .then((res) => {
-        if (!active) return;
-        setOrders(res.orders || []);
-        setTotal(typeof res.total === "number" ? res.total : (res.orders || []).length);
-        setError("");
-        setLoading(false);
-      })
-      .catch((err) => {
-        if (!active) return;
-        setError(err.message || "Failed to load orders.");
-        setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [activeTab, search, page]);
-
   async function handleStatusChange(orderId, newStatus) {
+    setBusyId(orderId);
     try {
-      await updateOrderStatus(orderId, newStatus);
+      const updated = await updateOrderStatus(orderId, newStatus);
       showToast(`Order status updated to "${newStatus}".`, "success");
+      dataCtx?.invalidateCache("orders");
+      dataCtx?.invalidateCache("takeaway");
+      dataCtx?.invalidateCache("overview");
       loadOrders();
       if (selectedOrder && selectedOrder._id === orderId) {
-        setSelectedOrder((prev) => ({ ...prev, status: newStatus }));
+        setSelectedOrder(updated);
       }
     } catch (err) {
       showToast(err.message || "Failed to update order status.", "error");
+    } finally {
+      setBusyId("");
     }
   }
 
@@ -103,12 +85,17 @@ export default function OrdersPage() {
     if (!orderToReject) return;
     setRejecting(true);
     try {
-      await updateOrderStatus(orderToReject._id, "rejected");
+      const updated = await updateOrderStatus(orderToReject._id, "rejected", {
+        adminMessage: `Order ${orderToReject.orderNumber} was rejected by the café. Please contact us if you have any questions.`,
+      });
       showToast(`Order ${orderToReject.orderNumber} rejected.`, "success");
+      dataCtx?.invalidateCache("orders");
+      dataCtx?.invalidateCache("takeaway");
+      dataCtx?.invalidateCache("overview");
       setOrderToReject(null);
       loadOrders();
       if (selectedOrder && selectedOrder._id === orderToReject._id) {
-        setSelectedOrder((prev) => ({ ...prev, status: "rejected" }));
+        setSelectedOrder(updated);
       }
     } catch (err) {
       showToast(err.message || "Failed to reject order.", "error");
@@ -153,7 +140,8 @@ export default function OrdersPage() {
         returnStatus: "requested",
         returnReason: "Return requested from order drawer",
       });
-      setOrders((prev) => prev.map((o) => (o._id === order._id ? updated : o)));
+      dataCtx?.invalidateCache("orders");
+      loadOrders();
       setSelectedOrder(updated);
       showToast(`Return requested for ${order.orderNumber}`);
     } catch (err) {
@@ -174,10 +162,8 @@ export default function OrdersPage() {
     try {
       const res = await sendCustomerMessage(messagingOrder._id, messageText.trim());
       setMessageSuccess(true);
-      // Update local order records
-      setOrders((prev) =>
-        prev.map((o) => (o._id === messagingOrder._id ? res.order : o))
-      );
+      dataCtx?.invalidateCache("orders");
+      loadOrders();
       if (selectedOrder && selectedOrder._id === messagingOrder._id) {
         setSelectedOrder(res.order);
       }

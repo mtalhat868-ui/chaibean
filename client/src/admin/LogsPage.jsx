@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ShieldCheck,
@@ -14,71 +14,40 @@ import {
   Download,
 } from "lucide-react";
 import { adminFetch } from "./api";
+import { useAdminCachedQuery, formatExactDateTime } from "./adminDataHooks";
 import { exportToCsv } from "../lib/exportCsv";
 
-const CATEGORIES = ["all", "auth", "menu", "booking", "security"];
+const CATEGORIES = ["all", "auth", "order", "booking", "menu", "discount", "return", "report", "security", "system"];
 
 export default function LogsPage() {
   const navigate = useNavigate();
-  const [logs, setLogs] = useState([]);
-  const [stats, setStats] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [expandedLogId, setExpandedLogId] = useState(null);
 
-  function fetchLogs() {
-    setRefreshing(true);
-    return adminFetch(
-      `/api/admin/logs?limit=100${
-        selectedCategory !== "all" ? `&category=${selectedCategory}` : ""
-      }`
-    )
-      .then((data) => {
-        setLogs(data.logs || []);
-        setStats(data.stats || null);
-      })
-      .catch((err) => {
-        if (err.status === 401) {
-          navigate("/admin/login", { replace: true });
-        }
-      })
-      .finally(() => {
-        setLoading(false);
-        setRefreshing(false);
-      });
-  }
-
-  useEffect(() => {
-    let active = true;
+  const cacheKey = `logs:${selectedCategory}`;
+  const {
+    data: logsData,
+    loading,
+    refreshing,
+    refetch,
+  } = useAdminCachedQuery(cacheKey, () =>
     adminFetch(
       `/api/admin/logs?limit=100${
         selectedCategory !== "all" ? `&category=${selectedCategory}` : ""
       }`
     )
-      .then((data) => {
-        if (active) {
-          setLogs(data.logs || []);
-          setStats(data.stats || null);
-          setLoading(false);
-        }
-      })
-      .catch((err) => {
-        if (active) {
-          if (err.status === 401) {
-            navigate("/admin/login", { replace: true });
-          }
-          setLoading(false);
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, [selectedCategory, navigate]);
+  );
+
+  const logs = useMemo(() => logsData?.logs || [], [logsData]);
+  const stats = logsData?.stats || null;
 
   function handleRefresh() {
-    fetchLogs();
+    refetch({ silent: true }).catch((err) => {
+      if (err.status === 401) {
+        navigate("/admin/login", { replace: true });
+      }
+    });
   }
 
   const filteredLogs = useMemo(() => {
@@ -313,8 +282,16 @@ export default function LogsPage() {
                         <span className="font-mono text-xs font-bold text-amber-700 dark:text-[#d4a24a]">
                           {log.type}
                         </span>
-                        <span className="text-xs text-stone-400 dark:text-[#ede8df]/40 font-mono">
-                          IP: {log.ip}
+                        <span className="rounded-full bg-amber-900/10 dark:bg-white/10 px-2 py-0.5 text-[11px] font-semibold uppercase text-stone-700 dark:text-[#ede8df]/80">
+                          {log.category}
+                        </span>
+                        {(log.details?.orderNumber || log.details?.bookingRef || log.details?.productName) && (
+                          <span className="rounded-full bg-sky-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-sky-700 dark:text-sky-300">
+                            {log.details.orderNumber || log.details.bookingRef || log.details.productName}
+                          </span>
+                        )}
+                        <span className="text-xs text-stone-400 dark:text-[#ede8df]/45 font-mono">
+                          IP: {log.ip} · {formatExactDateTime(log.timestamp)}
                         </span>
                       </div>
                       <p className="mt-1 text-xs font-medium text-stone-900 dark:text-[#fcf9f5] leading-relaxed">

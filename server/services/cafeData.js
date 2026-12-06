@@ -23,6 +23,7 @@ const {
   getEffectiveDiscountsMap,
   listDiscounts,
   createDiscount,
+  updateDiscount,
   revokeDiscount,
 } = require("./discountService");
 
@@ -79,6 +80,7 @@ module.exports = {
   getEffectiveDiscountsMap,
   listDiscounts,
   createDiscount: (data) => createDiscount(data, invalidateMenuCache),
+  updateDiscount: (id, patch) => updateDiscount(id, patch, invalidateMenuCache),
   revokeDiscount: (id) => revokeDiscount(id, invalidateMenuCache),
 
   // Orders

@@ -160,15 +160,15 @@ export default function OwnerProfileModal({
           initial={{ opacity: 0, scale: 0.95, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
-          transition={{ duration: 0.25 }}
-          className={`relative z-10 w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-3xl border p-5 sm:p-8 shadow-2xl backdrop-blur-xl ${
+          transition={{ duration: 0.22 }}
+          className={`relative z-10 flex flex-col w-full max-w-xl max-h-[92vh] overflow-hidden rounded-3xl border shadow-2xl backdrop-blur-xl ${
             isDark
               ? "border-amber-500/20 bg-[#16100b]/95 text-ink"
               : "border-amber-900/15 bg-white/95 text-ink"
           }`}
         >
           {/* Header */}
-          <div className="flex items-center justify-between pb-4 border-b border-black/5 dark:border-white/10">
+          <div className="flex shrink-0 items-center justify-between px-6 pt-5 pb-4 border-b border-black/5 dark:border-white/10">
             <div>
               <h2 className="font-display text-xl font-bold">Owner Profile &amp; Info</h2>
               <p className="text-xs opacity-60">Manage your administrative identity and profile picture</p>
@@ -183,7 +183,7 @@ export default function OwnerProfileModal({
             </button>
           </div>
 
-          <form onSubmit={handleSave} className="mt-6 space-y-5">
+          <form onSubmit={handleSave} className="overflow-y-auto px-6 py-5 space-y-4">
             {/* Profile Picture Uploader */}
             <div className="flex flex-col sm:flex-row items-center gap-5">
               <div className="relative group shrink-0">

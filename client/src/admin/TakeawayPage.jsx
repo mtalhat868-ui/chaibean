@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ShoppingBag,
@@ -9,6 +9,7 @@ import {
   Calendar,
 } from "lucide-react";
 import { adminFetch } from "./api";
+import { useAdminCachedQuery, useAdminData } from "./adminDataHooks";
 import { exportToCsv } from "../lib/exportCsv";
 import { showToast } from "../lib/toast";
 import Modal from "../components/ui/Modal";
@@ -18,8 +19,14 @@ const STATUS_FILTERS = ["all", "pending", "confirmed", "ready", "completed", "re
 
 export default function TakeawayPage() {
   const navigate = useNavigate();
-  const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const dataCtx = useAdminData();
+  const {
+    data: takeawayData,
+    loading,
+    refetch,
+  } = useAdminCachedQuery("takeaway:all", () => adminFetch("/api/admin/orders/takeaway"));
+
+  const orders = useMemo(() => takeawayData?.orders || [], [takeawayData]);
   const [filter, setFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [busyId, setBusyId] = useState("");
@@ -28,23 +35,14 @@ export default function TakeawayPage() {
   const [adminMessageInput, setAdminMessageInput] = useState("");
 
   const fetchOrders = useCallback(() => {
-    return adminFetch("/api/admin/orders/takeaway")
-      .then((data) => {
-        setOrders(data.orders || []);
-      })
-      .catch((err) => {
-        if (err.status === 401) {
-          navigate("/admin/login", { replace: true });
-        } else {
-          showToast(err.message || "Failed to load takeaway orders.", "error");
-        }
-      })
-      .finally(() => setLoading(false));
-  }, [navigate]);
-
-  useEffect(() => {
-    fetchOrders();
-  }, [fetchOrders]);
+    return refetch({ silent: true }).catch((err) => {
+      if (err.status === 401) {
+        navigate("/admin/login", { replace: true });
+      } else {
+        showToast(err.message || "Failed to load takeaway orders.", "error");
+      }
+    });
+  }, [navigate, refetch]);
 
   function openActionModal(id, action) {
     setShowActionModal({ id, action });
@@ -58,23 +56,15 @@ export default function TakeawayPage() {
   async function updateStatus(id, newStatus, adminMessage = "") {
     setBusyId(id);
     try {
-      await adminFetch(`/api/admin/orders/${id}/status`, {
+      const updated = await adminFetch(`/api/admin/orders/${id}/status`, {
         method: "PATCH",
         body: JSON.stringify({ status: newStatus, adminMessage }),
       });
-      setOrders((prev) =>
-        prev.map((o) =>
-          o._id === id
-            ? { ...o, status: newStatus, adminMessage: adminMessage || o.adminMessage }
-            : o
-        )
-      );
+      dataCtx?.invalidateCache("takeaway");
+      dataCtx?.invalidateCache("orders");
+      dataCtx?.invalidateCache("overview");
       if (selectedOrder?._id === id) {
-        setSelectedOrder((prev) => ({
-          ...prev,
-          status: newStatus,
-          adminMessage: adminMessage || prev.adminMessage,
-        }));
+        setSelectedOrder(updated);
       }
       showToast(
         `Takeaway order ${newStatus === "confirmed" ? "confirmed" : newStatus === "rejected" ? "rejected" : "updated"} successfully.`,

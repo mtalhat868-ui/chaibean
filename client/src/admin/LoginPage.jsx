@@ -73,6 +73,7 @@ export default function LoginPage() {
   });
 
   const [password, setPassword] = useState("");
+  const [showUsername, setShowUsername] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [capsLockActive, setCapsLockActive] = useState(false);
   const [error, setError] = useState("");
@@ -433,18 +434,26 @@ export default function LoginPage() {
                     </div>
                     <input
                       id="admin-username"
-                      type="text"
+                      type={showUsername ? "text" : "password"}
                       autoComplete="username"
                       value={username}
                       disabled={busy || (lockoutTimer !== null && lockoutTimer > 0)}
                       onChange={(e) => setUsername(e.target.value)}
                       placeholder="Enter administrator username"
-                      className={`w-full min-h-[44px] rounded-2xl py-2.5 pl-10 pr-4 text-sm font-medium outline-none transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 ${
+                      className={`w-full min-h-[44px] rounded-2xl py-2.5 pl-10 pr-11 text-sm font-medium outline-none transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 ${
                         isDark
                           ? "border border-white/10 bg-[#0f0b08]/85 text-[#f5f0e8] placeholder-[#ede8df]/30 focus:border-[#c4956a] focus:bg-[#18110b] focus:ring-3 focus:ring-[#c4956a]/15"
                           : "border border-amber-900/15 bg-white/95 text-stone-900 placeholder-stone-400 focus:border-amber-700 focus:bg-white focus:ring-3 focus:ring-amber-700/15 shadow-sm"
                       }`}
                     />
+                    <button
+                      type="button"
+                      onClick={() => setShowUsername((prev) => !prev)}
+                      aria-label={showUsername ? "Hide username" : "Show username"}
+                      className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-stone-400 hover:text-amber-700 dark:hover:text-[#c4956a] transition"
+                    >
+                      {showUsername ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
                   </div>
                 </div>
 

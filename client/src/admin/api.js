@@ -371,10 +371,35 @@ export async function createDiscount(data) {
   });
 }
 
+export async function updateDiscount(id, data) {
+  return adminFetch(`/api/admin/discounts/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+}
+
 export async function revokeDiscount(id) {
   return adminFetch(`/api/admin/discounts/${id}`, {
     method: "DELETE",
   });
+}
+
+// Notifications & Health
+export async function getNotifications(limit = 30) {
+  return adminFetch(`/api/admin/notifications?limit=${limit}`);
+}
+
+export async function markNotificationRead(id) {
+  return adminFetch(`/api/admin/notifications/${id}/read`, { method: "PATCH" });
+}
+
+export async function markAllNotificationsRead() {
+  return adminFetch("/api/admin/notifications/read-all", { method: "POST" });
+}
+
+export async function checkBackendHealth() {
+  const res = await apiFetch("/api/health");
+  return (await safeJson(res)) || {};
 }
 
 // Search

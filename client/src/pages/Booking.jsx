@@ -32,10 +32,12 @@ import {
 } from "lucide-react";
 import TimePicker from "../components/TimePicker";
 import DatePicker from "../components/DatePicker";
+import StatusTimeline from "../components/ui/StatusTimeline";
 import { sanitizeBooking, validateBooking } from "../lib/bookingValidation";
 import { apiRequest } from "../lib/apiClient";
 import { useCafeConfig, CAFE_CONFIG } from "../lib/cafeConfig";
 import { usePageMeta } from "../lib/usePageMeta";
+import { useOrderPolling } from "../lib/useOrderPolling";
 
 const MIN_GUESTS = 1;
 const MAX_GUESTS = 20;
@@ -556,6 +558,39 @@ export default function Booking() {
       // ignore
     }
   }
+
+  const { lastUpdated: takeawayLastUpdated } = useOrderPolling({
+    enabled: Boolean(takeawayFeedback?.orderNumber),
+    status: takeawayFeedback?.status,
+    onPoll: () => {
+      if (!takeawayFeedback?.orderNumber) return undefined;
+      return refreshTakeawayStatus(
+        takeawayFeedback.orderNumber,
+        takeawayFeedback.customerPhone,
+        takeawayFeedback.customerEmail
+      );
+    },
+    intervalMs: 10000,
+  });
+
+  const { lastUpdated: lookupLastUpdated } = useOrderPolling({
+    enabled: Boolean(lookupResult && lookupResult.kind === "takeaway"),
+    status: lookupResult?.status,
+    onPoll: async () => {
+      if (!lookupResult || lookupResult.kind !== "takeaway") return;
+      const ref = lookupResult.orderNumber || lookupRef.trim();
+      const contact = lookupContact.trim();
+      if (!ref || !contact) return;
+      const params = new URLSearchParams({ orderNumber: ref });
+      if (contact.includes("@")) params.set("email", contact);
+      else params.set("phone", contact);
+      const { data } = await apiRequest(`/api/orders/lookup?${params.toString()}`);
+      if (data?.order) {
+        setLookupResult({ kind: "takeaway", ...data.order });
+      }
+    },
+    intervalMs: 10000,
+  });
 
   async function handleLookupSubmit(e) {
     e.preventDefault();
@@ -1486,6 +1521,15 @@ export default function Booking() {
                     </div>
                   </dl>
 
+                  <div className="mt-4">
+                    <StatusTimeline status={takeawayFeedback.status || "pending"} mode="order" />
+                    {takeawayLastUpdated && (
+                      <p className="mt-2 text-right text-xs text-ink-muted">
+                        Last updated: {takeawayLastUpdated.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+                      </p>
+                    )}
+                  </div>
+
                   {/* Ordered Items Summary */}
                   <div className="mt-5 rounded-2xl border border-amber-900/15 bg-amber-50/60 p-4 dark:border-white/10 dark:bg-white/5">
                     <span className="block text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-brand mb-2">
@@ -2072,6 +2116,19 @@ export default function Booking() {
                         </p>
                       ))}
                     </div>
+                  )}
+                </div>
+
+                {/* Status Timeline */}
+                <div className="mt-4">
+                  <StatusTimeline
+                    status={lookupResult.status || "pending"}
+                    mode={lookupResult.kind === "booking" ? "booking" : "order"}
+                  />
+                  {lookupResult.kind === "takeaway" && lookupLastUpdated && (
+                    <p className="mt-2 text-right text-xs text-ink-muted">
+                      Last updated: {lookupLastUpdated.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+                    </p>
                   )}
                 </div>
 

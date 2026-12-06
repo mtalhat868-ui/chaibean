@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   Package,
   Plus,
@@ -21,6 +21,7 @@ import {
   uploadAdminImage,
   deleteAdminImage,
 } from "./api";
+import { useAdminCachedQuery, useAdminData } from "./adminDataHooks";
 import { exportToCsv } from "../lib/exportCsv";
 import { showToast } from "../lib/toast";
 import { handleImageFallback, getFallbackImage } from "../lib/imagePlaceholders";
@@ -47,11 +48,30 @@ const CURATED_SAMPLE_IMAGES = [
   { name: "Samosa Plate", url: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80" },
 ];
 
+const PRODUCT_IMAGE_FALLBACKS = Object.fromEntries(
+  CURATED_SAMPLE_IMAGES.map((item) => [item.name.toLowerCase(), item.url])
+);
+
+function getDisplayProductImage(prod) {
+  if (prod?.image && typeof prod.image === "string" && prod.image.trim()) {
+    return resolveMediaUrl(prod.image);
+  }
+  const byName = PRODUCT_IMAGE_FALLBACKS[(prod?.name || "").toLowerCase().trim()];
+  if (byName) return byName;
+  return getFallbackImage(`${prod?.name || ""} ${prod?.category || ""}`);
+}
+
 export default function ProductsPage() {
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState("");
+  const dataCtx = useAdminData();
+  const {
+    data: productsData,
+    loading,
+    refreshing,
+    error,
+    refetch,
+  } = useAdminCachedQuery("products:all", getProducts);
+
+  const products = productsData?.items || [];
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("All");
 
@@ -72,39 +92,8 @@ export default function ProductsPage() {
   const [deletingId, setDeletingId] = useState(null);
 
   function loadProducts() {
-    setRefreshing(true);
-    getProducts()
-      .then((res) => {
-        setProducts(res.items || []);
-        setError("");
-      })
-      .catch((err) => {
-        setError(err.message || "Failed to load products.");
-      })
-      .finally(() => {
-        setLoading(false);
-        setRefreshing(false);
-      });
+    refetch({ silent: true }).catch(() => {});
   }
-
-  useEffect(() => {
-    let active = true;
-    getProducts()
-      .then((res) => {
-        if (!active) return;
-        setProducts(res.items || []);
-        setError("");
-        setLoading(false);
-      })
-      .catch((err) => {
-        if (!active) return;
-        setError(err.message || "Failed to load products.");
-        setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   function openAddModal() {
     setEditingProduct(null);
@@ -131,14 +120,14 @@ export default function ProductsPage() {
   }
 
   async function handleToggleAvailability(prod) {
-    const nextState = !prod.isAvailable;
+    const currentAvailable = prod.isAvailable !== false;
+    const nextState = !currentAvailable;
     try {
       await toggleProductAvailability(prod._id, nextState);
-      setProducts((prev) =>
-        prev.map((p) => (p._id === prod._id ? { ...p, isAvailable: nextState } : p))
-      );
+      dataCtx?.invalidateCache("products");
+      loadProducts();
       showToast(
-        `"${prod.name}" marked as ${nextState ? "available" : "unavailable"}.`,
+        `"${prod.name}" marked as ${nextState ? "available" : "sold out"}.`,
         "success"
       );
     } catch (err) {
@@ -180,7 +169,7 @@ export default function ProductsPage() {
       category: formCategory,
       price: priceNum,
       description: formDescription.trim(),
-      image: trimmedImg || getFallbackImage(formCategory),
+      image: trimmedImg || "",
       isAvailable: formAvailable,
     };
 
@@ -192,6 +181,7 @@ export default function ProductsPage() {
         await updateProduct(editingProduct._id, payload);
         showToast(`Updated product "${payload.name}".`, "success");
       }
+      dataCtx?.invalidateCache("products");
       setModalMode(null);
       loadProducts();
     } catch (err) {
@@ -205,6 +195,7 @@ export default function ProductsPage() {
     try {
       await deleteProduct(id);
       showToast("Product deleted successfully.", "success");
+      dataCtx?.invalidateCache("products");
       setDeletingId(null);
       loadProducts();
     } catch (err) {
@@ -387,7 +378,9 @@ export default function ProductsPage() {
         </div>
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filteredProducts.map((prod) => (
+          {filteredProducts.map((prod) => {
+            const isAvailable = prod.isAvailable !== false;
+            return (
             <div
               key={prod._id}
               className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 backdrop-blur-xl shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
@@ -396,7 +389,7 @@ export default function ProductsPage() {
                 {/* Product Image Container */}
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-black/10">
                   <img
-                    src={resolveMediaUrl(prod.image)}
+                    src={getDisplayProductImage(prod)}
                     alt={prod.name}
                     loading="lazy"
                     referrerPolicy="no-referrer"
@@ -415,13 +408,13 @@ export default function ProductsPage() {
                       type="button"
                       onClick={() => handleToggleAvailability(prod)}
                       className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold backdrop-blur-md transition shadow-md border outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a] ${
-                        prod.isAvailable
+                        isAvailable
                           ? "bg-emerald-600/90 text-white border-emerald-400/30 hover:bg-emerald-600"
                           : "bg-red-600/90 text-white border-red-400/30 hover:bg-red-600"
                       }`}
                       title="Click to toggle availability"
                     >
-                      {prod.isAvailable ? (
+                      {isAvailable ? (
                         <>
                           <CheckCircle className="h-3 w-3" />
                           <span>Available</span>
@@ -482,7 +475,8 @@ export default function ProductsPage() {
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -573,15 +567,15 @@ export default function ProductsPage() {
               <p className="text-xs font-semibold text-stone-600 dark:text-[#ede8df]/65 mb-1.5">
                 Or select from verified ChaiBean café images:
               </p>
-              <div className="flex gap-2 overflow-x-auto pb-2">
+              <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
                 {CURATED_SAMPLE_IMAGES.map((img) => (
                   <button
                     key={img.name}
                     type="button"
                     aria-label={`Select ${img.name} image`}
                     onClick={() => setFormImage(img.url)}
-                    className={`relative h-12 w-12 shrink-0 rounded-xl overflow-hidden border-2 transition outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a] ${
-                      formImage === img.url ? "border-amber-700 dark:border-[#c4956a] scale-105" : "border-transparent opacity-70 hover:opacity-100"
+                    className={`relative aspect-square w-full rounded-xl overflow-hidden border-2 transition outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a] ${
+                      formImage === img.url ? "border-amber-700 dark:border-[#c4956a] ring-2 ring-amber-600/30" : "border-transparent opacity-75 hover:opacity-100"
                     }`}
                   >
                     <img

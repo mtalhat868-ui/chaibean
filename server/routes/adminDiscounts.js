@@ -4,6 +4,7 @@ const { cleanIp } = require("../middleware/requireAdmin");
 const {
   listDiscounts,
   createDiscount,
+  updateDiscount,
   revokeDiscount,
 } = require("../services/cafeData");
 
@@ -60,6 +61,29 @@ router.post("/", async (req, res) => {
     res.status(201).json(discount);
   } catch (err) {
     res.status(err.status || 400).json({ message: err.message || "Could not apply discount." });
+  }
+});
+
+// Update or toggle a discount
+router.patch("/:id", async (req, res) => {
+  try {
+    const updated = await updateDiscount(req.params.id, req.body || {});
+    recordEvent({
+      type: "DISCOUNT_UPDATED",
+      category: "discount",
+      severity: "info",
+      message: `Updated discount on "${updated.productName}" (${updated.discountPercentage}%, status: ${updated.status})`,
+      ip: cleanIp(req),
+      details: {
+        discountId: req.params.id,
+        productName: updated.productName,
+        discountPercentage: updated.discountPercentage,
+        status: updated.status,
+      },
+    });
+    res.json(updated);
+  } catch (err) {
+    res.status(err.status || 400).json({ message: err.message || "Could not update discount." });
   }
 });
 

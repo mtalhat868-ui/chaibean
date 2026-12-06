@@ -1,4 +1,3 @@
-import { lazy, Suspense } from "react";
 import { createBrowserRouter, RouterProvider, Navigate } from "react-router-dom";
 
 import Layout from "./components/Layout";
@@ -10,35 +9,20 @@ import Track from "./pages/Track";
 import Report from "./pages/Report";
 import NotFound from "./pages/NotFound";
 
-// Code splitting: Lazy-load administrative suites
-
-const AdminShell = lazy(() => import("./admin/AdminShell"));
-const LoginPage = lazy(() => import("./admin/LoginPage"));
-const DashboardPage = lazy(() => import("./admin/DashboardPage"));
-const SalesPage = lazy(() => import("./admin/SalesPage"));
-const ProductsPage = lazy(() => import("./admin/ProductsPage"));
-const CustomersPage = lazy(() => import("./admin/CustomersPage"));
-const OrdersPage = lazy(() => import("./admin/OrdersPage"));
-const BookingsPage = lazy(() => import("./admin/BookingsPage"));
-const TakeawayPage = lazy(() => import("./admin/TakeawayPage"));
-const ReportsPage = lazy(() => import("./admin/ReportsPage"));
-const ReturnsPage = lazy(() => import("./admin/ReturnsPage"));
-const DiscountsPage = lazy(() => import("./admin/DiscountsPage"));
-const LogsPage = lazy(() => import("./admin/LogsPage"));
-const SecuritySettingsPage = lazy(() => import("./admin/SecuritySettingsPage"));
-
-function PageLoader() {
-  return (
-    <div className="flex min-h-[60vh] w-full items-center justify-center p-8">
-      <div className="flex flex-col items-center gap-3">
-        <div className="h-9 w-9 animate-spin rounded-full border-3 border-amber-800/20 border-t-amber-800 dark:border-[#C8956A]/20 dark:border-t-[#C8956A]" />
-        <span className="text-xs font-semibold tracking-wider text-stone-500 uppercase dark:text-stone-400">
-          Brewing Interface...
-        </span>
-      </div>
-    </div>
-  );
-}
+import AdminShell from "./admin/AdminShell";
+import LoginPage from "./admin/LoginPage";
+import DashboardPage from "./admin/DashboardPage";
+import SalesPage from "./admin/SalesPage";
+import ProductsPage from "./admin/ProductsPage";
+import CustomersPage from "./admin/CustomersPage";
+import OrdersPage from "./admin/OrdersPage";
+import BookingsPage from "./admin/BookingsPage";
+import TakeawayPage from "./admin/TakeawayPage";
+import ReportsPage from "./admin/ReportsPage";
+import ReturnsPage from "./admin/ReturnsPage";
+import DiscountsPage from "./admin/DiscountsPage";
+import LogsPage from "./admin/LogsPage";
+import SecuritySettingsPage from "./admin/SecuritySettingsPage";
 
 const router = createBrowserRouter([
   {
@@ -56,19 +40,11 @@ const router = createBrowserRouter([
   },
   {
     path: "/admin/login",
-    element: (
-      <Suspense fallback={<PageLoader />}>
-        <LoginPage />
-      </Suspense>
-    ),
+    element: <LoginPage />,
   },
   {
     path: "/admin",
-    element: (
-      <Suspense fallback={<PageLoader />}>
-        <AdminShell />
-      </Suspense>
-    ),
+    element: <AdminShell />,
     children: [
       { index: true, element: <DashboardPage /> },
       { path: "sales", element: <SalesPage /> },
@@ -88,11 +64,7 @@ const router = createBrowserRouter([
   },
   {
     path: "*",
-    element: (
-      <Suspense fallback={<PageLoader />}>
-        <NotFound />
-      </Suspense>
-    ),
+    element: <NotFound />,
   },
 ]);
 

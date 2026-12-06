@@ -85,9 +85,9 @@ export function Modal({ isOpen, onClose, title, description, children, maxWidth 
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className={`relative w-full ${maxWidth} max-h-[85vh] overflow-y-auto rounded-3xl border border-amber-900/15 bg-white p-4 sm:p-8 shadow-2xl transition-all outline-none dark:border-white/10 dark:bg-[#16100b]`}
+        className={`relative flex flex-col w-full ${maxWidth} max-h-[88vh] overflow-hidden rounded-3xl border border-amber-900/15 bg-white shadow-2xl transition-all outline-none dark:border-white/10 dark:bg-[#16100b]`}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-amber-900/10 pb-4 dark:border-white/10">
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-amber-900/10 px-5 pt-5 pb-4 sm:px-7 sm:pt-6 dark:border-white/10">
           <div>
             <h2
               id={titleId}
@@ -109,7 +109,7 @@ export function Modal({ isOpen, onClose, title, description, children, maxWidth 
           </button>
         </div>
 
-        <div className="mt-5">{children}</div>
+        <div className="overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">{children}</div>
       </div>
     </div>
   );

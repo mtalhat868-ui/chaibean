@@ -159,10 +159,77 @@ async function revokeDiscount(id, onInvalidateCache = null) {
   return discount.toObject();
 }
 
+async function updateDiscount(id, patch = {}, onInvalidateCache = null) {
+  checkDatabase();
+
+  if (!mongoose.isValidObjectId(id)) {
+    throw fail(400, "Invalid discount ID format.");
+  }
+
+  const discount = await Discount.findById(id);
+  if (!discount) {
+    throw fail(404, "Discount promotion not found.");
+  }
+
+  if (patch.discountPercentage !== undefined) {
+    const pct = Number(patch.discountPercentage);
+    if (isNaN(pct) || pct < 1 || pct > 90) {
+      throw fail(400, "Discount percentage must be between 1% and 90%.");
+    }
+    discount.discountPercentage = Math.round(pct);
+    discount.discountedPrice = Math.round(discount.originalPrice * (1 - discount.discountPercentage / 100));
+  }
+
+  if (patch.startDate !== undefined) {
+    const startDt = new Date(patch.startDate);
+    if (isNaN(startDt.getTime())) throw fail(400, "Invalid start date.");
+    discount.startDate = startDt;
+  }
+
+  if (patch.endDate !== undefined) {
+    const endDt = new Date(patch.endDate);
+    if (isNaN(endDt.getTime())) throw fail(400, "Invalid expiry date.");
+    discount.endDate = endDt;
+  }
+
+  if (discount.endDate <= discount.startDate) {
+    throw fail(400, "Expiry date must be strictly after start date.");
+  }
+
+  if (typeof patch.note === "string") {
+    discount.note = patch.note.trim().slice(0, 300);
+  }
+  if (typeof patch.image === "string") {
+    discount.image = patch.image.trim().slice(0, 600);
+  }
+  if (patch.status === "active" || patch.status === "revoked") {
+    discount.status = patch.status;
+  }
+
+  await discount.save();
+
+  const now = new Date();
+  const isCurrentlyActive = discount.status === "active" && discount.startDate <= now && now < discount.endDate;
+  await MenuItem.findByIdAndUpdate(discount.menuItemId, {
+    discountPercentage: isCurrentlyActive ? discount.discountPercentage : 0,
+    discountedPrice: isCurrentlyActive ? discount.discountedPrice : null,
+    discountExpiresAt: isCurrentlyActive ? discount.endDate : null,
+  });
+
+  if (typeof onInvalidateCache === "function") {
+    onInvalidateCache();
+  }
+
+  const result = discount.toObject();
+  result.status = computeDiscountStatus(result, now);
+  return result;
+}
+
 module.exports = {
   computeDiscountStatus,
   getEffectiveDiscountsMap,
   listDiscounts,
   createDiscount,
+  updateDiscount,
   revokeDiscount,
 };
