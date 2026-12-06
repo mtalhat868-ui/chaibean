@@ -51,6 +51,8 @@ const GLACE_DRINKS = [
     title: "Iced Latte & Double Espresso",
     watermark: "Iced Latte · Espresso",
     desc: "Two shots of house espresso poured over fresh cold milk and clear ice, silky, balanced and gently sweet.",
+    descLine1: "Two shots of house espresso poured over fresh cold milk",
+    descLine2: "and clear ice, silky, balanced and gently sweet.",
     subTitle: "Slow Brewed, Served Cold",
     subDesc: "Small-batch ingredients over crystal-clear ice. Refreshing, smooth and handcrafted to order.",
     defaultPrice: 550,
@@ -65,6 +67,8 @@ const GLACE_DRINKS = [
     title: "Dark Mocha & Iced Cocoa",
     watermark: "Dark Mocha · Cacao",
     desc: "Rich single-origin espresso blended with melted Belgian dark chocolate, cold whole milk and crushed ice.",
+    descLine1: "Rich single-origin espresso blended with melted Belgian dark",
+    descLine2: "chocolate, cold whole milk and crushed ice.",
     subTitle: "Double Pulled, Velvety Rich",
     subDesc: "Bittersweet dark cacao layered with micro-textured cream and freshly roasted coffee dust.",
     defaultPrice: 480,
@@ -79,6 +83,8 @@ const GLACE_DRINKS = [
     title: "Gulabi Noon Chai & Almonds",
     watermark: "Kashmiri · Noon Chai",
     desc: "Authentic slow-aerated Himalayan pink tea churned with sweet cream, sea salt, and roasted almond slivers.",
+    descLine1: "Authentic slow-aerated Himalayan pink tea churned with sweet",
+    descLine2: "cream, sea salt, and roasted almond slivers.",
     subTitle: "Mountain Heritage, Handcrafted",
     subDesc: "Slowly brewed from high-altitude tea gardens, served velvety smooth with crushed pistachios.",
     defaultPrice: 350,
@@ -93,6 +99,8 @@ const GLACE_DRINKS = [
     title: "Royal Kadak Doodh Patti",
     watermark: "Kadak Chai · Assam",
     desc: "Whole Assam CTC tea leaves boiled in fresh buffalo milk with cracked green cardamom and wild saffron threads.",
+    descLine1: "Whole Assam CTC tea leaves boiled in fresh buffalo milk with",
+    descLine2: "cracked green cardamom and wild saffron threads.",
     subTitle: "Simmered Slow, Full Flavored",
     subDesc: "Poured from height for rich natural froth. The quintessential warmth of home.",
     defaultPrice: 200,
@@ -445,12 +453,13 @@ export default function Home() {
                   {activeDrink.title}
                 </h1>
 
-                <p className="mx-auto mt-5 max-w-md text-sm leading-relaxed text-ink-muted sm:text-base xl:mx-0 dark:text-ink-muted">
-                  {activeDrink.desc}
+                <p className="mx-auto mt-3 max-w-md text-center text-sm leading-relaxed text-ink-muted sm:text-[15px] xl:mx-0 dark:text-ink-muted">
+                  <span className="block">{activeDrink.descLine1}</span>
+                  <span className="mt-0.5 block">{activeDrink.descLine2}</span>
                 </p>
 
                 {/* Price tag synchronized with MongoDB */}
-                <div className="mt-5 flex items-center justify-center gap-2.5 xl:justify-start">
+                <div className="mt-4 flex items-center justify-center gap-2.5 xl:justify-start">
                   <span className="text-xs font-bold uppercase tracking-wider text-ink-muted dark:text-ink-muted">
                     Live Price:
                   </span>
