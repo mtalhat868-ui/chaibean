@@ -95,7 +95,10 @@ export default function About() {
           <img
             src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1600&q=80"
             alt="Sunlit cafe interior with wooden tables and warm light"
+            width={1600}
+            height={900}
             loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             onError={(e) => handleImageFallback(e, "sanctuary interior")}
             className="h-[340px] w-full rounded-2xl object-cover sm:h-[440px]"
@@ -113,7 +116,10 @@ export default function About() {
           <img
             src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=1000&q=80"
             alt="Close view of a coffee grinder and beans on the bar"
+            width={1000}
+            height={1200}
             loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             onError={(e) => handleImageFallback(e, "coffee beans roast")}
             className="h-[340px] w-[88%] rounded-2xl object-cover sm:h-[480px] lg:h-[520px]"
@@ -121,7 +127,10 @@ export default function About() {
           <img
             src="https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=700&q=80"
             alt="Espresso pouring into a demitasse"
+            width={320}
+            height={384}
             loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             onError={(e) => handleImageFallback(e, "espresso pour")}
             className="absolute bottom-4 right-0 h-32 w-28 rounded-2xl border-4 border-base object-cover shadow-xl sm:bottom-6 sm:h-48 sm:w-40"
@@ -187,7 +196,10 @@ export default function About() {
                 <img
                   src={chapter.image}
                   alt={chapter.alt}
+                  width={900}
+                  height={600}
                   loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   onError={(e) => handleImageFallback(e, `${chapter.title} ${chapter.alt}`)}
                   className="h-56 w-full object-cover transition duration-700 group-hover:scale-[1.04] sm:h-64"
@@ -218,7 +230,10 @@ export default function About() {
               <img
                 src={frame.src}
                 alt={frame.alt}
+                width={800}
+                height={600}
                 loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 onError={(e) => handleImageFallback(e, `${frame.label} ${frame.alt}`)}
                 className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
@@ -239,7 +254,10 @@ export default function About() {
           <img
             src="https://images.unsplash.com/photo-1453614512568-c4024d13c247?auto=format&fit=crop&w=1200&q=80"
             alt="Evening cafe with warm lamps and occupied tables"
+            width={1200}
+            height={800}
             loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             onError={(e) => handleImageFallback(e, "evening cafe sanctuary")}
             className="h-64 w-full object-cover md:col-span-2 md:h-full"

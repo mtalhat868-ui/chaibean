@@ -137,6 +137,9 @@ export default function Navbar({ dark, toggleDark }) {
               <img
                 src={LOGO_SRC}
                 alt="ChaiBean Emblem"
+                width={44}
+                height={44}
+                decoding="async"
                 onError={() => setLogoFailed(true)}
                 className="h-full w-full object-contain p-1"
               />

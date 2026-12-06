@@ -19,6 +19,23 @@ export function apiFetch(path, options = {}) {
 }
 
 /**
+ * Injects Cloudinary responsive transforms (f_auto,q_auto,w_800) when serving
+ * Cloudinary-hosted images, without altering non-Cloudinary URLs.
+ */
+export function optimizeCloudinaryUrl(url = "", width = 800) {
+  if (typeof url !== "string") return "";
+  const marker = "/image/upload/";
+  if (!url.includes("res.cloudinary.com") || !url.includes(marker)) {
+    return url;
+  }
+  const [prefix, rest] = url.split(marker);
+  if (!rest || rest.startsWith("f_auto")) {
+    return url;
+  }
+  return `${prefix}${marker}f_auto,q_auto,w_${width}/${rest}`;
+}
+
+/**
  * Resolves uploaded or static media URLs safely for both dev and production.
  * Never rewrites to localhost in production.
  */
@@ -29,7 +46,12 @@ export function resolveMediaUrl(url = "") {
 
   if (
     trimmed.startsWith("https://") ||
-    trimmed.startsWith("http://") ||
+    trimmed.startsWith("http://")
+  ) {
+    return optimizeCloudinaryUrl(trimmed);
+  }
+
+  if (
     trimmed.startsWith("data:") ||
     trimmed.startsWith("blob:")
   ) {

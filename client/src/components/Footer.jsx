@@ -33,6 +33,10 @@ export default function Footer() {
                   <img
                     src={LOGO_SRC}
                     alt="ChaiBean"
+                    width={44}
+                    height={44}
+                    loading="lazy"
+                    decoding="async"
                     onError={() => setLogoFailed(true)}
                     className="h-full w-full object-cover"
                   />

@@ -653,7 +653,10 @@ export default function Booking() {
         <img
           src={`${import.meta.env.BASE_URL}booking-bg.jpg`}
           alt="ChaiBean Artisan Café Table Sanctuary"
+          width={1600}
+          height={900}
           loading="lazy"
+          decoding="async"
           onError={(e) => handleImageFallback(e, "sanctuary")}
           className="h-full w-full scale-105 object-cover object-center brightness-92 contrast-102 transition-all duration-500 dark:brightness-70 dark:contrast-105 dark:saturate-85"
         />
@@ -1300,7 +1303,10 @@ export default function Booking() {
                       <img
                         src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=900&q=80"
                         alt="A sunlit corner table at ChaiBean Cafe"
+                        width={900}
+                        height={500}
                         loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         onError={() => setPhotoFailed(true)}
                         className="absolute inset-0 h-full w-full object-cover"

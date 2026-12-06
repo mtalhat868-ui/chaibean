@@ -77,7 +77,10 @@ export default function MenuCard({ item, index = 0, onOrder }) {
         <img
           src={imageUrl}
           alt={item.name}
+          width={800}
+          height={500}
           loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           onError={(e) => handleImageFallback(e, `${item?.name || ""} ${item?.category || ""}`)}
           className={`h-full w-full object-cover transition-transform duration-700 ${

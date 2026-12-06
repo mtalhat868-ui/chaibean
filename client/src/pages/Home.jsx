@@ -630,7 +630,10 @@ export default function Home() {
                   <img
                     src={item.image}
                     alt={item.name}
+                    width={800}
+                    height={500}
                     loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     onError={(e) => handleImageFallback(e, `${item.name} ${item.category}`)}
                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.08]"
@@ -1159,9 +1162,10 @@ export default function Home() {
                 <img
                   src={selectedItem.image}
                   alt={selectedItem.name}
-                  width="480"
-                  height="270"
+                  width={480}
+                  height={270}
                   loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   onError={(e) => handleImageFallback(e, `${selectedItem.name} ${selectedItem.category}`)}
                   className="h-full w-full object-cover"
