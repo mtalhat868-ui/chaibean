@@ -1,13 +1,9 @@
-// =================================================================================================
-// [COMMIT] feat(menu-card): Luxury Modern Menu Card with Product Photography, Availability & Discount Sync
-// RATIONALE: Reflects live backend availability status (Sold Out badge) and active discounts with strikethrough price.
-// =================================================================================================
-
 import { motion } from "motion/react";
 import { Coffee, Leaf, UtensilsCrossed, Percent, ShoppingBag } from "lucide-react";
 import { Link } from "react-router-dom";
 import { handleImageFallback, getFallbackImage } from "../lib/imagePlaceholders";
 import { resolveMediaUrl } from "../lib/mediaUrl";
+import { addToCart } from "../lib/cartStorage";
 import { showToast } from "../lib/toast";
 
 // Reliable high-res product photos mapped by product name
@@ -171,17 +167,8 @@ export default function MenuCard({ item, index = 0, onOrder }) {
                     onOrder(item);
                     return;
                   }
-                  try {
-                    const key = "chaibean-takeaway-cart";
-                    const existing = JSON.parse(localStorage.getItem(key) || "{}");
-                    const id = String(item._id || item.name);
-                    existing[id] = (existing[id] || 0) + 1;
-                    localStorage.setItem(key, JSON.stringify(existing));
-                    window.dispatchEvent(new Event("chaibean-cart-updated"));
-                    showToast(`Added ${item.name} to takeaway cart`, "success");
-                  } catch {
-                    // ignore storage errors
-                  }
+                  addToCart(item._id || item.name, 1);
+                  showToast(`Added ${item.name} to takeaway cart`, "success");
                 }}
                 className="inline-flex items-center gap-1.5 rounded-full bg-linear-to-r from-amber-700 to-amber-900 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 dark:from-gold dark:to-caramel dark:text-espresso"
               >

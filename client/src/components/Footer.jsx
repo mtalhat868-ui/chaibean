@@ -1,8 +1,3 @@
-// =================================================================================================
-// [COMMIT] refactor(footer): Refined dark-theme palette — espresso bg, ivory text, copper accents
-// RATIONALE: Gold reduced to sparingly used accent only. Footer bg deepened, text uses warm ivory.
-// =================================================================================================
-
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Leaf, Heart, ArrowUpRight, Sparkles, Clock, MapPin } from "lucide-react";

@@ -50,6 +50,9 @@ function seoPlugin() {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss(), seoPlugin()],
+  test: {
+    environment: 'jsdom',
+  },
   server: {
     ...(hasLocalCerts
       ? {

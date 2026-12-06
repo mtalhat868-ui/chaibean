@@ -1,16 +1,7 @@
-// =================================================================================================
-// [COMMIT] fix(navbar): Reload always returns to the homepage hero; logo click returns to the top
-// RATIONALE: 1. The browser restored the previous URL and scroll position on refresh. Scroll
-//               restoration is now manual, and a page reload (button, Ctrl+R, F5) resets the URL
-//               to the homepage root before the router mounts, so the app opens on the Hero Section.
-//            2. Clicking the ChaiBean logo scrolls to the top (smoothly when already on the
-//               homepage) and closes the mobile menu. Routing is unchanged; the site stays an SPA.
-//            Brand emblem fallback and the dark-theme palette are unchanged.
-// =================================================================================================
-
 import { useState, useEffect, useRef } from "react";
 import { NavLink, Link, useLocation } from "react-router-dom";
 import { CAFE_CONFIG } from "../lib/cafeConfig";
+import { getCartCount } from "../lib/cartStorage";
 import { motion, AnimatePresence } from "motion/react";
 import { Menu as MenuIcon, X, Sun, Moon, Calendar, Phone, ShoppingBag } from "lucide-react";
 
@@ -22,16 +13,8 @@ const NAV_LINKS = [
   { to: "/about", label: "Our Story" },
 ];
 
-const CART_STORAGE_KEY = "chaibean-takeaway-cart";
-
 function readCartCount() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || "{}");
-    if (!raw || typeof raw !== "object") return 0;
-    return Object.values(raw).reduce((sum, qty) => sum + (Number(qty) > 0 ? Number(qty) : 0), 0);
-  } catch {
-    return 0;
-  }
+  return getCartCount();
 }
 
 const LOGO_SRC = `${import.meta.env.BASE_URL}chaibean-logo.svg`;
