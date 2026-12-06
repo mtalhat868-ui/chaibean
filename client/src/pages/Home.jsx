@@ -51,13 +51,15 @@ const GLACE_DRINKS = [
     title: "Iced Latte & Double Espresso",
     watermark: "Iced Latte · Espresso",
     desc: "Two shots of house espresso poured over fresh cold milk and clear ice, silky, balanced and gently sweet.",
-    descLine1: "Two shots of house espresso poured over fresh cold milk",
-    descLine2: "and clear ice, silky, balanced and gently sweet.",
+    descLine1: "Two shots of house espresso poured over fresh cold",
+    descLine2: "milk and clear ice, silky, balanced",
+    descLine3: "and gently sweet.",
     subTitle: "Slow Brewed, Served Cold",
     subDesc: "Small-batch ingredients over crystal-clear ice. Refreshing, smooth and handcrafted to order.",
     defaultPrice: 550,
     accentGlow: "rgba(229, 179, 88, 0.22)",
-    image: "https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=900&h=900&crop=center&q=85",
+    fitContain: true,
+    image: "https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=900&q=85",
     thumb: "https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=300&h=300&crop=center&q=80",
   },
   {
@@ -67,8 +69,9 @@ const GLACE_DRINKS = [
     title: "Dark Mocha & Iced Cocoa",
     watermark: "Dark Mocha · Cacao",
     desc: "Rich single-origin espresso blended with melted Belgian dark chocolate, cold whole milk and crushed ice.",
-    descLine1: "Rich single-origin espresso blended with melted Belgian dark",
-    descLine2: "chocolate, cold whole milk and crushed ice.",
+    descLine1: "Rich single-origin espresso blended with melted",
+    descLine2: "Belgian dark chocolate, cold milk",
+    descLine3: "and crushed ice.",
     subTitle: "Double Pulled, Velvety Rich",
     subDesc: "Bittersweet dark cacao layered with micro-textured cream and freshly roasted coffee dust.",
     defaultPrice: 480,
@@ -83,8 +86,9 @@ const GLACE_DRINKS = [
     title: "Gulabi Noon Chai & Almonds",
     watermark: "Kashmiri · Noon Chai",
     desc: "Authentic slow-aerated Himalayan pink tea churned with sweet cream, sea salt, and roasted almond slivers.",
-    descLine1: "Authentic slow-aerated Himalayan pink tea churned with sweet",
-    descLine2: "cream, sea salt, and roasted almond slivers.",
+    descLine1: "Slow-aerated Himalayan pink tea churned with",
+    descLine2: "sweet cream, sea salt and",
+    descLine3: "roasted almonds.",
     subTitle: "Mountain Heritage, Handcrafted",
     subDesc: "Slowly brewed from high-altitude tea gardens, served velvety smooth with crushed pistachios.",
     defaultPrice: 350,
@@ -99,8 +103,9 @@ const GLACE_DRINKS = [
     title: "Royal Kadak Doodh Patti",
     watermark: "Kadak Chai · Assam",
     desc: "Whole Assam CTC tea leaves boiled in fresh buffalo milk with cracked green cardamom and wild saffron threads.",
-    descLine1: "Whole Assam CTC tea leaves boiled in fresh buffalo milk with",
-    descLine2: "cracked green cardamom and wild saffron threads.",
+    descLine1: "Whole Assam CTC tea boiled in fresh buffalo",
+    descLine2: "milk with green cardamom",
+    descLine3: "and saffron.",
     subTitle: "Simmered Slow, Full Flavored",
     subDesc: "Poured from height for rich natural froth. The quintessential warmth of home.",
     defaultPrice: 200,
@@ -453,9 +458,10 @@ export default function Home() {
                   {activeDrink.title}
                 </h1>
 
-                <p className="mx-auto mt-3 max-w-md text-center text-sm leading-relaxed text-ink-muted sm:text-[15px] xl:mx-0 dark:text-ink-muted">
+                <p className="mx-auto mt-3 max-w-md text-center text-[13px] leading-relaxed text-ink-muted sm:text-[13.5px] xl:mx-0 dark:text-ink-muted">
                   <span className="block">{activeDrink.descLine1}</span>
                   <span className="mt-0.5 block">{activeDrink.descLine2}</span>
+                  <span className="mt-0.5 block">{activeDrink.descLine3}</span>
                 </p>
 
                 {/* Price tag synchronized with MongoDB */}
@@ -509,7 +515,17 @@ export default function Home() {
                   className="pointer-events-none absolute inset-0 z-[1] m-auto h-60 w-60 rounded-full opacity-75 blur-3xl"
                 />
 
-                {/* Product image: fills the square edge-to-edge */}
+                {activeDrink.fitContain && (
+                  <img
+                    src={activeDrink.image}
+                    alt=""
+                    aria-hidden="true"
+                    referrerPolicy="no-referrer"
+                    className="pointer-events-none absolute inset-0 z-[1] h-full w-full scale-110 object-cover opacity-55 blur-xl"
+                  />
+                )}
+
+                {/* Product image: fills the square edge-to-edge (or full glass for tall portrait shots) */}
                 <img
                   src={activeDrink.image}
                   alt={activeDrink.title}
@@ -519,7 +535,11 @@ export default function Home() {
                   decoding="async"
                   referrerPolicy="no-referrer"
                   onError={(e) => handleImageFallback(e, `${activeDrink.title} ${activeDrink.category}`)}
-                  className="absolute inset-0 z-[2] h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-110"
+                  className={`absolute inset-0 z-[2] h-full w-full object-center transition-transform duration-500 ${
+                    activeDrink.fitContain
+                      ? "object-contain p-2 group-hover:scale-105"
+                      : "object-cover group-hover:scale-110"
+                  }`}
                 />
 
                 {/* Hover overlay */}
