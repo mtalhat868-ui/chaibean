@@ -3,14 +3,14 @@ import { createBrowserRouter, RouterProvider, Navigate } from "react-router-dom"
 
 import Layout from "./components/Layout";
 import Home from "./pages/Home";
+import Menu from "./pages/Menu";
+import Booking from "./pages/Booking";
+import About from "./pages/About";
+import Track from "./pages/Track";
+import Report from "./pages/Report";
+import NotFound from "./pages/NotFound";
 
-// Code splitting: Lazy-load secondary public pages and administrative suites
-const Menu = lazy(() => import("./pages/Menu"));
-const Booking = lazy(() => import("./pages/Booking"));
-const About = lazy(() => import("./pages/About"));
-const Track = lazy(() => import("./pages/Track"));
-const Report = lazy(() => import("./pages/Report"));
-const NotFound = lazy(() => import("./pages/NotFound"));
+// Code splitting: Lazy-load administrative suites
 
 const AdminShell = lazy(() => import("./admin/AdminShell"));
 const LoginPage = lazy(() => import("./admin/LoginPage"));
@@ -46,54 +46,12 @@ const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { index: true, element: <Home /> },
-      {
-        path: "menu",
-        element: (
-          <Suspense fallback={<PageLoader />}>
-            <Menu />
-          </Suspense>
-        ),
-      },
-      {
-        path: "booking",
-        element: (
-          <Suspense fallback={<PageLoader />}>
-            <Booking />
-          </Suspense>
-        ),
-      },
-      {
-        path: "about",
-        element: (
-          <Suspense fallback={<PageLoader />}>
-            <About />
-          </Suspense>
-        ),
-      },
-      {
-        path: "track",
-        element: (
-          <Suspense fallback={<PageLoader />}>
-            <Track />
-          </Suspense>
-        ),
-      },
-      {
-        path: "report",
-        element: (
-          <Suspense fallback={<PageLoader />}>
-            <Report />
-          </Suspense>
-        ),
-      },
-      {
-        path: "*",
-        element: (
-          <Suspense fallback={<PageLoader />}>
-            <NotFound />
-          </Suspense>
-        ),
-      },
+      { path: "menu", element: <Menu /> },
+      { path: "booking", element: <Booking /> },
+      { path: "about", element: <About /> },
+      { path: "track", element: <Track /> },
+      { path: "report", element: <Report /> },
+      { path: "*", element: <NotFound /> },
     ],
   },
   {
