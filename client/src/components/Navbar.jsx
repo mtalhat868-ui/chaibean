@@ -1,21 +1,15 @@
 import { useState, useEffect, useRef } from "react";
 import { NavLink, Link, useLocation } from "react-router-dom";
 import { CAFE_CONFIG } from "../lib/cafeConfig";
-import { getCartCount } from "../lib/cartStorage";
 import { motion, AnimatePresence } from "motion/react";
-import { Menu as MenuIcon, X, Sun, Moon, Calendar, Phone, ShoppingBag } from "lucide-react";
+import { Menu as MenuIcon, X, Sun, Moon, Calendar, Phone } from "lucide-react";
 
 const NAV_LINKS = [
   { to: "/", label: "Home" },
   { to: "/menu", label: "Menu" },
-  { to: "/booking?tab=takeaway", label: "Order" },
   { to: "/booking", label: "Booking" },
   { to: "/about", label: "Our Story" },
 ];
-
-function readCartCount() {
-  return getCartCount();
-}
 
 const LOGO_SRC = `${import.meta.env.BASE_URL}chaibean-logo.svg`;
 
@@ -60,7 +54,6 @@ export default function Navbar({ dark, toggleDark }) {
   const [openRoute, setOpenRoute] = useState(null);
   const [scrolled, setScrolled] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
-  const [cartCount, setCartCount] = useState(readCartCount);
   const location = useLocation();
   const currentRoute = `${location.pathname}${location.search}`;
   const open = openRoute === currentRoute;
@@ -106,16 +99,6 @@ export default function Navbar({ dark, toggleDark }) {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [open]);
-
-  useEffect(() => {
-    const syncCart = () => setCartCount(readCartCount());
-    window.addEventListener("storage", syncCart);
-    window.addEventListener("chaibean-cart-updated", syncCart);
-    return () => {
-      window.removeEventListener("storage", syncCart);
-      window.removeEventListener("chaibean-cart-updated", syncCart);
-    };
-  }, []);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
@@ -191,15 +174,9 @@ export default function Navbar({ dark, toggleDark }) {
         {/* Desktop Nav Links */}
         <div className="hidden items-center gap-1 md:flex">
           {NAV_LINKS.map((link) => {
-            const isOrderLink = link.to === "/booking?tab=takeaway";
-            const isBookingTab = location.pathname === "/booking" && new URLSearchParams(location.search).get("tab") === "takeaway";
             const isActive =
               link.to === "/"
                 ? location.pathname === "/"
-                : isOrderLink
-                ? isBookingTab
-                : link.to === "/booking"
-                ? location.pathname === "/booking" && !isBookingTab
                 : location.pathname.startsWith(link.to);
 
             return (
@@ -228,20 +205,6 @@ export default function Navbar({ dark, toggleDark }) {
 
         {/* Right Actions */}
         <div className="flex items-center gap-2 sm:gap-3">
-          {/* Takeaway Cart Link */}
-          <Link
-            to="/booking?tab=takeaway"
-            aria-label={`Takeaway cart (${cartCount} items)`}
-            className="relative flex h-9 w-9 items-center justify-center rounded-full border border-border-soft bg-card-elevated text-ink transition-all hover:scale-105 hover:border-brand/40 sm:h-10 sm:w-10 dark:bg-card dark:text-ink-muted dark:hover:text-ink"
-          >
-            <ShoppingBag className="h-4 w-4 sm:h-5 sm:w-5" />
-            {cartCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-xs font-bold text-white dark:text-espresso-deep">
-                {cartCount}
-              </span>
-            )}
-          </Link>
-
           {/* Book Table CTA */}
           <Link
             to="/booking"
