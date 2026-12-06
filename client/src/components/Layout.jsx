@@ -2,9 +2,11 @@
 // Page shell: Navbar on top, page content in the middle, Footer at the bottom.
 // Also owns the dark / light theme choice.
 import { useState, useEffect } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { Outlet, useLocation, Link } from "react-router-dom";
+import { ShoppingBag, Calendar, Phone } from "lucide-react";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
+import { CAFE_CONFIG } from "../lib/cafeConfig";
 
 const THEME_KEY = "theme";
 
@@ -52,12 +54,40 @@ export default function Layout() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-base text-ink">
+    <div className="flex min-h-screen flex-col bg-base text-ink pb-16 md:pb-0">
       <Navbar dark={dark} toggleDark={toggleDark} />
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         <Outlet />
       </main>
       <Footer />
+
+      {/* Mobile Sticky Bottom Action Bar */}
+      <nav
+        aria-label="Quick actions"
+        className="fixed bottom-0 inset-x-0 z-40 flex items-center justify-around border-t border-border-soft bg-white/95 px-2 py-2 backdrop-blur-lg md:hidden dark:bg-card/95"
+      >
+        <Link
+          to="/booking?tab=takeaway"
+          className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full bg-linear-to-r from-amber-700 to-amber-900 mx-1 px-3 text-xs font-bold text-white shadow-sm dark:from-gold dark:to-caramel dark:text-espresso"
+        >
+          <ShoppingBag className="h-4 w-4" />
+          <span>Order</span>
+        </Link>
+        <Link
+          to="/booking"
+          className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full border border-border-soft bg-card-elevated mx-1 px-3 text-xs font-bold text-ink"
+        >
+          <Calendar className="h-4 w-4 text-brand" />
+          <span>Book</span>
+        </Link>
+        <a
+          href={`tel:${CAFE_CONFIG.phone.replace(/\s+/g, "")}`}
+          className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full border border-border-soft bg-card mx-1 px-3 text-xs font-bold text-ink"
+        >
+          <Phone className="h-4 w-4 text-brand" />
+          <span>Call</span>
+        </a>
+      </nav>
     </div>
   );
 }

@@ -13,23 +13,17 @@
 // =================================================================================================
 
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { apiFetch } from "../lib/mediaUrl";
 import { CAFE_CONFIG } from "../lib/cafeConfig";
 import { usePageMeta } from "../lib/usePageMeta";
-import { motion, AnimatePresence } from "motion/react";
-import AOS from "aos";
-import "aos/dist/aos.css";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 
 import {
   Coffee,
   Leaf,
   Clock,
   MapPin,
-  CheckCircle2,
-  User,
-  Phone,
-  ShieldCheck,
   Star,
   Info,
   X,
@@ -37,16 +31,13 @@ import {
   UtensilsCrossed,
   ArrowRight,
   Wifi,
-  BookmarkCheck,
+  CheckCircle2,
+  ShieldCheck,
   Flame,
   Gauge,
   Quote,
 } from "lucide-react";
 
-import TimePicker from "../components/TimePicker";
-import DatePicker from "../components/DatePicker";
-import Select from "../components/ui/Select";
-import { sanitizeBooking, validateBooking } from "../lib/bookingValidation";
 import { handleImageFallback, getFallbackImage } from "../lib/imagePlaceholders";
 
 // -------------------------------------------------------------------------------------------------
@@ -280,31 +271,24 @@ export default function Home() {
     title: "ChaiBean — Artisan Café & Roastery Sanctuary",
     description: "Experience authentic slow-simmered chais, single-origin espresso rituals, and intimate table reservations at ChaiBean.",
   });
+  const navigate = useNavigate();
+  const prefersReducedMotion = useReducedMotion();
   const [activeDrinkIndex, setActiveDrinkIndex] = useState(0);
   const [menuItems, setMenuItems] = useState(FALLBACK_SPECIALTIES);
   const [activeCategory, setActiveCategory] = useState("All");
   const [selectedItem, setSelectedItem] = useState(null);
 
-  // Reservation form state
-  const [form, setForm] = useState({
-    name: "",
-    phone: "",
-    date: "",
-    time: "19:00",
-    guests: 2,
-    note: "",
-    _gotcha: "",
-  });
-  const [errors, setErrors] = useState({});
-  const [bookingStatus, setBookingStatus] = useState("idle");
-  const [bookingFeedback, setBookingFeedback] = useState(null);
-  const [submitError, setSubmitError] = useState("");
-
   const activeDrink = GLACE_DRINKS[activeDrinkIndex];
 
-  useEffect(() => {
-    AOS.init({ duration: 750, easing: "ease-out-cubic", once: true, offset: 40 });
-  }, []);
+  const reveal = (delay = 0) =>
+    prefersReducedMotion
+      ? {}
+      : {
+          initial: { opacity: 0, y: 18 },
+          whileInView: { opacity: 1, y: 0 },
+          viewport: { once: true, amount: 0.15 },
+          transition: { duration: 0.45, delay },
+        };
 
   // Fetch real menu items from MongoDB backend
   useEffect(() => {
@@ -339,75 +323,12 @@ export default function Home() {
     return found ? Number(found.price) : (drink.defaultPrice || drink.price || 350);
   };
 
-  // Pre-fill reservation note with selected drink and smoothly scroll to booking form
   const handleOrderDrink = (drink) => {
     const price = getDrinkPrice(drink);
     const title = drink.title || drink.name;
-    setForm((prev) => ({
-      ...prev,
-      note: `Table order for: ${title} (Rs ${price})`,
-    }));
-    const bookingEl = document.getElementById("reservation-section");
-    if (bookingEl) {
-      bookingEl.scrollIntoView({ behavior: "smooth" });
-    }
-  };
-
-  const handleFormChange = (e) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: undefined }));
-  };
-
-  const setPartySize = (size) => {
-    setForm((prev) => ({ ...prev, guests: size }));
-    if (errors.guests) setErrors((prev) => ({ ...prev, guests: undefined }));
-  };
-
-  const handleBookingSubmit = async (e) => {
-    e.preventDefault();
-    if (form._gotcha) return; // Silent rejection for spam bots
-
-    const payload = sanitizeBooking(form);
-    const validationErrors = validateBooking(payload);
-
-    if (Object.keys(validationErrors).length > 0) {
-      setErrors(validationErrors);
-      return;
-    }
-
-    setBookingStatus("loading");
-    setBookingFeedback(null);
-    setSubmitError("");
-
-    try {
-      const res = await apiFetch("/api/bookings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) throw new Error(data.message || "Failed to confirm table booking.");
-
-      setBookingStatus("success");
-      setBookingFeedback({
-        id: data.booking?._id
-          ? String(data.booking._id).slice(-6).toUpperCase()
-          : data._id
-          ? String(data._id).slice(-6).toUpperCase()
-          : `CB-${Math.random().toString(36).substring(2, 7).toUpperCase()}`,
-        name: payload.name,
-        date: payload.date,
-        time: payload.time,
-        guests: payload.guests,
-      });
-      setForm({ name: "", phone: "", date: "", time: "19:00", guests: 2, note: "", _gotcha: "" });
-      setErrors({});
-    } catch (err) {
-      setBookingStatus("error");
-      setSubmitError(err.message || "Could not reach the booking service. Please try again or call the cafe.");
-    }
+    navigate("/booking", {
+      state: { prefillNote: `Table order for: ${title} (Rs ${price})` },
+    });
   };
 
   const filteredItems =
@@ -418,236 +339,86 @@ export default function Home() {
   return (
     <div className="relative w-full overflow-hidden transition-colors duration-300">
       {/* ========================================================================================= */}
-      {/* SECTION 1: HERO PRODUCT SHOWCASE (stacked on mobile/tablet, three columns on xl+)         */}
+      {/* SECTION 1: HERO PRODUCT SHOWCASE                                                          */}
       {/* ========================================================================================= */}
-      <section className="relative flex min-h-[92vh] w-full items-center overflow-hidden px-4 pt-32 pb-14 sm:px-10 sm:pt-36 xl:px-16">
+      <section className="relative flex min-h-[85vh] w-full items-center overflow-hidden px-4 pt-32 pb-16 sm:px-6 sm:pt-36 sm:pb-24 lg:px-8">
         {/* Ambient Subtle Radial Glow */}
         <div
           className="pointer-events-none absolute inset-0 transition-all duration-700"
           style={{
-            background: `radial-gradient(circle at 50% 50%, ${activeDrink.accentGlow}, transparent 65%)`,
+            background: `radial-gradient(circle at 60% 45%, ${activeDrink.accentGlow}, transparent 65%)`,
           }}
         />
 
-        {/* Giant Watermark Typography (strictly background) */}
-        <div className="pointer-events-none absolute inset-x-0 top-1/2 z-0 -translate-y-1/2 select-none overflow-hidden text-center">
-          <AnimatePresence mode="wait">
-            <motion.h2
-              key={activeDrink.id}
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -30 }}
-              transition={{ duration: 0.6 }}
-              className="font-display text-[14vw] font-bold uppercase tracking-wider whitespace-nowrap text-amber-950/[0.04] sm:text-[11vw] dark:text-white/[0.05]"
-            >
-              {activeDrink.watermark}
-            </motion.h2>
-          </AnimatePresence>
-        </div>
-
-        {/* Floating beans: strictly background (z-0), peripheral coordinates only */}
+        {/* Subtle Floating Beans (max 3) */}
         <div className="pointer-events-none absolute inset-0 z-0 select-none overflow-hidden">
-          {/* Top-Left Outer Gutter */}
           <FloatingBean
-            className="animate-float-gentle absolute left-3 top-8 scale-100 opacity-70"
-            blur="blur-[1px]"
+            className="animate-float-gentle absolute left-6 top-24 scale-90 opacity-25"
+            blur="blur-[2px]"
             rotation={-25}
           />
           <FloatingBean
-            className="animate-float-slow absolute left-8 top-32 scale-90 opacity-60"
-            blur="blur-[2px]"
-            rotation={15}
-          />
-          {/* Bottom-Left Far Edge */}
-          <FloatingBean
-            className="animate-float-reverse absolute -left-4 bottom-12 scale-[1.2] opacity-65"
-            blur="blur-[2.5px]"
-            rotation={40}
-          />
-          <FloatingBean
-            className="animate-float-gentle absolute left-14 bottom-4 scale-[0.8] opacity-50"
-            blur="blur-[1.5px]"
-            rotation={-10}
-          />
-          {/* Top-Right Safe Zone */}
-          <FloatingBean
-            className="animate-float-slow absolute right-6 top-8 scale-110 opacity-75"
-            blur="blur-[1px]"
-            rotation={-35}
-          />
-          <FloatingBean
-            className="animate-float-reverse absolute right-14 top-28 scale-[0.85] opacity-55"
-            blur="blur-[2px]"
-            rotation={25}
-          />
-          {/* Bottom-Right Far Edge */}
-          <FloatingBean
-            className="animate-float-gentle absolute right-4 bottom-12 scale-125 opacity-70"
+            className="animate-float-slow absolute right-10 top-20 scale-95 opacity-25"
             blur="blur-[2px]"
             rotation={20}
           />
           <FloatingBean
-            className="animate-float-slow absolute right-16 bottom-4 scale-90 opacity-50"
-            blur="blur-[1.5px]"
-            rotation={-15}
-          />
-          {/* Distant Background Beans Far Behind Center Stage */}
-          <FloatingBean
-            className="animate-float-reverse absolute left-[45%] top-10 scale-[0.8] opacity-25"
-            blur="blur-[3px]"
-            rotation={60}
-          />
-          <FloatingBean
-            className="animate-float-slow absolute left-[55%] bottom-10 scale-75 opacity-20"
-            blur="blur-[3px]"
-            rotation={-45}
+            className="animate-float-reverse absolute left-1/3 bottom-10 scale-75 opacity-20"
+            blur="blur-[2.5px]"
+            rotation={40}
           />
         </div>
 
-        {/* Hero stage: strictly foreground (z-20) */}
-        <div className="relative z-20 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 xl:grid-cols-12 xl:gap-12">
-          {/* Left Column: Title, Description, Price & Order Button */}
-          <div className="min-w-0 text-center xl:col-span-4 xl:text-left">
+        {/* Hero stage */}
+        <div className="relative z-20 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Left Column: Eyebrow, Headline, One Sentence, Two CTAs & Compact Drink Selector */}
+          <div className="min-w-0 text-center lg:col-span-6 lg:text-left">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeDrink.id}
-                initial={{ opacity: 0, x: -25 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 25 }}
-                transition={{ duration: 0.4 }}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -12 }}
+                transition={{ duration: 0.3 }}
               >
-                <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-amber-900/15 bg-amber-100/60 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.22em] text-amber-900 dark:border-white/10 dark:bg-white/[0.05] dark:text-brand">
-                  <Sparkles className="h-3 w-3" />
+                <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-border-soft bg-card-elevated px-3.5 py-1 text-xs font-bold uppercase tracking-[0.22em] text-brand">
+                  <Sparkles className="h-3.5 w-3.5" />
                   <span>Artisan Roastery · Slow Chai</span>
                 </div>
-                <h1 className="font-display text-3xl font-semibold leading-[1.15] text-ink sm:text-5xl 2xl:text-6xl dark:text-ink">
+
+                <h1 className="font-display text-4xl font-semibold leading-[1.1] tracking-tight text-ink sm:text-6xl">
                   {activeDrink.title}
                 </h1>
 
-                <p className="mx-auto mt-5 max-w-md text-sm leading-relaxed text-ink-muted sm:text-base xl:mx-0 dark:text-ink-muted">
+                <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-ink-muted lg:mx-0">
                   {activeDrink.desc}
                 </p>
-
-                {/* Price tag synchronized with MongoDB */}
-                <div className="mt-5 flex items-center justify-center gap-2.5 xl:justify-start">
-                  <span className="text-xs font-bold uppercase tracking-wider text-ink-muted dark:text-ink-muted">
-                    Live Price:
-                  </span>
-                  <span className="font-display text-2xl font-bold text-amber-700 dark:text-brand">
-                    Rs {getDrinkPrice(activeDrink)}
-                  </span>
-                </div>
-
-                {/* Action Buttons */}
-                <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 xl:justify-start">
-                  <button
-                    type="button"
-                    onClick={() => handleOrderDrink(activeDrink)}
-                    className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-800 to-amber-950 px-7 py-3 text-sm font-semibold text-white shadow-lg shadow-amber-950/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.98] dark:from-[#C8956A] dark:to-[#A77545] dark:text-espresso-deep dark:shadow-black/40"
-                  >
-                    <span>Order Now</span>
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </button>
-
-                  <a
-                    href="#menu-section"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-amber-900/20 bg-white/60 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-amber-900 backdrop-blur-xs transition-all hover:border-amber-800/40 hover:bg-white dark:border-white/15 dark:bg-white/[0.04] dark:text-brand dark:hover:bg-white/[0.08]"
-                  >
-                    Explore Menu ↓
-                  </a>
-                </div>
               </motion.div>
             </AnimatePresence>
-          </div>
 
-          {/* Center Column: Square product showcase with hover overlay */}
-          <div className="relative flex min-w-0 items-center justify-center xl:col-span-4">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeDrink.id}
-                initial={{ opacity: 0, scale: 0.95, y: 15 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, y: -15 }}
-                transition={{ type: "spring", stiffness: 280, damping: 26 }}
-                className="group relative z-20 aspect-[4/5] sm:aspect-square w-full max-w-[300px] cursor-pointer overflow-hidden rounded-[2.25rem] sm:rounded-[2.5rem] border border-amber-900/15 shadow-2xl transition-colors duration-300 hover:border-amber-700 sm:max-w-[380px] md:max-w-[420px] xl:max-w-full dark:border-white/[0.08] dark:hover:border-gold"
-                onClick={() => handleOrderDrink(activeDrink)}
-                title="Click to order this handcrafted drink"
+            {/* Two Clear Action Buttons */}
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-4 lg:justify-start">
+              <Link
+                to="/booking?tab=takeaway"
+                className="group inline-flex min-h-[44px] items-center gap-2 rounded-full bg-linear-to-r from-amber-800 to-amber-950 px-7 py-3 text-sm font-semibold text-white shadow-lg shadow-amber-950/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.98] dark:from-[#C8956A] dark:to-[#A77545] dark:text-espresso-deep dark:shadow-black/40"
               >
-                {/* Ambient soft glow behind cup */}
-                <div
-                  style={{ background: activeDrink.accentGlow }}
-                  className="pointer-events-none absolute inset-0 z-[1] m-auto h-60 w-60 rounded-full opacity-75 blur-3xl"
-                />
+                <span>Order Now</span>
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </Link>
 
-                {/* Product image: fills the square edge-to-edge */}
-                <img
-                  src={activeDrink.image}
-                  alt={activeDrink.title}
-                  width="420"
-                  height="420"
-                  fetchPriority="high"
-                  referrerPolicy="no-referrer"
-                  onError={(e) => handleImageFallback(e, `${activeDrink.title} ${activeDrink.category}`)}
-                  className="absolute inset-0 z-[2] h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-110"
-                />
-
-                {/* Hover overlay */}
-                <div className="absolute inset-0 z-[3] flex flex-col items-center justify-center gap-2.5 bg-gradient-to-t from-black/85 via-black/50 to-black/25 p-6 text-center opacity-0 backdrop-blur-[3px] transition-opacity duration-300 group-hover:opacity-100">
-                  <span className="text-xs font-bold uppercase tracking-[0.25em] text-gold">
-                    {activeDrink.category}
-                  </span>
-                  <h4 className="font-display text-xl font-bold text-white">
-                    {activeDrink.title}
-                  </h4>
-                  <span className="font-display text-lg font-bold text-gold">
-                    Rs {getDrinkPrice(activeDrink)}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleOrderDrink(activeDrink);
-                    }}
-                    className="mt-1 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-700 via-amber-600 to-amber-800 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-xl shadow-amber-950/40 transition-transform duration-200 hover:scale-105 active:scale-95 dark:from-gold dark:to-caramel dark:text-espresso"
-                  >
-                    <UtensilsCrossed className="h-4 w-4" />
-                    <span>Order This Brew</span>
-                  </button>
-                </div>
-              </motion.div>
-            </AnimatePresence>
-          </div>
-
-          {/* Right Column: Subtitle, secondary description & 4-card selector */}
-          <div className="flex min-w-0 flex-col items-center text-center xl:col-span-4 xl:items-end xl:text-right">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeDrink.id}
-                initial={{ opacity: 0, x: 25 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -25 }}
-                transition={{ duration: 0.4 }}
-                className="max-w-md"
+              <Link
+                to="/booking"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border-soft bg-card px-6 py-3 text-sm font-semibold text-ink transition-all hover:border-brand/50 hover:bg-card-elevated"
               >
-                <h3 className="font-display text-2xl italic text-ink sm:text-3xl dark:text-ink">
-                  {activeDrink.subTitle}
-                </h3>
+                Book a Table
+              </Link>
+            </div>
 
-                <p className="mt-3 text-xs leading-relaxed text-ink-muted sm:text-sm dark:text-ink-muted">
-                  {activeDrink.subDesc}
-                </p>
-              </motion.div>
-            </AnimatePresence>
-
-            {/* ------------------------------------------------------------------------------- */}
-            {/* 4-product selector: equal square cells in a grid that always fits its column.   */}
-            {/* The selected card is highlighted (border, glow, lift) and never scaled, so it   */}
-            {/* cannot cover its neighbours or the showcase image.                              */}
-            {/* ------------------------------------------------------------------------------- */}
+            {/* Compact 4-Drink Selector */}
             <div
               role="group"
-              aria-label="Choose a drink"
-              className="mt-8 grid w-full max-w-sm grid-cols-4 gap-3 sm:max-w-md sm:gap-4"
+              aria-label="Choose a signature drink"
+              className="mx-auto mt-8 grid w-full max-w-xs grid-cols-4 gap-3 sm:max-w-sm lg:mx-0"
             >
               {GLACE_DRINKS.map((drink, idx) => {
                 const isSelected = idx === activeDrinkIndex;
@@ -656,68 +427,63 @@ export default function Home() {
                     key={drink.id}
                     type="button"
                     onClick={() => setActiveDrinkIndex(idx)}
-                    onMouseEnter={() => setActiveDrinkIndex(idx)}
-                    onFocus={() => setActiveDrinkIndex(idx)}
                     aria-label={`Select ${drink.title}`}
                     aria-pressed={isSelected}
-                    className={`group relative aspect-square w-full overflow-hidden rounded-2xl border-2 transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 ${
+                    className={`group relative aspect-square w-full overflow-hidden rounded-2xl border-2 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                       isSelected
-                        ? "-translate-y-1 border-amber-700 shadow-[0_8px_24px_rgba(180,100,30,0.3)] dark:border-gold dark:shadow-[0_0_22px_rgba(212,162,74,0.4)]"
-                        : "border-transparent opacity-75 hover:-translate-y-0.5 hover:border-amber-600/60 hover:opacity-100 dark:hover:border-white/30"
+                        ? "-translate-y-1 border-brand shadow-md"
+                        : "border-transparent opacity-75 hover:opacity-100"
                     }`}
                   >
                     <img
                       src={drink.thumb}
                       alt={drink.title}
-                      loading="lazy"
+                      width={120}
+                      height={120}
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       onError={(e) => handleImageFallback(e, `${drink.title} ${drink.category}`)}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                    />
-                    <div
-                      className={`pointer-events-none absolute inset-0 bg-black transition-opacity duration-300 ${
-                        isSelected ? "opacity-0" : "opacity-20 group-hover:opacity-0"
-                      }`}
+                      className="h-full w-full object-cover"
                     />
                   </button>
                 );
               })}
             </div>
+          </div>
 
-            {/* Minimalist Social Icons */}
-            <div className="mt-8 flex items-center gap-4 text-xs text-ink-muted dark:text-ink-muted">
-              <a
-                href="https://instagram.com"
-                target="_blank"
-                rel="noreferrer"
-                className="transition-colors hover:text-amber-800 dark:hover:text-gold"
-                aria-label="Instagram"
+          {/* Right Column: One Strong Product Image */}
+          <div className="relative flex min-w-0 items-center justify-center lg:col-span-6">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeDrink.id}
+                initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.35 }}
+                className="group relative z-20 aspect-square w-full max-w-[340px] cursor-pointer overflow-hidden rounded-2xl border border-border-soft shadow-2xl sm:max-w-[440px]"
+                onClick={() => handleOrderDrink(activeDrink)}
               >
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                  <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-                </svg>
-              </a>
-              <a
-                href="https://pinterest.com"
-                target="_blank"
-                rel="noreferrer"
-                className="text-sm font-bold transition-colors hover:text-amber-800 dark:hover:text-gold"
-                aria-label="Pinterest"
-              >
-                P
-              </a>
-            </div>
+                <img
+                  src={activeDrink.image}
+                  alt={activeDrink.title}
+                  width={440}
+                  height={440}
+                  fetchPriority="high"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  onError={(e) => handleImageFallback(e, `${activeDrink.title} ${activeDrink.category}`)}
+                  className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-linear-to-t from-black/80 via-black/40 to-transparent p-5 text-white">
+                  <span className="text-xs font-bold uppercase tracking-wider text-amber-200">
+                    {activeDrink.category}
+                  </span>
+                  <span className="font-display text-lg font-bold">
+                    Rs {getDrinkPrice(activeDrink)}
+                  </span>
+                </div>
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
       </section>
@@ -726,7 +492,7 @@ export default function Home() {
       <section className="relative border-y border-amber-900/10 bg-[#F4EDE2] px-6 py-14 transition-colors dark:border-white/[0.06] dark:bg-card">
         <div className="mx-auto max-w-7xl">
           {/* Eyebrow & Headline */}
-          <div className="text-center mb-10" data-aos="fade-up">
+          <div className="text-center mb-10">
             <span className="text-xs font-bold uppercase tracking-[0.25em] text-amber-800 dark:text-brand">
               The Craft Philosophy
             </span>
@@ -737,7 +503,7 @@ export default function Home() {
 
           {/* 4 Feature Cards with Micro-Stats */}
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            <div data-aos="fade-up" data-aos-delay="0" className="group relative flex h-full flex-col rounded-3xl border border-amber-900/15 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-700 hover:shadow-md dark:border-white/[0.07] dark:bg-card">
+            <div className="group relative flex h-full flex-col rounded-3xl border border-amber-900/15 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-700 hover:shadow-md dark:border-white/[0.07] dark:bg-card">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100/80 text-amber-900 dark:bg-card-elevated dark:text-brand">
                 <Leaf className="h-6 w-6" />
               </div>
@@ -754,7 +520,7 @@ export default function Home() {
               </div>
             </div>
 
-            <div data-aos="fade-up" data-aos-delay="80" className="group relative flex h-full flex-col rounded-3xl border border-amber-900/15 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-700 hover:shadow-md dark:border-white/[0.07] dark:bg-card">
+            <div className="group relative flex h-full flex-col rounded-3xl border border-amber-900/15 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-700 hover:shadow-md dark:border-white/[0.07] dark:bg-card">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100/80 text-amber-900 dark:bg-card-elevated dark:text-brand">
                 <Coffee className="h-6 w-6" />
               </div>
@@ -771,7 +537,7 @@ export default function Home() {
               </div>
             </div>
 
-            <div data-aos="fade-up" data-aos-delay="160" className="group relative flex h-full flex-col rounded-3xl border border-amber-900/15 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-700 hover:shadow-md dark:border-white/[0.07] dark:bg-card">
+            <div className="group relative flex h-full flex-col rounded-3xl border border-amber-900/15 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-700 hover:shadow-md dark:border-white/[0.07] dark:bg-card">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100/80 text-amber-900 dark:bg-card-elevated dark:text-brand">
                 <Sparkles className="h-6 w-6" />
               </div>
@@ -788,7 +554,7 @@ export default function Home() {
               </div>
             </div>
 
-            <div data-aos="fade-up" data-aos-delay="240" className="group relative flex h-full flex-col rounded-3xl border border-amber-900/15 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-700 hover:shadow-md dark:border-white/[0.07] dark:bg-card">
+            <div className="group relative flex h-full flex-col rounded-3xl border border-amber-900/15 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-700 hover:shadow-md dark:border-white/[0.07] dark:bg-card">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100/80 text-amber-900 dark:bg-card-elevated dark:text-brand">
                 <Wifi className="h-6 w-6" />
               </div>
@@ -813,7 +579,7 @@ export default function Home() {
       {/* ========================================================================================= */}
       <section id="menu-section" className="px-6 py-20">
         <div className="mx-auto max-w-7xl">
-          <div className="text-center" data-aos="fade-up">
+          <div className="text-center">
             <span className="text-xs font-bold uppercase tracking-[0.25em] text-amber-800 dark:text-brand">
               Handcrafted Menu
             </span>
@@ -924,7 +690,7 @@ export default function Home() {
       {/* ========================================================================================= */}
       <section className="border-t border-amber-900/10 bg-[#F5EDE1] px-6 py-20 transition-colors dark:border-white/[0.05] dark:bg-card">
         <div className="mx-auto max-w-7xl">
-          <div className="mx-auto max-w-3xl text-center" data-aos="fade-up">
+          <div className="mx-auto max-w-3xl text-center">
             <span className="text-xs font-bold uppercase tracking-[0.25em] text-amber-800 dark:text-brand">
               Two Crafts · One Hearth
             </span>
@@ -940,7 +706,6 @@ export default function Home() {
           <div className="mt-12 grid gap-8 md:grid-cols-2">
             {/* Side A: Kadak Chai Ritual with Calibration Specs */}
             <div
-              data-aos="fade-right"
               className="rounded-[2rem] sm:rounded-[2.5rem] border border-amber-900/15 bg-white p-6 sm:p-8 shadow-md dark:border-white/[0.08] dark:bg-card dark:shadow-xl flex flex-col justify-between"
             >
               <div>
@@ -989,7 +754,6 @@ export default function Home() {
 
             {/* Side B: Specialty Espresso Science with Calibration Specs */}
             <div
-              data-aos="fade-left"
               className="rounded-[2rem] sm:rounded-[2.5rem] border border-amber-900/15 bg-white p-6 sm:p-8 shadow-md dark:border-white/[0.08] dark:bg-card dark:shadow-xl flex flex-col justify-between"
             >
               <div>
@@ -1044,7 +808,7 @@ export default function Home() {
       {/* ========================================================================================= */}
       <section className="px-6 py-20 border-t border-amber-900/10 dark:border-white/[0.05]">
         <div className="mx-auto max-w-7xl">
-          <div className="text-center" data-aos="fade-up">
+          <div className="text-center">
             <span className="text-xs font-bold uppercase tracking-[0.25em] text-amber-800 dark:text-brand">
               Atmosphere & Aesthetic
             </span>
@@ -1057,11 +821,9 @@ export default function Home() {
           </div>
 
           <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3 md:auto-rows-[260px]">
-            {MOODBOARD_TILES.map((tile, idx) => (
+            {MOODBOARD_TILES.map((tile) => (
               <div
                 key={tile.title}
-                data-aos="zoom-in"
-                data-aos-delay={idx * 60}
                 className={`group relative overflow-hidden rounded-[2.5rem] border border-amber-900/15 bg-black shadow-lg dark:border-white/[0.07] ${tile.span}`}
               >
                 <img
@@ -1091,7 +853,7 @@ export default function Home() {
       {/* ========================================================================================= */}
       <section className="border-t border-amber-900/10 bg-[#F5EDE1] px-6 py-20 transition-colors dark:border-white/[0.05] dark:bg-card">
         <div className="mx-auto max-w-7xl">
-          <div className="text-center" data-aos="fade-up">
+          <div className="text-center">
             <span className="text-xs font-bold uppercase tracking-[0.25em] text-amber-800 dark:text-brand">
               Devotee Journal
             </span>
@@ -1106,7 +868,6 @@ export default function Home() {
           <div className="mt-12 grid gap-8 lg:grid-cols-12 items-stretch">
             {/* Spotlight Feature Patron Card (7 cols) */}
             <div
-              data-aos="fade-right"
               className="lg:col-span-7 flex flex-col justify-between rounded-[2.5rem] border border-amber-900/15 bg-white p-8 sm:p-10 shadow-lg dark:border-white/[0.08] dark:bg-card"
             >
               <div>
@@ -1160,11 +921,9 @@ export default function Home() {
 
             {/* Companion Patron Cards (5 cols) */}
             <div className="lg:col-span-5 flex flex-col gap-6">
-              {COMPANION_PATRONS.map((patron, idx) => (
+              {COMPANION_PATRONS.map((patron) => (
                 <div
                   key={patron.name}
-                  data-aos="fade-left"
-                  data-aos-delay={idx * 80}
                   className="flex-1 flex flex-col justify-between rounded-[2.25rem] border border-amber-900/15 bg-white p-7 shadow-sm transition-all hover:shadow-md dark:border-white/[0.07] dark:bg-card"
                 >
                   <div>
@@ -1220,334 +979,50 @@ export default function Home() {
       {/* ========================================================================================= */}
       {/* SECTION 7: LUXURY TABLE CONCIERGE (.field-icon-input & TimePicker)                        */}
       {/* ========================================================================================= */}
-      <section
-        id="reservation-section"
-        className="relative px-6 py-20 border-t border-amber-900/10 dark:border-white/[0.05]"
-      >
-        <div className="mx-auto max-w-6xl">
-          {/* Eyebrow & Title with Proper Vertical Separation */}
-          <div className="text-center mb-12" data-aos="fade-up">
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-900/15 bg-amber-100/70 px-4 py-1 text-xs font-bold uppercase tracking-[0.25em] text-amber-900 dark:border-white/[0.08] dark:bg-card-elevated dark:text-brand mb-3">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Priority Seating</span>
-            </div>
-            <h2 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl dark:text-ink">
-              Reserve Your Table
-            </h2>
-            <p className="mt-3 text-sm text-ink-muted dark:text-ink-muted max-w-lg mx-auto">
-              Secure your favorite booth or study corner in advance. Enjoy immediate seating and complimentary house biscuits.
-            </p>
-          </div>
-
-          {/* Split Luxury Concierge Card */}
-          <div className="overflow-hidden rounded-[2.5rem] border border-amber-900/15 bg-white shadow-2xl dark:border-white/[0.08] dark:bg-card">
-            {bookingFeedback ? (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="py-12 px-6 text-center"
-              >
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400">
-                  <CheckCircle2 className="h-9 w-9" />
+      <section id="reservation-section" className="relative px-4 py-16 sm:px-6 sm:py-24 lg:px-8 border-t border-border-soft">
+        <div className="mx-auto max-w-5xl">
+          <motion.div {...reveal(0)} className="overflow-hidden rounded-2xl border border-border-soft bg-card shadow-xl">
+            <div className="grid items-center md:grid-cols-5">
+              <div className="relative h-56 w-full md:col-span-2 md:h-full md:min-h-[280px]">
+                <img
+                  src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=900&q=80"
+                  alt="Warmly lit cafe seating at ChaiBean"
+                  loading="lazy"
+                  decoding="async"
+                  width={900}
+                  height={600}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <div className="p-6 text-center md:col-span-3 md:p-10 md:text-left">
+                <div className="inline-flex items-center gap-2 rounded-full border border-border-soft bg-card-elevated px-3.5 py-1 text-xs font-bold uppercase tracking-[0.22em] text-brand">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>Priority Seating</span>
                 </div>
-                <h3 className="mt-5 font-display text-3xl font-bold text-ink dark:text-ink">
-                  Table Reserved for {bookingFeedback.name}!
-                </h3>
-                <p className="mt-2 text-sm text-ink-muted dark:text-ink-muted max-w-md mx-auto">
-                  Your reservation is saved in our database. We will have your table ready upon arrival.
+                <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+                  Reserve Your Table
+                </h2>
+                <p className="mt-3 text-base text-ink-muted max-w-lg">
+                  Secure your favorite booth or study corner in advance, or place a takeaway order for quick counter pickup.
                 </p>
-
-                <div className="mx-auto mt-6 max-w-md rounded-2xl border border-amber-900/15 bg-amber-50/70 p-5 text-left text-xs dark:border-white/[0.08] dark:bg-black/40">
-                  <div className="flex items-center justify-between border-b border-amber-900/10 pb-2.5 dark:border-white/[0.06]">
-                    <span className="font-semibold text-amber-800 dark:text-brand uppercase tracking-wider">
-                      Confirmation Code:
-                    </span>
-                    <span className="font-mono text-sm font-bold text-ink dark:text-ink">
-                      {bookingFeedback.id}
-                    </span>
-                  </div>
-                  <div className="mt-2.5 flex justify-between text-ink-muted dark:text-ink-muted">
-                    <span>Date & Time:</span>
-                    <span className="font-medium text-ink dark:text-ink">{bookingFeedback.date} at {bookingFeedback.time}</span>
-                  </div>
-                  <div className="mt-1 flex justify-between text-ink-muted dark:text-ink-muted">
-                    <span>Party Size:</span>
-                    <span className="font-medium text-ink dark:text-ink">{bookingFeedback.guests} Guests</span>
-                  </div>
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-3 md:justify-start">
+                  <Link
+                    to="/booking"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-linear-to-r from-amber-700 to-amber-900 px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:brightness-110 dark:from-gold dark:to-caramel dark:text-espresso"
+                  >
+                    <span>Book a Table</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  <Link
+                    to="/booking?tab=takeaway"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border-soft bg-card-elevated px-6 py-3 text-sm font-semibold text-ink transition hover:border-brand/40"
+                  >
+                    <span>Order Takeaway</span>
+                  </Link>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => setBookingFeedback(null)}
-                  className="mt-8 rounded-full bg-gradient-to-r from-amber-700 to-amber-900 px-8 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-lg transition hover:from-amber-800 hover:to-amber-950 dark:from-gold dark:to-caramel dark:text-espresso"
-                >
-                  Book Another Table
-                </button>
-              </motion.div>
-            ) : (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.12 }}
-                transition={{ duration: 0.45, ease: "easeOut" }}
-                className="grid grid-cols-1 lg:grid-cols-12"
-              >
-                {/* Left Panel: Atmosphere & Selected Brew Preview (5 cols) */}
-                <div className="relative lg:col-span-5 flex flex-col justify-between p-5 sm:p-8 lg:p-10 bg-gradient-to-br from-[#24120a] to-[#120804] text-cream">
-                  <div className="relative z-10">
-                    <div className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/15 px-3 py-1 text-xs sm:text-xs font-bold uppercase tracking-widest text-gold mb-2 sm:mb-3">
-                      <BookmarkCheck className="h-3.5 w-3.5" />
-                      <span>Concierge Desk</span>
-                    </div>
-
-                    <h3 className="font-display text-xl sm:text-3xl font-bold leading-tight text-white">
-                      An Evening at ChaiBean
-                    </h3>
-                    <p className="mt-2 hidden sm:block text-xs sm:text-sm leading-relaxed text-cream/75">
-                      Whether you are joining us for quiet study with an artisan roast, or gathering with friends over piping hot kulhads, your seat is thoughtfully held.
-                    </p>
-
-                    {/* Dynamic Order Card if Item Selected */}
-                    {form.note && (
-                      <div className="mt-4 sm:mt-6 rounded-2xl border border-gold/40 bg-black/50 p-3 sm:p-4 backdrop-blur-md">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="font-bold text-gold flex items-center gap-1.5">
-                            <UtensilsCrossed className="h-3.5 w-3.5" />
-                            Pre-selected Drink:
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => setForm((prev) => ({ ...prev, note: "" }))}
-                            className="text-xs text-cream/50 hover:text-white"
-                          >
-                            Remove
-                          </button>
-                        </div>
-                        <p className="mt-1 text-xs font-medium text-cream">{form.note}</p>
-                      </div>
-                    )}
-
-                    {/* Perks List */}
-                    <div className="mt-6 hidden sm:block space-y-3 text-xs text-cream/80">
-                      <div className="flex items-center gap-2.5">
-                        <CheckCircle2 className="h-4 w-4 text-gold shrink-0" />
-                        <span>Zero reservation or cancellation fees</span>
-                      </div>
-                      <div className="flex items-center gap-2.5">
-                        <CheckCircle2 className="h-4 w-4 text-gold shrink-0" />
-                        <span>Complimentary house cardamom tea biscuit</span>
-                      </div>
-                      <div className="flex items-center gap-2.5">
-                        <CheckCircle2 className="h-4 w-4 text-gold shrink-0" />
-                        <span>Dedicated quiet corner or velvet booth for 2 hours</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="relative z-10 mt-4 sm:mt-10 pt-3 sm:pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-xs text-cream/60">
-                    <span>Last Booking {CAFE_CONFIG.openingHours.lastBooking}</span>
-                    <a href="tel:+923001234567" className="text-gold hover:underline flex items-center gap-1 font-semibold">
-                      <Phone className="h-3 w-3" /> Call Concierge
-                    </a>
-                  </div>
-                </div>
-
-                {/* Right Panel: Modern Interactive Form with Custom TimePicker (7 cols) */}
-                <div className="lg:col-span-7 p-5 sm:p-8 lg:p-10">
-                  {submitError && (
-                    <div className="mb-4 rounded-2xl border border-rose-500/20 bg-rose-500/10 p-3.5 text-xs font-medium text-rose-700 dark:text-rose-400">
-                      <p>{submitError}</p>
-                    </div>
-                  )}
-                  <form onSubmit={handleBookingSubmit} noValidate className="space-y-3.5 sm:space-y-5">
-                    {/* Bot Honeypot */}
-                    <input
-                      type="text"
-                      name="_gotcha"
-                      value={form._gotcha}
-                      onChange={handleFormChange}
-                      tabIndex={-1}
-                      className="hidden"
-                      aria-hidden="true"
-                    />
-
-                    {/* Guest Name & Phone using .field-icon-input to prevent any icon overlap */}
-                    <div className="grid gap-3.5 sm:gap-5 sm:grid-cols-2">
-                      <div>
-                        <label
-                          htmlFor="home-name"
-                          className="block text-xs sm:text-xs font-bold uppercase tracking-wider text-ink dark:text-stone-200"
-                        >
-                          Full Name *
-                        </label>
-                        <div className="relative mt-1.5 sm:mt-2 flex items-center">
-                          <User className="pointer-events-none absolute left-4 h-4 w-4 sm:h-5 sm:w-5 text-amber-700 dark:text-brand shrink-0 z-10" />
-                          <input
-                            id="home-name"
-                            name="name"
-                            type="text"
-                            required
-                            value={form.name}
-                            onChange={handleFormChange}
-                            placeholder="e.g. Tariq Khan"
-                            className="field-icon-input"
-                          />
-                        </div>
-                        {errors.name && <p className="mt-1 text-xs font-semibold text-rose-600 dark:text-rose-400">{errors.name}</p>}
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor="home-phone"
-                          className="block text-xs sm:text-xs font-bold uppercase tracking-wider text-ink dark:text-stone-200"
-                        >
-                          Phone Number *
-                        </label>
-                        <div className="relative mt-1.5 sm:mt-2 flex items-center">
-                          <Phone className="pointer-events-none absolute left-4 h-4 w-4 sm:h-5 sm:w-5 text-amber-700 dark:text-brand shrink-0 z-10" />
-                          <input
-                            id="home-phone"
-                            name="phone"
-                            type="tel"
-                            required
-                            value={form.phone}
-                            onChange={handleFormChange}
-                            placeholder={CAFE_CONFIG.phone}
-                            className="field-icon-input"
-                          />
-                        </div>
-                        {errors.phone && <p className="mt-1 text-xs font-semibold text-rose-600 dark:text-rose-400">{errors.phone}</p>}
-                      </div>
-                    </div>
-
-                    {/* Date & Custom Coffee-Shop TimePicker */}
-                    <div className="grid grid-cols-2 gap-3 sm:gap-5">
-                      <div>
-                        <label
-                          htmlFor="home-date"
-                          className="block text-xs sm:text-xs font-bold uppercase tracking-wider text-ink dark:text-stone-200"
-                        >
-                          Date *
-                        </label>
-                        <div className="mt-1.5 sm:mt-2">
-                          <DatePicker
-                            id="home-date"
-                            value={form.date}
-                            onChange={(val) =>
-                              handleFormChange({ target: { name: "date", value: val } })
-                            }
-                            error={errors.date}
-                          />
-                        </div>
-                        {errors.date && <p className="mt-1 text-xs font-semibold text-rose-600 dark:text-rose-400">{errors.date}</p>}
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor="home-time"
-                          className="block text-xs sm:text-xs font-bold uppercase tracking-wider text-ink dark:text-stone-200"
-                        >
-                          Time *
-                        </label>
-                        <div className="mt-1.5 sm:mt-2">
-                          <TimePicker
-                            value={form.time}
-                            onChange={handleFormChange}
-                            id="home-time"
-                            error={errors.time}
-                          />
-                        </div>
-                        {errors.time && <p className="mt-1 text-xs font-semibold text-rose-600 dark:text-rose-400">{errors.time}</p>}
-                      </div>
-                    </div>
-
-                    {/* Interactive Party Size Chips */}
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <label className="block text-xs sm:text-xs font-bold uppercase tracking-wider text-ink dark:text-stone-200">
-                          Party Size *
-                        </label>
-                        <span className="text-xs text-ink-muted dark:text-ink-muted">
-                          {form.guests} Guests
-                        </span>
-                      </div>
-                      <div className="mt-1.5 sm:mt-2 flex flex-wrap items-center gap-1.5 sm:gap-2">
-                        {[1, 2, 3, 4, 5, 6, 8].map((size) => {
-                          const isSelected = Number(form.guests) === size;
-                          return (
-                            <button
-                              key={size}
-                              type="button"
-                              onClick={() => setPartySize(size)}
-                              className={`flex h-9 w-9 sm:h-10 sm:w-11 items-center justify-center rounded-xl sm:rounded-2xl text-xs font-bold transition-all active:scale-95 ${
-                                isSelected
-                                  ? "bg-gradient-to-r from-amber-700 to-amber-900 text-white shadow-md shadow-amber-950/20 scale-105 dark:from-gold dark:to-caramel dark:text-espresso"
-                                  : "border border-amber-900/15 bg-stone-50/80 text-ink hover:border-amber-700 hover:bg-amber-50 dark:border-white/[0.07] dark:bg-[#130703] dark:text-ink-muted dark:hover:bg-gold/15"
-                              }`}
-                            >
-                              {size}
-                            </button>
-                          );
-                        })}
-                        <div className="min-w-[120px] sm:min-w-[140px]">
-                          <Select
-                            value={String(form.guests)}
-                            onChange={(val) =>
-                              handleFormChange({ target: { name: "guests", value: val } })
-                            }
-                            aria-label="Party Size Custom"
-                            options={[1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 16].map((num) => ({
-                              value: String(num),
-                              label: `${num} ${num === 1 ? "Guest" : "Guests"}`,
-                            }))}
-                          />
-                        </div>
-                      </div>
-                      {errors.guests && <p className="mt-1 text-xs font-semibold text-rose-600 dark:text-rose-400">{errors.guests}</p>}
-                    </div>
-
-                    {/* Special Notes or Preferred Drinks */}
-                    <div>
-                      <label
-                        htmlFor="home-note"
-                        className="block text-xs sm:text-xs font-bold uppercase tracking-wider text-ink dark:text-stone-200"
-                      >
-                        Special Notes (Optional)
-                      </label>
-                      <div className="mt-1.5 sm:mt-2">
-                        <input
-                          id="home-note"
-                          name="note"
-                          type="text"
-                          value={form.note}
-                          onChange={handleFormChange}
-                          placeholder="e.g. Window booth, extra cardamom, quiet study..."
-                          className="field"
-                        />
-                      </div>
-                      {errors.note && <p className="mt-1 text-xs font-semibold text-rose-600 dark:text-rose-400">{errors.note}</p>}
-                    </div>
-
-                    {/* Submit Button */}
-                    <div className="pt-1 sm:pt-2">
-                      <button
-                        type="submit"
-                        disabled={bookingStatus === "loading"}
-                        className="w-full rounded-2xl bg-gradient-to-r from-amber-800 via-amber-900 to-amber-950 py-3.5 text-center text-xs sm:text-sm font-bold uppercase tracking-wider text-white shadow-lg shadow-amber-950/25 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.98] disabled:opacity-50 dark:from-[#C8956A] dark:to-[#A77545] dark:text-espresso-deep dark:shadow-black/40"
-                      >
-                        {bookingStatus === "loading" ? "Saving Reservation..." : "Confirm Priority Reservation"}
-                      </button>
-                    </div>
-
-                    <div className="flex items-center justify-center gap-2 text-xs text-ink-muted dark:text-ink-muted">
-                      <ShieldCheck className="h-3.5 w-3.5 text-amber-700 dark:text-brand" />
-                      <span>Instant confirmation · Held for 20 mins</span>
-                    </div>
-                  </form>
-                </div>
-              </motion.div>
-            )}
-          </div>
+              </div>
+            </div>
+          </motion.div>
         </div>
       </section>
 
