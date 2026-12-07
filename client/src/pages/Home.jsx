@@ -289,6 +289,7 @@ export default function Home() {
   const [menuItems, setMenuItems] = useState(FALLBACK_SPECIALTIES);
   const [activeCategory, setActiveCategory] = useState("All");
   const [selectedItem, setSelectedItem] = useState(null);
+  const [activePillar, setActivePillar] = useState(null);
 
   const activeDrink = GLACE_DRINKS[activeDrinkIndex];
 
@@ -683,14 +684,20 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Continuous Right-to-Left Marquee Slider (No Buttons, Pauses on Hover) */}
-        <div className="craft-marquee-wrapper relative z-10 mx-auto max-w-[1440px] overflow-hidden">
-          <div className="animate-craft-marquee flex w-max py-2">
+        {/* Continuous Right-to-Left Marquee Slider (No Buttons, Pauses on Hover/Active) */}
+        <div
+          className="craft-marquee-wrapper relative z-10 mx-auto max-w-[1440px] overflow-hidden"
+          onMouseLeave={() => setActivePillar(null)}
+        >
+          <div
+            className="animate-craft-marquee flex w-max items-start py-5"
+            style={activePillar ? { animationPlayState: "paused" } : undefined}
+          >
             {[0, 1].map((dupIndex) => (
               <div
                 key={dupIndex}
                 aria-hidden={dupIndex === 1 ? "true" : undefined}
-                className="flex shrink-0 gap-6 pr-6"
+                className="flex shrink-0 items-start gap-6 pr-6"
               >
                 {[
                   {
@@ -750,10 +757,23 @@ export default function Home() {
                       </svg>
                     ),
                   },
-                ].map((pillar, idx) => (
+                ].map((pillar, idx) => {
+                  const cardKey = `${dupIndex}-${idx}`;
+                  const isFocused = activePillar === cardKey;
+                  const isDimmed = activePillar !== null && !isFocused;
+                  return (
                   <article
-                    key={`${dupIndex}-${idx}`}
-                    className="group/card relative flex w-[285px] shrink-0 flex-col overflow-hidden rounded-3xl border border-amber-900/15 bg-white shadow-sm transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1.5 hover:border-amber-700/60 hover:shadow-xl sm:w-[310px] dark:border-white/[0.08] dark:bg-card dark:hover:border-gold/50"
+                    key={cardKey}
+                    onMouseEnter={() => setActivePillar(cardKey)}
+                    onMouseLeave={() => setActivePillar(null)}
+                    onClick={() => setActivePillar((prev) => (prev === cardKey ? null : cardKey))}
+                    className={`group/card relative flex w-[285px] shrink-0 cursor-pointer flex-col overflow-hidden rounded-3xl border bg-white transition-[transform,border-color,box-shadow,opacity,filter] duration-300 sm:w-[310px] dark:bg-card ${
+                      isFocused
+                        ? "z-20 -translate-y-1.5 scale-[1.05] border-amber-700/70 shadow-2xl dark:border-gold/70"
+                        : isDimmed
+                        ? "z-0 scale-[0.97] border-amber-900/10 opacity-55 blur-[2px] dark:border-white/[0.05]"
+                        : "z-10 border-amber-900/15 shadow-sm dark:border-white/[0.08]"
+                    }`}
                   >
                     {/* Card Top Photo */}
                     <div className="relative h-36 w-full overflow-hidden bg-stone-900">
@@ -765,7 +785,9 @@ export default function Home() {
                         decoding="async"
                         referrerPolicy="no-referrer"
                         onError={(e) => handleImageFallback(e, pillar.title)}
-                        className="h-full w-full object-cover transition-transform duration-700 group-hover/card:scale-105"
+                        className={`h-full w-full object-cover transition-transform duration-700 ${
+                          isFocused ? "scale-105" : ""
+                        }`}
                       />
                       <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/60 via-black/15 to-transparent" />
                       <div className="absolute bottom-3 left-4 flex h-10 w-10 items-center justify-center rounded-xl border border-white/30 bg-white/95 text-amber-900 shadow-md dark:border-white/15 dark:bg-card dark:text-brand">
@@ -776,23 +798,32 @@ export default function Home() {
                       </span>
                     </div>
 
-                    {/* Card Body + Hover Detail Reveal */}
-                    <div className="flex flex-1 flex-col p-5">
-                      <h3 className="font-display text-lg font-bold text-ink transition-colors group-hover/card:text-amber-800 dark:text-ink dark:group-hover/card:text-brand">
+                    {/* Card Body + Hover/Click Detail Reveal */}
+                    <div className="flex flex-col p-5">
+                      <h3 className={`font-display text-lg font-bold transition-colors ${
+                        isFocused ? "text-amber-800 dark:text-brand" : "text-ink dark:text-ink"
+                      }`}>
                         {pillar.title}
                       </h3>
                       <p className="mt-2 text-sm leading-relaxed text-ink-muted dark:text-ink-muted">
                         {pillar.desc}
                       </p>
 
-                      <div className="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity,margin] duration-300 group-hover/card:mt-3 group-hover/card:grid-rows-[1fr] group-hover/card:opacity-100">
+                      <div
+                        className={`grid transition-[grid-template-rows,opacity,margin] duration-300 ${
+                          isFocused
+                            ? "mt-3 grid-rows-[1fr] opacity-100"
+                            : "grid-rows-[0fr] opacity-0"
+                        }`}
+                      >
                         <p className="overflow-hidden border-t border-amber-900/10 pt-2.5 text-xs leading-relaxed text-amber-900/90 dark:border-white/10 dark:text-amber-200/90">
                           {pillar.detail}
                         </p>
                       </div>
                     </div>
                   </article>
-                ))}
+                  );
+                })}
               </div>
             ))}
           </div>
