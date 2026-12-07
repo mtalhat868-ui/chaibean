@@ -716,7 +716,7 @@ export default function Booking() {
               Stay For The Conversation
             </span>
           </h1>
-          <p className="mt-2.5 text-sm font-medium leading-relaxed text-stone-700 sm:text-base dark:text-ink-muted">
+          <p className="mt-2.5 text-sm font-medium leading-relaxed text-stone-800 sm:text-base dark:text-[#d6ccc2]">
             Three quick steps and your table is requested.
           </p>
         </motion.div>

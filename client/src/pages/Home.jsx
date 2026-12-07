@@ -843,7 +843,7 @@ export default function Home() {
             <h2 className="mt-2.5 font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl dark:text-ink">
               Signature Alchemy
             </h2>
-            <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-ink-muted sm:text-base dark:text-ink-muted">
+            <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-stone-700 sm:text-base dark:text-[#d6ccc2]">
               Explore freshly roasted coffees, slow-simmered spiced teas, and savory bakery treats.
             </p>
 
@@ -968,7 +968,7 @@ export default function Home() {
             <h2 className="mt-3 font-display text-3xl font-bold text-stone-900 sm:text-5xl dark:text-ink">
               The Kadak Kettle &amp; The 9-Bar Pull
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-stone-700 sm:text-base dark:text-ink-muted">
+            <p className="mt-3 text-sm leading-relaxed text-stone-800 sm:text-base dark:text-[#d6ccc2]">
               We unite the ancient patience of slow-boiled Indian tea with the calibrated precision
               of specialty Italian espresso extraction.
             </p>
@@ -980,7 +980,7 @@ export default function Home() {
               <div>
                 <div className="relative h-48 w-full overflow-hidden bg-stone-900">
                   <img
-                    src="https://images.unsplash.com/photo-1571934811356-5cc061b6821f?auto=format&fit=crop&w=900&q=80"
+                    src="https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?auto=format&fit=crop&w=1000&q=85"
                     alt="The Kadak Chai Ritual"
                     width={900}
                     height={384}
@@ -1040,7 +1040,7 @@ export default function Home() {
               <div>
                 <div className="relative h-48 w-full overflow-hidden bg-stone-900">
                   <img
-                    src="https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&w=900&q=80"
+                    src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1000&q=85"
                     alt="The Science of Slow Roasting"
                     width={900}
                     height={384}

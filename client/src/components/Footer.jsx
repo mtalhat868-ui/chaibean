@@ -38,16 +38,16 @@ export default function Footer() {
                 )}
               </span>
               <div className="flex flex-col">
-                <span className="font-display text-xl sm:text-2xl font-bold tracking-tight leading-none">
+                <span className="font-display text-xl sm:text-2xl font-bold tracking-tight leading-none text-stone-900 dark:text-ink">
                   Chai<span className="text-brand">Bean</span>
                 </span>
-                <span className="mt-1 text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">
+                <span className="mt-1 text-xs font-semibold uppercase tracking-[0.18em] text-stone-700 dark:text-[#c7bab0]">
                   Artisan Roastery &amp; Chai
                 </span>
               </div>
             </Link>
 
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-ink-muted line-clamp-2 sm:line-clamp-none">
+            <p className="mt-3 max-w-sm text-sm leading-relaxed text-stone-700 line-clamp-2 sm:line-clamp-none dark:text-[#c7bab0]">
               An artisanal cafe where slow-roasted Colombian beans meet authentic roadside
               Kadak Chai. Simmered in brass kettles, pulled at 9 bars of pressure, and served
               with quiet warmth.
@@ -154,8 +154,8 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Bottom Strip */}
-        <div className="mt-6 sm:mt-12 flex flex-col items-center justify-between gap-2 sm:gap-3 border-t border-border-soft pt-5 sm:pt-8 text-center text-xs text-ink-muted sm:flex-row sm:text-left">
+            {/* Bottom Strip */}
+        <div className="mt-6 sm:mt-12 flex flex-col items-center justify-between gap-2 sm:gap-3 border-t border-border-soft pt-5 sm:pt-8 text-center text-xs text-stone-700 sm:flex-row sm:text-left dark:text-[#c7bab0]">
           <p>
             © {currentYear} ChaiBean Cafe &amp; Roastery. Handcrafted with precision.
           </p>
