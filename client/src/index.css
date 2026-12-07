@@ -339,3 +339,23 @@ html.dark .field-icon-input:focus {
 .animate-pulse-glow {
   animation: pulseGlow 5s ease-in-out infinite alternate;
 }
+
+@keyframes craftMarquee {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+.animate-craft-marquee {
+  animation: craftMarquee 32s linear infinite;
+  will-change: transform;
+}
+
+.craft-marquee-wrapper:hover .animate-craft-marquee {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-craft-marquee {
+    animation: none;
+  }
+}

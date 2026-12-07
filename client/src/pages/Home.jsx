@@ -661,88 +661,118 @@ export default function Home() {
         </div>
       </section>
 
-      {/* SECTION 2 */}
-      <section className="relative border-y border-amber-900/10 bg-[#F4EDE2] px-6 py-14 transition-colors dark:border-white/[0.06] dark:bg-card">
-        <div className="mx-auto max-w-7xl">
-          {/* Eyebrow & Headline */}
-          <div className="text-center mb-10">
-            <span className="text-xs font-bold uppercase tracking-[0.25em] text-amber-800 dark:text-brand">
-              The Craft Philosophy
+      {/* SECTION 2: THE CRAFT PHILOSOPHY (CONTINUOUS AUTO-SLIDER) */}
+      <section className="relative overflow-hidden border-y border-amber-900/10 bg-linear-to-b from-[#FAF3E8] via-[#F2E6D5] to-[#FAF3E8] py-14 transition-colors dark:border-white/[0.06] dark:from-[#160B06] dark:via-[#1F1009] dark:to-[#160B06]">
+        {/* Subtle Ambient Background Glows */}
+        <div className="pointer-events-none absolute -left-24 top-1/2 h-72 w-72 -translate-y-1/2 rounded-full bg-amber-400/15 blur-3xl dark:bg-gold/10" />
+        <div className="pointer-events-none absolute -right-24 top-1/2 h-72 w-72 -translate-y-1/2 rounded-full bg-amber-700/10 blur-3xl dark:bg-caramel/10" />
+
+        <div className="relative z-10 mx-auto max-w-7xl px-6">
+          {/* Eyebrow, Headline & Subtitle */}
+          <div className="mb-10 text-center">
+            <span className="inline-flex items-center gap-2 rounded-full border border-amber-900/15 bg-white/75 px-4 py-1 text-xs font-bold uppercase tracking-[0.25em] text-amber-900 shadow-xs backdrop-blur-xs dark:border-white/10 dark:bg-white/[0.05] dark:text-brand">
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>The Craft Philosophy</span>
             </span>
-            <h2 className="mt-2 font-display text-3xl font-bold text-ink sm:text-5xl dark:text-ink">
+            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl dark:text-ink">
               Four Pillars of Our Hearth
             </h2>
+            <p className="mx-auto mt-2.5 max-w-xl text-sm text-ink-muted dark:text-ink-muted">
+              Hover any craft card to pause and explore the full ritual behind every cup and plate.
+            </p>
           </div>
+        </div>
 
-          {/* 4 Feature Cards with Micro-Stats */}
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="group relative flex h-full flex-col rounded-3xl border border-amber-900/15 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-700 hover:shadow-md dark:border-white/[0.07] dark:bg-card">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100/80 text-amber-900 dark:bg-card-elevated dark:text-brand">
-                <Leaf className="h-6 w-6" />
-              </div>
-              <h3 className="mt-4 font-display text-lg font-bold text-ink dark:text-ink">
-                Direct-Trade Assam Tea
-              </h3>
-              <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-muted dark:text-ink-muted">
-                Single-estate organic leaves simmered slowly in thick buffalo milk with cracked green cardamom and saffron.
-              </p>
-              <div className="mt-4 pt-3 border-t border-amber-900/10 dark:border-white/[0.05]">
-                <span className="inline-block rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900 dark:bg-white/[0.04] dark:text-brand">
-                  100% Biodynamic Garden
-                </span>
-              </div>
-            </div>
+        {/* Continuous Right-to-Left Marquee Slider (No Buttons, Pauses on Hover) */}
+        <div className="craft-marquee-wrapper relative z-10 mx-auto max-w-[1440px] overflow-hidden">
+          {/* Soft Edge Fades */}
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-20 w-10 bg-linear-to-r from-[#F6ECE0] to-transparent sm:w-20 dark:from-[#190D07]" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-20 w-10 bg-linear-to-l from-[#F6ECE0] to-transparent sm:w-20 dark:from-[#190D07]" />
 
-            <div className="group relative flex h-full flex-col rounded-3xl border border-amber-900/15 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-700 hover:shadow-md dark:border-white/[0.07] dark:bg-card">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100/80 text-amber-900 dark:bg-card-elevated dark:text-brand">
-                <Coffee className="h-6 w-6" />
-              </div>
-              <h3 className="mt-4 font-display text-lg font-bold text-ink dark:text-ink">
-                Calibrated 9-Bar Espresso
-              </h3>
-              <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-muted dark:text-ink-muted">
-                Single-origin Colombian and Ethiopian beans roasted weekly, ground on demand, and extracted at 93.5°C.
-              </p>
-              <div className="mt-4 pt-3 border-t border-amber-900/10 dark:border-white/[0.05]">
-                <span className="inline-block rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900 dark:bg-white/[0.04] dark:text-brand">
-                  Dual-Boiler PID Precision
-                </span>
-              </div>
-            </div>
+          <div className="animate-craft-marquee flex w-max gap-6 py-2 pl-6">
+            {[0, 1].map((dupIndex) =>
+              [
+                {
+                  title: "Direct-Trade Assam Tea",
+                  desc: "Single-estate organic leaves simmered slowly in thick buffalo milk with cracked green cardamom and saffron.",
+                  detail: "Steeped in hand-beaten brass kettles and poured from height into kiln-fired clay kulhads for natural aroma.",
+                  badge: "100% Biodynamic Garden",
+                  image: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=800&q=80",
+                  Icon: Leaf,
+                },
+                {
+                  title: "Calibrated 9-Bar Espresso",
+                  desc: "Single-origin Colombian and Ethiopian beans roasted weekly, ground on demand, and extracted at 93.5°C.",
+                  detail: "Precision 18g dose with 27-second extraction for syrupy hazelnut crema and balanced dark-cocoa sweetness.",
+                  badge: "Dual-Boiler PID Precision",
+                  image: "https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=800&q=80",
+                  Icon: Coffee,
+                },
+                {
+                  title: "Hearth Bakery & Savories",
+                  desc: "Crispy golden samosas fried to order and sourdough chicken sandwiches prepared fresh every morning.",
+                  detail: "48-hour fermented sourdough loaves, house-churned garlic aioli, and spiced potato fillings made from scratch.",
+                  badge: "Baked Fresh Every Dawn",
+                  image: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=80",
+                  Icon: Sparkles,
+                },
+                {
+                  title: "Living Room Sanctuary",
+                  desc: "Acoustic vinyl records, deep velvet armchairs, ultra-fast 200 Mbps fiber internet, and quiet study sockets.",
+                  detail: "Warm amber lighting, curated bookshelves, and dedicated power outlets at every corner booth for unhurried focus.",
+                  badge: "High-Speed Study Outlets",
+                  image: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=800&q=80",
+                  Icon: Wifi,
+                },
+              ].map((pillar, idx) => {
+                const IconComponent = pillar.Icon;
+                return (
+                  <article
+                    key={`${dupIndex}-${idx}`}
+                    aria-hidden={dupIndex === 1 ? "true" : undefined}
+                    className="group/card relative flex w-[285px] shrink-0 flex-col overflow-hidden rounded-3xl border border-amber-900/15 bg-white/95 shadow-sm backdrop-blur-xs transition-all duration-300 hover:-translate-y-1.5 hover:border-amber-700/60 hover:shadow-xl sm:w-[310px] dark:border-white/[0.08] dark:bg-card/95 dark:hover:border-gold/50"
+                  >
+                    {/* Card Top Photo */}
+                    <div className="relative h-36 w-full overflow-hidden">
+                      <img
+                        src={pillar.image}
+                        alt={pillar.title}
+                        width={600}
+                        height={288}
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        onError={(e) => handleImageFallback(e, pillar.title)}
+                        className="h-full w-full object-cover transition-transform duration-700 group-hover/card:scale-105"
+                      />
+                      <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/60 via-black/15 to-transparent" />
+                      <div className="absolute bottom-3 left-4 flex h-10 w-10 items-center justify-center rounded-xl border border-white/25 bg-white/90 text-amber-900 shadow-md backdrop-blur-xs dark:border-white/15 dark:bg-card/90 dark:text-brand">
+                        <IconComponent className="h-5 w-5" />
+                      </div>
+                      <span className="absolute right-3 top-3 rounded-full bg-black/55 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-amber-100 backdrop-blur-xs">
+                        {pillar.badge}
+                      </span>
+                    </div>
 
-            <div className="group relative flex h-full flex-col rounded-3xl border border-amber-900/15 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-700 hover:shadow-md dark:border-white/[0.07] dark:bg-card">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100/80 text-amber-900 dark:bg-card-elevated dark:text-brand">
-                <Sparkles className="h-6 w-6" />
-              </div>
-              <h3 className="mt-4 font-display text-lg font-bold text-ink dark:text-ink">
-                Hearth Bakery & Savories
-              </h3>
-              <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-muted dark:text-ink-muted">
-                Crispy golden samosas fried to order and sourdough chicken sandwiches prepared fresh every morning.
-              </p>
-              <div className="mt-4 pt-3 border-t border-amber-900/10 dark:border-white/[0.05]">
-                <span className="inline-block rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900 dark:bg-white/[0.04] dark:text-brand">
-                  Baked Fresh Every Dawn
-                </span>
-              </div>
-            </div>
+                    {/* Card Body + Hover Detail Reveal */}
+                    <div className="flex flex-1 flex-col p-5">
+                      <h3 className="font-display text-lg font-bold text-ink transition-colors group-hover/card:text-amber-800 dark:text-ink dark:group-hover/card:text-brand">
+                        {pillar.title}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-ink-muted dark:text-ink-muted">
+                        {pillar.desc}
+                      </p>
 
-            <div className="group relative flex h-full flex-col rounded-3xl border border-amber-900/15 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-700 hover:shadow-md dark:border-white/[0.07] dark:bg-card">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100/80 text-amber-900 dark:bg-card-elevated dark:text-brand">
-                <Wifi className="h-6 w-6" />
-              </div>
-              <h3 className="mt-4 font-display text-lg font-bold text-ink dark:text-ink">
-                Living Room Sanctuary
-              </h3>
-              <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-muted dark:text-ink-muted">
-                Acoustic vinyl records, deep velvet armchairs, ultra-fast 200 Mbps fiber internet, and quiet study sockets.
-              </p>
-              <div className="mt-4 pt-3 border-t border-amber-900/10 dark:border-white/[0.05]">
-                <span className="inline-block rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900 dark:bg-white/[0.04] dark:text-brand">
-                  High-Speed Study Outlets
-                </span>
-              </div>
-            </div>
+                      <div className="grid grid-rows-[0fr] opacity-0 transition-all duration-300 group-hover/card:mt-3 group-hover/card:grid-rows-[1fr] group-hover/card:opacity-100">
+                        <p className="overflow-hidden border-t border-amber-900/10 pt-2.5 text-xs leading-relaxed text-amber-900/90 dark:border-white/10 dark:text-amber-200/90">
+                          {pillar.detail}
+                        </p>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })
+            )}
           </div>
         </div>
       </section>
