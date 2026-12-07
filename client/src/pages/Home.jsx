@@ -685,71 +685,93 @@ export default function Home() {
 
         {/* Continuous Right-to-Left Marquee Slider (No Buttons, Pauses on Hover) */}
         <div className="craft-marquee-wrapper relative z-10 mx-auto max-w-[1440px] overflow-hidden">
-          {/* Soft Edge Fades */}
-          <div className="pointer-events-none absolute inset-y-0 left-0 z-20 w-10 bg-linear-to-r from-[#F6ECE0] to-transparent sm:w-20 dark:from-[#190D07]" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-20 w-10 bg-linear-to-l from-[#F6ECE0] to-transparent sm:w-20 dark:from-[#190D07]" />
-
-          <div className="animate-craft-marquee flex w-max gap-6 py-2 pl-6">
-            {[0, 1].map((dupIndex) =>
-              [
-                {
-                  title: "Direct-Trade Assam Tea",
-                  desc: "Single-estate organic leaves simmered slowly in thick buffalo milk with cracked green cardamom and saffron.",
-                  detail: "Steeped in hand-beaten brass kettles and poured from height into kiln-fired clay kulhads for natural aroma.",
-                  badge: "100% Biodynamic Garden",
-                  image: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=800&q=80",
-                  Icon: Leaf,
-                },
-                {
-                  title: "Calibrated 9-Bar Espresso",
-                  desc: "Single-origin Colombian and Ethiopian beans roasted weekly, ground on demand, and extracted at 93.5°C.",
-                  detail: "Precision 18g dose with 27-second extraction for syrupy hazelnut crema and balanced dark-cocoa sweetness.",
-                  badge: "Dual-Boiler PID Precision",
-                  image: "https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=800&q=80",
-                  Icon: Coffee,
-                },
-                {
-                  title: "Hearth Bakery & Savories",
-                  desc: "Crispy golden samosas fried to order and sourdough chicken sandwiches prepared fresh every morning.",
-                  detail: "48-hour fermented sourdough loaves, house-churned garlic aioli, and spiced potato fillings made from scratch.",
-                  badge: "Baked Fresh Every Dawn",
-                  image: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=80",
-                  Icon: Sparkles,
-                },
-                {
-                  title: "Living Room Sanctuary",
-                  desc: "Acoustic vinyl records, deep velvet armchairs, ultra-fast 200 Mbps fiber internet, and quiet study sockets.",
-                  detail: "Warm amber lighting, curated bookshelves, and dedicated power outlets at every corner booth for unhurried focus.",
-                  badge: "High-Speed Study Outlets",
-                  image: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=800&q=80",
-                  Icon: Wifi,
-                },
-              ].map((pillar, idx) => {
-                const IconComponent = pillar.Icon;
-                return (
+          <div className="animate-craft-marquee flex w-max py-2">
+            {[0, 1].map((dupIndex) => (
+              <div
+                key={dupIndex}
+                aria-hidden={dupIndex === 1 ? "true" : undefined}
+                className="flex shrink-0 gap-6 pr-6"
+              >
+                {[
+                  {
+                    title: "Direct-Trade Assam Tea",
+                    desc: "Single-estate organic leaves simmered slowly in thick buffalo milk with cracked green cardamom and saffron.",
+                    detail: "Steeped in hand-beaten brass kettles and poured from height into kiln-fired clay kulhads for natural aroma.",
+                    badge: "100% Biodynamic Garden",
+                    image: "https://images.unsplash.com/photo-1561336313-0bd5e0b27ec8?auto=format&fit=crop&w=800&q=80",
+                    icon: (
+                      <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
+                        <path d="M5 10h11v4a5.5 5.5 0 0 1-11 0v-4Z" fill="currentColor" fillOpacity="0.18" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
+                        <path d="M16 11h1.5a2 2 0 0 1 0 4H16" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+                        <path d="M4 19.5h13" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+                        <path d="M8.5 6.5c0-1.2 1.2-1.8 1.2-3M12 6.5c0-1.2 1.2-1.8 1.2-3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                        <path d="M17.5 7.5c2.2 0 3.5-1.3 3.5-3.5-2.2 0-3.5 1.3-3.5 3.5Z" fill="currentColor" fillOpacity="0.35" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+                      </svg>
+                    ),
+                  },
+                  {
+                    title: "Calibrated 9-Bar Espresso",
+                    desc: "Single-origin Colombian and Ethiopian beans roasted weekly, ground on demand, and extracted at 93.5°C.",
+                    detail: "Precision 18g dose with 27-second extraction for syrupy hazelnut crema and balanced dark-cocoa sweetness.",
+                    badge: "Dual-Boiler PID Precision",
+                    image: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80",
+                    icon: (
+                      <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
+                        <ellipse cx="12" cy="12" rx="7.5" ry="5.5" transform="rotate(-25 12 12)" fill="currentColor" fillOpacity="0.2" stroke="currentColor" strokeWidth="1.75" />
+                        <path d="M6.8 15c2.4-2.1 3.8.6 5.2-.9 1.4-1.5 2.8 1.2 5.2-.9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                        <circle cx="18.5" cy="5.5" r="2" fill="currentColor" fillOpacity="0.35" stroke="currentColor" strokeWidth="1.4" />
+                      </svg>
+                    ),
+                  },
+                  {
+                    title: "Hearth Bakery & Savories",
+                    desc: "Crispy golden samosas fried to order and sourdough chicken sandwiches prepared fresh every morning.",
+                    detail: "48-hour fermented sourdough loaves, house-churned garlic aioli, and spiced potato fillings made from scratch.",
+                    badge: "Baked Fresh Every Dawn",
+                    image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80",
+                    icon: (
+                      <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
+                        <path d="M4.5 15.5c0-4.4 3.3-8 7.5-8s7.5 3.6 7.5 8c0 1.4-1.1 2.5-2.5 2.5H7c-1.4 0-2.5-1.1-2.5-2.5Z" fill="currentColor" fillOpacity="0.18" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
+                        <path d="M9 8.2c.6 1.5.6 3.3 0 4.8M12 7.5c.6 1.8.6 3.8 0 5.5M15 8.2c.6 1.5.6 3.3 0 4.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                      </svg>
+                    ),
+                  },
+                  {
+                    title: "Living Room Sanctuary",
+                    desc: "Acoustic vinyl records, deep velvet armchairs, ultra-fast 200 Mbps fiber internet, and quiet study sockets.",
+                    detail: "Warm amber lighting, curated bookshelves, and dedicated power outlets at every corner booth for unhurried focus.",
+                    badge: "High-Speed Study Outlets",
+                    image: "https://images.unsplash.com/photo-1521017432531-fbd92d768814?auto=format&fit=crop&w=800&q=80",
+                    icon: (
+                      <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
+                        <circle cx="12" cy="12" r="8.5" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="1.75" />
+                        <circle cx="12" cy="12" r="4.8" stroke="currentColor" strokeWidth="1.3" strokeDasharray="3 2" />
+                        <circle cx="12" cy="12" r="1.8" fill="currentColor" />
+                      </svg>
+                    ),
+                  },
+                ].map((pillar, idx) => (
                   <article
                     key={`${dupIndex}-${idx}`}
-                    aria-hidden={dupIndex === 1 ? "true" : undefined}
-                    className="group/card relative flex w-[285px] shrink-0 flex-col overflow-hidden rounded-3xl border border-amber-900/15 bg-white/95 shadow-sm backdrop-blur-xs transition-all duration-300 hover:-translate-y-1.5 hover:border-amber-700/60 hover:shadow-xl sm:w-[310px] dark:border-white/[0.08] dark:bg-card/95 dark:hover:border-gold/50"
+                    className="group/card relative flex w-[285px] shrink-0 flex-col overflow-hidden rounded-3xl border border-amber-900/15 bg-white shadow-sm transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1.5 hover:border-amber-700/60 hover:shadow-xl sm:w-[310px] dark:border-white/[0.08] dark:bg-card dark:hover:border-gold/50"
                   >
                     {/* Card Top Photo */}
-                    <div className="relative h-36 w-full overflow-hidden">
+                    <div className="relative h-36 w-full overflow-hidden bg-stone-900">
                       <img
                         src={pillar.image}
                         alt={pillar.title}
                         width={600}
                         height={288}
-                        loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
                         onError={(e) => handleImageFallback(e, pillar.title)}
                         className="h-full w-full object-cover transition-transform duration-700 group-hover/card:scale-105"
                       />
                       <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/60 via-black/15 to-transparent" />
-                      <div className="absolute bottom-3 left-4 flex h-10 w-10 items-center justify-center rounded-xl border border-white/25 bg-white/90 text-amber-900 shadow-md backdrop-blur-xs dark:border-white/15 dark:bg-card/90 dark:text-brand">
-                        <IconComponent className="h-5 w-5" />
+                      <div className="absolute bottom-3 left-4 flex h-10 w-10 items-center justify-center rounded-xl border border-white/30 bg-white/95 text-amber-900 shadow-md dark:border-white/15 dark:bg-card dark:text-brand">
+                        {pillar.icon}
                       </div>
-                      <span className="absolute right-3 top-3 rounded-full bg-black/55 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-amber-100 backdrop-blur-xs">
+                      <span className="absolute right-3 top-3 rounded-full bg-black/60 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-amber-100">
                         {pillar.badge}
                       </span>
                     </div>
@@ -763,16 +785,16 @@ export default function Home() {
                         {pillar.desc}
                       </p>
 
-                      <div className="grid grid-rows-[0fr] opacity-0 transition-all duration-300 group-hover/card:mt-3 group-hover/card:grid-rows-[1fr] group-hover/card:opacity-100">
+                      <div className="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity,margin] duration-300 group-hover/card:mt-3 group-hover/card:grid-rows-[1fr] group-hover/card:opacity-100">
                         <p className="overflow-hidden border-t border-amber-900/10 pt-2.5 text-xs leading-relaxed text-amber-900/90 dark:border-white/10 dark:text-amber-200/90">
                           {pillar.detail}
                         </p>
                       </div>
                     </div>
                   </article>
-                );
-              })
-            )}
+                ))}
+              </div>
+            ))}
           </div>
         </div>
       </section>

@@ -346,8 +346,9 @@ html.dark .field-icon-input:focus {
 }
 
 .animate-craft-marquee {
-  animation: craftMarquee 32s linear infinite;
+  animation: craftMarquee 20s linear infinite;
   will-change: transform;
+  backface-visibility: hidden;
 }
 
 .craft-marquee-wrapper:hover .animate-craft-marquee {
