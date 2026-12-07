@@ -843,7 +843,7 @@ export default function Home() {
             <h2 className="mt-2.5 font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl dark:text-ink">
               Signature Alchemy
             </h2>
-            <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-stone-700 sm:text-base dark:text-[#d6ccc2]">
+            <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-[#4A382E] sm:text-base dark:text-[#D6CCC2]">
               Explore freshly roasted coffees, slow-simmered spiced teas, and savory bakery treats.
             </p>
 

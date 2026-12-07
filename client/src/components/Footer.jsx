@@ -65,7 +65,7 @@ export default function Footer() {
 
           {/* Quick Nav */}
           <div className="col-span-1 lg:col-span-2">
-            <h4 className="font-display text-sm sm:text-base font-bold tracking-wide text-stone-900 dark:text-ink">
+            <h4 className="font-display text-sm sm:text-base font-bold tracking-wide text-[#24140E] dark:text-[#F5F0E8]">
               Explore
             </h4>
             <ul className="mt-2.5 sm:mt-4 space-y-1.5 sm:space-y-2 text-sm">
@@ -76,17 +76,30 @@ export default function Footer() {
                 { to: "/about", label: "Our Roasting Story" },
                 { to: "/track", label: "Track Order" },
                 { to: "/report", label: "Feedback" },
-              ].map(({ to, label }) => (
-                <li key={to}>
-                  <Link
-                    to={to}
-                    className="group inline-flex items-center gap-1.5 py-0.5 font-medium text-stone-700 transition-colors hover:text-amber-900 dark:text-ink-muted dark:hover:text-brand"
-                  >
-                    <span className="h-1.5 w-1.5 rounded-full bg-amber-700/50 transition-all group-hover:w-2.5 group-hover:bg-amber-800 dark:bg-brand/40 dark:group-hover:bg-brand" />
-                    <span>{label}</span>
-                  </Link>
-                </li>
-              ))}
+              ].map(({ to, label }) => {
+                const isFeedback = to === "/report";
+                return (
+                  <li key={to} className={isFeedback ? "pt-1" : undefined}>
+                    <Link
+                      to={to}
+                      className={
+                        isFeedback
+                          ? "group inline-flex items-center gap-1.5 rounded-full border border-amber-900/20 bg-amber-100/75 px-3 py-1 text-xs font-semibold text-amber-900 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-800/40 hover:bg-amber-200/80 dark:border-brand/30 dark:bg-white/[0.06] dark:text-brand dark:hover:border-brand/60 dark:hover:bg-white/[0.12]"
+                          : "group inline-flex items-center gap-1.5 py-0.5 font-medium text-[#4A382E] transition-colors hover:text-amber-900 dark:text-[#C7BAB0] dark:hover:text-brand"
+                      }
+                    >
+                      <span
+                        className={
+                          isFeedback
+                            ? "h-1.5 w-1.5 rounded-full bg-amber-700 transition-transform duration-200 group-hover:scale-125 dark:bg-brand"
+                            : "h-1.5 w-1.5 rounded-full bg-amber-700/50 transition-all group-hover:w-2.5 group-hover:bg-amber-800 dark:bg-brand/40 dark:group-hover:bg-brand"
+                        }
+                      />
+                      <span>{label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </div>
 
