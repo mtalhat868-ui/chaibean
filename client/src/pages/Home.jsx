@@ -39,6 +39,7 @@ import {
 } from "lucide-react";
 
 import { handleImageFallback, getFallbackImage } from "../lib/imagePlaceholders";
+import { getProductImage } from "../components/MenuCard";
 
 // -------------------------------------------------------------------------------------------------
 // [DATA] Glacé Reference 4-Drink Collection (Matched to MongoDB Seed Model)
@@ -176,7 +177,7 @@ const FALLBACK_SPECIALTIES = [
     category: "Snacks",
     price: 500,
     description: "Herb-grilled chicken breast with garlic aioli on fresh-baked sourdough.",
-    image: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=80",
+    image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=800&q=80",
     notes: "Made daily at our in-house micro bakery.",
   },
   {
@@ -185,7 +186,7 @@ const FALLBACK_SPECIALTIES = [
     category: "Snacks",
     price: 250,
     description: "Crispy golden pastries stuffed with spiced potatoes, served with tamarind chutney.",
-    image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80",
+    image: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80",
     notes: "Crisp flaky crust fried fresh to order.",
   },
 ];
@@ -312,10 +313,10 @@ export default function Home() {
         if (!res.ok) throw new Error("Backend menu offline");
         const data = await res.json();
         if (active && Array.isArray(data) && data.length > 0) {
-          const enriched = data.map((item, idx) => ({
+          const enriched = data.map((item) => ({
             ...item,
-            image: item.image || FALLBACK_SPECIALTIES[idx % FALLBACK_SPECIALTIES.length].image || getFallbackImage(item.name || item.category),
-            notes: item.description || "Artisanal recipe prepared fresh on order.",
+            image: getProductImage(item),
+            notes: item.notes || item.description || "Artisanal recipe prepared fresh on order.",
           }));
           setMenuItems(enriched);
         }
@@ -833,27 +834,21 @@ export default function Home() {
       {/* ========================================================================================= */}
       {/* SECTION 3: SIGNATURE ALCHEMY (CURATED MENU WITH HIGH-RES PRODUCT PHOTOGRAPHY)             */}
       {/* ========================================================================================= */}
-      <section id="menu-section" className="px-6 py-20">
+      <section id="menu-section" className="px-6 py-16">
         <div className="mx-auto max-w-7xl">
           <div className="text-center">
-            <span className="text-xs font-bold uppercase tracking-[0.25em] text-amber-800 dark:text-brand">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-900/15 bg-amber-100/60 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.22em] text-amber-900 dark:border-white/10 dark:bg-white/[0.05] dark:text-brand">
               Handcrafted Menu
             </span>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl dark:text-ink">
+            <h2 className="mt-2.5 font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl dark:text-ink">
               Signature Alchemy
             </h2>
-            <p className="mx-auto mt-3 max-w-xl text-sm text-ink-muted sm:text-base dark:text-ink-muted">
+            <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-ink-muted sm:text-base dark:text-ink-muted">
               Explore freshly roasted coffees, slow-simmered spiced teas, and savory bakery treats.
             </p>
 
-            <div className="mx-auto mt-6 flex items-center justify-center gap-3">
-              <span className="h-px w-12 bg-border-soft" />
-              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">Select Category</span>
-              <span className="h-px w-12 bg-border-soft" />
-            </div>
-
             {/* Category Filter Pills */}
-            <div className="mt-5 flex flex-wrap justify-center gap-2">
+            <div className="mt-6 flex flex-wrap justify-center gap-2">
               {["All", "Coffee", "Chai", "Cold Drinks", "Snacks"].map((cat) => (
                 <button
                   key={cat}
@@ -872,7 +867,7 @@ export default function Home() {
           </div>
 
           {/* Menu Grid with High-Resolution Photos */}
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-9 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {filteredItems.map((item, idx) => (
               <motion.article
                 key={item._id || item.name}
@@ -947,113 +942,154 @@ export default function Home() {
       {/* ========================================================================================= */}
       {/* SECTION 4: THE KADAK KETTLE & THE 9-BAR PULL (Duel-of-Crafts Exhibition)                  */}
       {/* ========================================================================================= */}
-      <section className="border-t border-amber-900/10 bg-[#F5EDE1] px-6 py-20 transition-colors dark:border-white/[0.05] dark:bg-card">
-        <div className="mx-auto max-w-7xl">
+      {/* ========================================================================================= */}
+      {/* SECTION 4: THE KADAK KETTLE & THE 9-BAR PULL                                              */}
+      {/* ========================================================================================= */}
+      <section className="relative overflow-hidden border-t border-amber-900/10 px-6 py-20 transition-colors dark:border-white/[0.05]">
+        {/* Atmospheric Section Background */}
+        <div className="pointer-events-none absolute inset-0 z-0">
+          <img
+            src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1600&q=80"
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className="h-full w-full object-cover object-center opacity-20 dark:opacity-15"
+          />
+          <div className="absolute inset-0 bg-[#F5EDE1]/90 dark:bg-[#140A05]/92" />
+        </div>
+
+        <div className="relative z-10 mx-auto max-w-7xl">
           <div className="mx-auto max-w-3xl text-center">
-            <span className="text-xs font-bold uppercase tracking-[0.25em] text-amber-800 dark:text-brand">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-900/15 bg-white/80 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.22em] text-amber-900 dark:border-white/10 dark:bg-white/[0.06] dark:text-brand">
               Two Crafts · One Hearth
             </span>
-            <h2 className="mt-2 font-display text-3xl font-bold text-ink sm:text-5xl dark:text-ink">
-              The Kadak Kettle & The 9-Bar Pull
+            <h2 className="mt-3 font-display text-3xl font-bold text-stone-900 sm:text-5xl dark:text-ink">
+              The Kadak Kettle &amp; The 9-Bar Pull
             </h2>
-            <p className="mt-3 text-sm text-ink-muted sm:text-base dark:text-ink-muted">
+            <p className="mt-3 text-sm leading-relaxed text-stone-700 sm:text-base dark:text-ink-muted">
               We unite the ancient patience of slow-boiled Indian tea with the calibrated precision
               of specialty Italian espresso extraction.
             </p>
           </div>
 
-          <div className="mt-12 grid gap-8 md:grid-cols-2">
-            {/* Side A: Kadak Chai Ritual with Calibration Specs */}
-            <div
-              className="rounded-[2rem] sm:rounded-[2.5rem] border border-amber-900/15 bg-white p-6 sm:p-8 shadow-md dark:border-white/[0.08] dark:bg-card dark:shadow-xl flex flex-col justify-between"
-            >
+          <div className="mt-10 grid gap-8 md:grid-cols-2">
+            {/* Side A: Kadak Chai Ritual with Photo & Calibration Specs */}
+            <div className="group flex flex-col justify-between overflow-hidden rounded-[2rem] border border-amber-900/15 bg-white/95 shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-white/[0.08] dark:bg-card/95">
               <div>
-                <div className="flex items-center justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-200/60 text-amber-900 dark:bg-card-elevated dark:text-brand">
-                    <Flame className="h-6 w-6" />
+                <div className="relative h-48 w-full overflow-hidden bg-stone-900">
+                  <img
+                    src="https://images.unsplash.com/photo-1571934811356-5cc061b6821f?auto=format&fit=crop&w=900&q=80"
+                    alt="The Kadak Chai Ritual"
+                    width={900}
+                    height={384}
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    onError={(e) => handleImageFallback(e, "Kadak Chai")}
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/65 via-black/20 to-transparent" />
+                  <div className="absolute bottom-3 left-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-white/95 text-amber-900 shadow-md dark:bg-card dark:text-brand">
+                    <Flame className="h-5 w-5" />
                   </div>
-                  <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-900 dark:bg-card-elevated dark:text-brand">
+                  <span className="absolute right-4 top-4 rounded-full bg-black/60 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-100 backdrop-blur-xs">
                     Heritage Simmer
                   </span>
                 </div>
 
-                <h3 className="mt-5 font-display text-2xl font-bold text-ink dark:text-ink">
-                  The Kadak Chai Ritual
-                </h3>
-                <p className="mt-3 text-sm leading-relaxed text-ink-muted dark:text-ink-muted">
-                  Single-estate Assam CTC tea leaves simmered gently in thick buffalo milk with hand-cracked cardamom, crushed ginger root, and saffron threads. Poured from height into porous clay kulhads for authentic kiln warmth.
-                </p>
+                <div className="p-6 sm:p-7">
+                  <h3 className="font-display text-2xl font-bold text-stone-900 dark:text-ink">
+                    The Kadak Chai Ritual
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-stone-700 dark:text-ink-muted">
+                    Single-estate Assam CTC tea leaves simmered gently in thick buffalo milk with hand-cracked cardamom, crushed ginger root, and saffron threads. Poured from height into porous clay kulhads for authentic kiln warmth.
+                  </p>
 
-                {/* Micro-specs Exhibition Grid */}
-                <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div className="rounded-2xl border border-amber-900/10 bg-amber-50/60 p-3 dark:border-white/[0.05] dark:bg-base/60">
-                    <span className="block text-xs uppercase font-bold text-ink-muted dark:text-ink-muted">Boiling Method</span>
-                    <span className="font-semibold text-ink dark:text-ink">100°C Brass Kettle</span>
-                  </div>
-                  <div className="rounded-2xl border border-amber-900/10 bg-amber-50/60 p-3 dark:border-white/[0.05] dark:bg-base/60">
-                    <span className="block text-xs uppercase font-bold text-ink-muted dark:text-ink-muted">Vessel Style</span>
-                    <span className="font-semibold text-ink dark:text-ink">Kiln-Fired Clay Kulhad</span>
-                  </div>
-                  <div className="rounded-2xl border border-amber-900/10 bg-amber-50/60 p-3 dark:border-white/[0.05] dark:bg-base/60">
-                    <span className="block text-xs uppercase font-bold text-ink-muted dark:text-ink-muted">Tea Origin</span>
-                    <span className="font-semibold text-ink dark:text-ink">Upper Assam Biodynamic</span>
-                  </div>
-                  <div className="rounded-2xl border border-amber-900/10 bg-amber-50/60 p-3 dark:border-white/[0.05] dark:bg-base/60">
-                    <span className="block text-xs uppercase font-bold text-ink-muted dark:text-ink-muted">Spices</span>
-                    <span className="font-semibold text-ink dark:text-ink">Wild Saffron & Cardamom</span>
+                  {/* Micro-specs Exhibition Grid */}
+                  <div className="mt-5 grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2">
+                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-base/60">
+                      <span className="block text-[11px] font-bold uppercase text-stone-600 dark:text-ink-muted">Boiling Method</span>
+                      <span className="font-semibold text-stone-900 dark:text-ink">100°C Brass Kettle</span>
+                    </div>
+                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-base/60">
+                      <span className="block text-[11px] font-bold uppercase text-stone-600 dark:text-ink-muted">Vessel Style</span>
+                      <span className="font-semibold text-stone-900 dark:text-ink">Kiln-Fired Clay Kulhad</span>
+                    </div>
+                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-base/60">
+                      <span className="block text-[11px] font-bold uppercase text-stone-600 dark:text-ink-muted">Tea Origin</span>
+                      <span className="font-semibold text-stone-900 dark:text-ink">Upper Assam Biodynamic</span>
+                    </div>
+                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-base/60">
+                      <span className="block text-[11px] font-bold uppercase text-stone-600 dark:text-ink-muted">Spices</span>
+                      <span className="font-semibold text-stone-900 dark:text-ink">Wild Saffron &amp; Cardamom</span>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-amber-900/10 dark:border-white/[0.05] flex items-center justify-between text-xs font-semibold text-amber-800 dark:text-brand">
+              <div className="mx-6 mb-6 flex items-center justify-between border-t border-amber-900/10 pt-3.5 text-xs font-semibold text-amber-900 sm:mx-7 dark:border-white/[0.06] dark:text-brand">
                 <span>Slow Aeration Technique</span>
                 <CheckCircle2 className="h-4 w-4" />
               </div>
             </div>
 
-            {/* Side B: Specialty Espresso Science with Calibration Specs */}
-            <div
-              className="rounded-[2rem] sm:rounded-[2.5rem] border border-amber-900/15 bg-white p-6 sm:p-8 shadow-md dark:border-white/[0.08] dark:bg-card dark:shadow-xl flex flex-col justify-between"
-            >
+            {/* Side B: Specialty Espresso Science with Photo & Calibration Specs */}
+            <div className="group flex flex-col justify-between overflow-hidden rounded-[2rem] border border-amber-900/15 bg-white/95 shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-white/[0.08] dark:bg-card/95">
               <div>
-                <div className="flex items-center justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-200/60 text-amber-900 dark:bg-card-elevated dark:text-brand">
-                    <Gauge className="h-6 w-6" />
+                <div className="relative h-48 w-full overflow-hidden bg-stone-900">
+                  <img
+                    src="https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&w=900&q=80"
+                    alt="The Science of Slow Roasting"
+                    width={900}
+                    height={384}
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    onError={(e) => handleImageFallback(e, "Espresso")}
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/65 via-black/20 to-transparent" />
+                  <div className="absolute bottom-3 left-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-white/95 text-amber-900 shadow-md dark:bg-card dark:text-brand">
+                    <Gauge className="h-5 w-5" />
                   </div>
-                  <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-900 dark:bg-card-elevated dark:text-brand">
+                  <span className="absolute right-4 top-4 rounded-full bg-black/60 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-100 backdrop-blur-xs">
                     Italian Extraction
                   </span>
                 </div>
 
-                <h3 className="mt-5 font-display text-2xl font-bold text-ink dark:text-ink">
-                  The Science of Slow Roasting
-                </h3>
-                <p className="mt-3 text-sm leading-relaxed text-ink-muted dark:text-ink-muted">
-                  Single-origin Colombian and Ethiopian beans dialed in every morning. Extracted at 93.5°C and 9 bars of pressure to create velvety hazelnut micro-foam, caramel sweetness, and zero harsh bitterness.
-                </p>
+                <div className="p-6 sm:p-7">
+                  <h3 className="font-display text-2xl font-bold text-stone-900 dark:text-ink">
+                    The Science of Slow Roasting
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-stone-700 dark:text-ink-muted">
+                    Single-origin Colombian and Ethiopian beans dialed in every morning. Extracted at 93.5°C and 9 bars of pressure to create velvety hazelnut micro-foam, caramel sweetness, and zero harsh bitterness.
+                  </p>
 
-                {/* Micro-specs Exhibition Grid */}
-                <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div className="rounded-2xl border border-amber-900/10 bg-amber-50/60 p-3 dark:border-white/[0.05] dark:bg-base/60">
-                    <span className="block text-xs uppercase font-bold text-ink-muted dark:text-ink-muted">Pump Pressure</span>
-                    <span className="font-semibold text-ink dark:text-ink">9.0 Bars Calibrated</span>
-                  </div>
-                  <div className="rounded-2xl border border-amber-900/10 bg-amber-50/60 p-3 dark:border-white/[0.05] dark:bg-base/60">
-                    <span className="block text-xs uppercase font-bold text-ink-muted dark:text-ink-muted">Water Temp</span>
-                    <span className="font-semibold text-ink dark:text-ink">93.5°C Dual Boiler PID</span>
-                  </div>
-                  <div className="rounded-2xl border border-amber-900/10 bg-amber-50/60 p-3 dark:border-white/[0.05] dark:bg-base/60">
-                    <span className="block text-xs uppercase font-bold text-ink-muted dark:text-ink-muted">Bean Origin</span>
-                    <span className="font-semibold text-ink dark:text-ink">Colombian Huila 100%</span>
-                  </div>
-                  <div className="rounded-2xl border border-amber-900/10 bg-amber-50/60 p-3 dark:border-white/[0.05] dark:bg-base/60">
-                    <span className="block text-xs uppercase font-bold text-ink-muted dark:text-ink-muted">Shot Yield</span>
-                    <span className="font-semibold text-ink dark:text-ink">36g Silk in 27 Seconds</span>
+                  {/* Micro-specs Exhibition Grid */}
+                  <div className="mt-5 grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2">
+                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-base/60">
+                      <span className="block text-[11px] font-bold uppercase text-stone-600 dark:text-ink-muted">Pump Pressure</span>
+                      <span className="font-semibold text-stone-900 dark:text-ink">9.0 Bars Calibrated</span>
+                    </div>
+                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-base/60">
+                      <span className="block text-[11px] font-bold uppercase text-stone-600 dark:text-ink-muted">Water Temp</span>
+                      <span className="font-semibold text-stone-900 dark:text-ink">93.5°C Dual Boiler PID</span>
+                    </div>
+                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-base/60">
+                      <span className="block text-[11px] font-bold uppercase text-stone-600 dark:text-ink-muted">Bean Origin</span>
+                      <span className="font-semibold text-stone-900 dark:text-ink">Colombian Huila 100%</span>
+                    </div>
+                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-base/60">
+                      <span className="block text-[11px] font-bold uppercase text-stone-600 dark:text-ink-muted">Shot Yield</span>
+                      <span className="font-semibold text-stone-900 dark:text-ink">36g Silk in 27 Seconds</span>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-amber-900/10 dark:border-white/[0.05] flex items-center justify-between text-xs font-semibold text-amber-800 dark:text-brand">
+              <div className="mx-6 mb-6 flex items-center justify-between border-t border-amber-900/10 pt-3.5 text-xs font-semibold text-amber-900 sm:mx-7 dark:border-white/[0.06] dark:text-brand">
                 <span>Rested 10 Days Post-Roast</span>
                 <CheckCircle2 className="h-4 w-4" />
               </div>
@@ -1108,123 +1144,126 @@ export default function Home() {
       </section>
 
       {/* ========================================================================================= */}
-      {/* SECTION 6: "LOVED BY DEVOTEES" (Coffeehouse Devotee Journal)                              */}
+      {/* SECTION 6: "LOVED BY DEVOTEES" (Editorial Coffeehouse Devotee Journal)                    */}
       {/* ========================================================================================= */}
-      <section className="border-t border-amber-900/10 bg-[#F5EDE1] px-6 py-20 transition-colors dark:border-white/[0.05] dark:bg-card">
-        <div className="mx-auto max-w-7xl">
+      <section className="relative overflow-hidden border-t border-amber-900/10 bg-linear-to-b from-[#FAF3E8] via-[#F3E7D7] to-[#FAF3E8] px-6 py-20 transition-colors dark:border-white/[0.05] dark:from-[#160B06] dark:via-[#1E0F08] dark:to-[#160B06]">
+        <div className="pointer-events-none absolute left-1/2 top-0 h-72 w-[70%] -translate-x-1/2 rounded-full bg-amber-500/10 blur-3xl dark:bg-gold/10" />
+
+        <div className="relative z-10 mx-auto max-w-7xl">
           <div className="text-center">
-            <span className="text-xs font-bold uppercase tracking-[0.25em] text-amber-800 dark:text-brand">
-              Devotee Journal
+            <span className="inline-flex items-center gap-2 rounded-full border border-amber-900/15 bg-white/80 px-4 py-1 text-xs font-bold uppercase tracking-[0.25em] text-amber-900 shadow-xs dark:border-white/10 dark:bg-white/[0.06] dark:text-brand">
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>Devotee Journal</span>
             </span>
-            <h2 className="mt-2 font-display text-3xl font-bold text-ink sm:text-5xl dark:text-ink">
+            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-stone-900 sm:text-5xl dark:text-ink">
               Loved by Devotees
             </h2>
-            <p className="mt-2 text-sm text-ink-muted dark:text-ink-muted max-w-lg mx-auto">
+            <p className="mx-auto mt-2.5 max-w-lg text-sm leading-relaxed text-stone-700 dark:text-ink-muted">
               Real reflections from regular visitors, remote creators, and weekend brunch enthusiasts.
             </p>
           </div>
 
-          <div className="mt-12 grid gap-8 lg:grid-cols-12 items-stretch">
-            {/* Spotlight Feature Patron Card (7 cols) */}
-            <div
-              className="lg:col-span-7 flex flex-col justify-between rounded-[2.5rem] border border-amber-900/15 bg-white p-8 sm:p-10 shadow-lg dark:border-white/[0.08] dark:bg-card"
-            >
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3.5 py-1 text-xs font-bold text-amber-900 dark:bg-card-elevated dark:text-brand">
+          <div className="mt-10 grid items-stretch gap-6 lg:grid-cols-12">
+            {/* Editorial Spotlight Card (7 cols) */}
+            <div className="relative flex flex-col justify-between overflow-hidden rounded-[2rem] border border-amber-900/15 bg-white p-7 shadow-xl sm:p-9 lg:col-span-7 dark:border-gold/25 dark:bg-card">
+              <div className="pointer-events-none absolute -right-6 -top-6 text-amber-900/[0.04] dark:text-gold/[0.06]">
+                <Quote className="h-36 w-36 rotate-180" />
+              </div>
+
+              <div className="relative z-10">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-linear-to-r from-amber-800 to-amber-950 px-3.5 py-1 text-xs font-bold text-white shadow-sm dark:from-gold dark:to-caramel dark:text-espresso-deep">
                     <Sparkles className="h-3.5 w-3.5" />
                     {SPOTLIGHT_PATRON.badge}
                   </span>
-                  <div className="flex items-center gap-1 text-amber-600 dark:text-brand">
+                  <div className="flex items-center gap-1 rounded-full border border-amber-900/10 bg-amber-50/80 px-3 py-1 text-amber-600 dark:border-white/10 dark:bg-white/[0.05] dark:text-brand">
                     {[...Array(SPOTLIGHT_PATRON.rating)].map((_, i) => (
-                      <Star key={i} className="h-4 w-4 fill-current" />
+                      <Star key={i} className="h-3.5 w-3.5 fill-current" />
                     ))}
                   </div>
                 </div>
 
-                <div className="mt-6 flex items-start gap-3 text-amber-800/40 dark:text-gold/40">
-                  <Quote className="h-8 w-8 shrink-0 rotate-180" />
-                  <p className="font-display italic text-lg sm:text-xl leading-relaxed text-ink dark:text-ink">
-                    &ldquo;{SPOTLIGHT_PATRON.quote}&rdquo;
-                  </p>
-                </div>
+                <blockquote className="mt-6 font-display text-lg italic leading-relaxed text-stone-900 sm:text-2xl dark:text-ink">
+                  &ldquo;{SPOTLIGHT_PATRON.quote}&rdquo;
+                </blockquote>
               </div>
 
-              <div className="mt-8 pt-6 border-t border-amber-900/10 dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-4">
+              <div className="relative z-10 mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-amber-900/10 pt-5 dark:border-white/[0.08]">
                 <div className="flex items-center gap-3.5">
                   <img
                     src={SPOTLIGHT_PATRON.avatar}
                     alt={SPOTLIGHT_PATRON.name}
-                    width="48"
-                    height="48"
+                    width={52}
+                    height={52}
                     loading="lazy"
                     referrerPolicy="no-referrer"
                     onError={(e) => handleImageFallback(e, "avatar")}
-                    className="h-12 w-12 rounded-full object-cover border-2 border-amber-700/40 dark:border-gold/50 shadow"
+                    className="h-13 w-13 rounded-full border-2 border-amber-700/50 object-cover shadow-md dark:border-gold/60"
                   />
                   <div>
-                    <h4 className="font-display text-base font-bold text-ink dark:text-ink">
+                    <h4 className="font-display text-base font-bold text-stone-900 dark:text-ink">
                       {SPOTLIGHT_PATRON.name}
                     </h4>
-                    <p className="text-xs text-ink-muted dark:text-ink-muted">
+                    <p className="text-xs font-medium text-stone-600 dark:text-ink-muted">
                       {SPOTLIGHT_PATRON.role}
                     </p>
                   </div>
                 </div>
 
-                <span className="rounded-full border border-amber-900/20 bg-amber-50/80 px-3.5 py-1 text-xs font-semibold text-amber-900 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-brand">
-                  Brew: {SPOTLIGHT_PATRON.favorite}
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-900/20 bg-amber-50 px-3.5 py-1.5 text-xs font-bold text-amber-900 dark:border-white/10 dark:bg-white/[0.06] dark:text-brand">
+                  <Coffee className="h-3.5 w-3.5" />
+                  {SPOTLIGHT_PATRON.favorite}
                 </span>
               </div>
             </div>
 
-            {/* Companion Patron Cards (5 cols) */}
-            <div className="lg:col-span-5 flex flex-col gap-6">
+            {/* Companion Patron Journal Cards (5 cols) */}
+            <div className="flex flex-col gap-5 lg:col-span-5">
               {COMPANION_PATRONS.map((patron) => (
                 <div
                   key={patron.name}
-                  className="flex-1 flex flex-col justify-between rounded-[2.25rem] border border-amber-900/15 bg-white p-7 shadow-sm transition-all hover:shadow-md dark:border-white/[0.07] dark:bg-card"
+                  className="group flex flex-1 flex-col justify-between rounded-[1.75rem] border border-amber-900/15 bg-white p-6 shadow-md transition-all duration-300 hover:-translate-y-1 hover:border-amber-700/50 hover:shadow-xl dark:border-white/[0.08] dark:bg-card dark:hover:border-gold/40"
                 >
                   <div>
-                    <div className="flex items-center justify-between mb-3">
+                    <div className="mb-3 flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1 text-amber-600 dark:text-brand">
                         {[...Array(patron.rating)].map((_, i) => (
                           <Star key={i} className="h-3.5 w-3.5 fill-current" />
                         ))}
                       </div>
-                      <span className="text-xs font-semibold text-ink-muted dark:text-ink-muted">
+                      <span className="rounded-full bg-amber-100/80 px-2.5 py-0.5 text-[11px] font-bold text-amber-900 dark:bg-white/[0.06] dark:text-brand">
                         {patron.badge}
                       </span>
                     </div>
 
-                    <p className="text-sm leading-relaxed text-ink-muted dark:text-ink-muted italic">
+                    <p className="text-sm italic leading-relaxed text-stone-700 dark:text-ink-muted">
                       &ldquo;{patron.quote}&rdquo;
                     </p>
                   </div>
 
-                  <div className="mt-5 pt-4 border-t border-amber-900/10 dark:border-white/[0.05] flex flex-wrap items-center justify-between gap-2">
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-amber-900/10 pt-4 dark:border-white/[0.06]">
                     <div className="flex min-w-0 items-center gap-3">
                       <img
                         src={patron.avatar}
                         alt={patron.name}
-                        width="36"
-                        height="36"
+                        width={40}
+                        height={40}
                         loading="lazy"
                         referrerPolicy="no-referrer"
                         onError={(e) => handleImageFallback(e, "avatar")}
-                        className="h-9 w-9 rounded-full object-cover border border-amber-700/30"
+                        className="h-10 w-10 rounded-full border border-amber-700/40 object-cover"
                       />
                       <div>
-                        <h4 className="text-xs font-bold text-ink dark:text-ink">
+                        <h4 className="text-xs font-bold text-stone-900 dark:text-ink">
                           {patron.name}
                         </h4>
-                        <p className="text-xs text-ink-muted dark:text-ink-muted">
+                        <p className="text-xs text-stone-600 dark:text-ink-muted">
                           {patron.role}
                         </p>
                       </div>
                     </div>
 
-                    <span className="text-xs font-medium text-amber-800 dark:text-brand truncate max-w-[130px]">
+                    <span className="max-w-[150px] truncate rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-900 dark:bg-white/[0.05] dark:text-brand">
                       {patron.favorite}
                     </span>
                   </div>

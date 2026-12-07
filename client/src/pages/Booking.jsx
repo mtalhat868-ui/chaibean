@@ -698,25 +698,25 @@ export default function Booking() {
         <div className="absolute inset-0 bg-linear-to-b from-[#FAF7F2]/88 via-[#F6F0E6]/82 to-[#EFE7DA]/92 backdrop-blur-[1.5px] transition-colors duration-500 dark:from-[#0E0603]/92 dark:via-[#160A05]/88 dark:to-[#0C0502]/96" />
       </div>
 
-      <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-24 pt-32 sm:px-6 sm:pt-36 lg:px-8">
+      <div className="relative z-10 mx-auto w-full max-w-5xl px-4 pb-20 pt-28 sm:px-6 sm:pt-32 lg:px-8">
         {/* Heading */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="mx-auto max-w-2xl text-center"
+          className="mx-auto max-w-xl text-center"
         >
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-900/20 bg-amber-100/80 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.25em] text-amber-900 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-card-elevated dark:text-brand">
+          <div className="inline-flex items-center gap-2 rounded-full border border-amber-900/20 bg-amber-100/90 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.22em] text-amber-900 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-card-elevated dark:text-brand">
             <Sparkles className="h-3.5 w-3.5" />
             <span>Table Concierge</span>
           </div>
-          <h1 className="mt-4 font-display text-3xl font-bold leading-[1.15] tracking-tight text-ink sm:text-5xl lg:text-6xl dark:text-ink">
+          <h1 className="mt-3 font-display text-2xl font-bold leading-[1.15] tracking-tight text-stone-900 sm:text-4xl lg:text-[2.75rem] dark:text-ink">
             Start With Coffee, <br className="hidden sm:block" />
             <span className="font-normal italic text-amber-800 dark:text-brand">
               Stay For The Conversation
             </span>
           </h1>
-          <p className="mt-4 text-sm leading-relaxed text-ink-muted sm:text-base dark:text-ink-muted">
+          <p className="mt-2.5 text-sm font-medium leading-relaxed text-stone-700 sm:text-base dark:text-ink-muted">
             Three quick steps and your table is requested.
           </p>
         </motion.div>
@@ -912,12 +912,12 @@ export default function Booking() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.45, delay: 0.1 }}
-              className="mt-12 grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8"
+              className="mt-8 grid grid-cols-1 items-start gap-5 lg:grid-cols-12 lg:gap-6"
             >
               {/* ---------- Wizard card ---------- */}
               <div
                 ref={cardRef}
-                className={`${cardClass} min-w-0 scroll-mt-28 p-6 sm:p-9 lg:col-span-7`}
+                className={`${cardClass} min-w-0 scroll-mt-28 p-5 sm:p-7 lg:col-span-7`}
               >
                 {/* Progress */}
                 <ol className="flex items-center" aria-label="Booking progress">

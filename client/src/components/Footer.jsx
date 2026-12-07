@@ -65,7 +65,7 @@ export default function Footer() {
 
           {/* Quick Nav */}
           <div className="col-span-1 lg:col-span-2">
-            <h4 className="font-display text-sm sm:text-base font-semibold tracking-wide text-ink">
+            <h4 className="font-display text-sm sm:text-base font-bold tracking-wide text-stone-900 dark:text-ink">
               Explore
             </h4>
             <ul className="mt-2.5 sm:mt-4 space-y-1.5 sm:space-y-2 text-sm">
@@ -80,9 +80,9 @@ export default function Footer() {
                 <li key={to}>
                   <Link
                     to={to}
-                    className="group inline-flex items-center gap-1.5 py-0.5 text-ink-muted transition-colors hover:text-brand"
+                    className="group inline-flex items-center gap-1.5 py-0.5 font-medium text-stone-700 transition-colors hover:text-amber-900 dark:text-ink-muted dark:hover:text-brand"
                   >
-                    <span className="h-1 w-1 rounded-full bg-brand/40 transition-all group-hover:w-2 group-hover:bg-brand" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-amber-700/50 transition-all group-hover:w-2.5 group-hover:bg-amber-800 dark:bg-brand/40 dark:group-hover:bg-brand" />
                     <span>{label}</span>
                   </Link>
                 </li>
@@ -92,10 +92,10 @@ export default function Footer() {
 
           {/* Social */}
           <div className="col-span-1 lg:col-span-2 lg:order-last">
-            <h4 className="font-display text-base font-semibold tracking-wide text-ink">
+            <h4 className="font-display text-base font-bold tracking-wide text-stone-900 dark:text-ink">
               Social Visuals
             </h4>
-            <p className="mt-3 text-xs leading-relaxed text-ink-muted">
+            <p className="mt-2.5 text-xs leading-relaxed text-stone-700 dark:text-ink-muted">
               Moody pours, vinyl sessions, and evening roasts.
             </p>
             <div className="mt-4 flex flex-col gap-2.5">

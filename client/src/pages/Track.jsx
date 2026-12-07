@@ -97,22 +97,36 @@ export default function Track() {
   }
 
   return (
-    <article className="min-h-screen bg-base text-ink transition-colors duration-300">
-      {/* Header Banner */}
-      <section className="relative overflow-hidden border-b border-border-soft pt-32 pb-16 sm:pt-36 sm:pb-24">
-        <Container className="max-w-4xl text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/25 bg-brand/5 px-3.5 py-1 text-xs font-semibold tracking-wider text-brand uppercase">
-            <Package className="h-3.5 w-3.5" /> Live Order Concierge
-          </span>
-          <h1 className="mt-4 font-display text-4xl font-bold tracking-tight sm:text-6xl text-ink">
-            Track Your Order
-          </h1>
-          <p className="mt-3 text-base leading-relaxed text-ink-muted">
-            Check the real-time preparation status of your freshly pulled espresso, slow-steeped chai, and artisan treats.
-          </p>
+    <article className="relative min-h-screen overflow-x-hidden bg-base text-ink transition-colors duration-300">
+      {/* Atmospheric Background */}
+      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        <img
+          src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1600&q=80"
+          alt=""
+          aria-hidden="true"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          className="h-full w-full scale-105 object-cover object-center brightness-90 dark:brightness-55"
+        />
+        <div className="absolute inset-0 bg-linear-to-b from-[#FAF7F2]/90 via-[#F6F0E6]/85 to-[#EFE7DA]/95 backdrop-blur-[1.5px] dark:from-[#0E0603]/92 dark:via-[#160A05]/88 dark:to-[#0C0502]/96" />
+      </div>
 
-          {/* Search Form */}
-          <form onSubmit={handleSearch} className="mx-auto mt-8 max-w-2xl">
+      {/* Header Banner */}
+      <section className="relative z-10 border-b border-border-soft pt-32 pb-16 sm:pt-36 sm:pb-20">
+        <Container className="max-w-3xl text-center">
+          <div className="rounded-3xl border border-amber-900/15 bg-white/90 p-6 sm:p-10 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-card/90">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/25 bg-amber-100/80 px-3.5 py-1 text-xs font-bold tracking-wider text-amber-900 uppercase dark:bg-brand/10 dark:text-brand">
+              <Package className="h-3.5 w-3.5" /> Live Order Concierge
+            </span>
+            <h1 className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-5xl text-ink">
+              Track Your Order
+            </h1>
+            <p className="mx-auto mt-3 max-w-xl text-sm sm:text-base leading-relaxed text-ink-muted">
+              Check the real-time preparation status of your freshly pulled espresso, slow-steeped chai, and artisan treats.
+            </p>
+
+            {/* Search Form */}
+            <form onSubmit={handleSearch} className="mx-auto mt-7 max-w-2xl">
             <div className="flex flex-col gap-3 md:flex-row">
               <div className="relative flex-1">
                 <label htmlFor="track-order-number" className="sr-only">
@@ -169,11 +183,12 @@ export default function Track() {
               </p>
             )}
           </form>
+          </div>
         </Container>
       </section>
 
       {/* Main Content Area */}
-      <Container as="section" className="max-w-4xl py-16 sm:py-24">
+      <Container as="section" className="relative z-10 max-w-4xl py-16 sm:py-24">
         {loading && (
           <div className="flex flex-col items-center justify-center py-16 text-center">
             <div className="h-10 w-10 animate-spin rounded-full border-3 border-brand/20 border-t-brand" />
