@@ -1,132 +1,246 @@
+import { useState, useEffect } from "react";
 import { motion } from "motion/react";
-import { Coffee, Leaf, UtensilsCrossed, Percent, Info } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Plus, Info, Coffee, Leaf, Sparkles } from "lucide-react";
 import { handleImageFallback, getProductImage } from "../lib/imagePlaceholders";
+import { addToCart, readCart } from "../lib/cartStorage";
+import Stepper from "./ui/Stepper";
+import Rating from "./ui/Rating";
 
-export default function MenuCard({ item, index = 0, onOrder, onShowNotes }) {
+/**
+ * Derive editorial tags and placeholder rating for a menu item
+ * when not explicitly provided by the backend schema.
+ */
+function getItemMeta(item) {
+  const name = (item.name || "").toLowerCase();
+  const cat = (item.category || "").toLowerCase();
+  const tags = [];
+
+  if (name.includes("doodh") || name.includes("caramel") || name.includes("espresso")) {
+    tags.push("Bestseller");
+  }
+  if (cat === "chai" || name.includes("masala") || name.includes("kadak")) {
+    tags.push("Spiced");
+  }
+  if (cat === "cold drinks") {
+    tags.push("Iced");
+  }
+  if (cat === "snacks") {
+    tags.push("Fresh Hearth");
+  }
+  if (tags.length === 0) {
+    tags.push(item.category || "Signature");
+  }
+
+  // Sample editorial rating (replace with live review average when available)
+  const sampleRating = name.includes("doodh") || name.includes("latte") ? 5 : 4.8;
+  return { tags: tags.slice(0, 2), sampleRating };
+}
+
+export default function MenuCard({
+  item,
+  index = 0,
+  featured = false,
+  onShowNotes,
+}) {
   const imageUrl = getProductImage(item);
   const isChai = (item.category || "").toLowerCase() === "chai";
   const isAvailable = item.isAvailable !== false;
   const hasDiscount = Number(item.discountPercentage) > 0 && Number(item.discountedPrice) > 0;
-  const displayPrice = hasDiscount ? item.discountedPrice : item.price;
+  const displayPrice = Number(hasDiscount ? item.discountedPrice : item.price);
+  const itemId = String(item._id || item.name);
+
+  const [qty, setQty] = useState(() => Number(readCart()[itemId]) || 0);
+
+  useEffect(() => {
+    const sync = () => setQty(Number(readCart()[itemId]) || 0);
+    window.addEventListener("chaibean-cart-updated", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("chaibean-cart-updated", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, [itemId]);
+
+  const { tags, sampleRating } = getItemMeta(item);
+
+  const handleDelta = (delta) => {
+    const next = addToCart(itemId, delta);
+    setQty(Number(next[itemId]) || 0);
+  };
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 16 }}
+      layout
+      initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, delay: index * 0.04 }}
-      className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border transition-all duration-300 ${
+      exit={{ opacity: 0, scale: 0.96 }}
+      transition={{ duration: 0.4, delay: Math.min(index * 0.04, 0.24), ease: [0.22, 1, 0.36, 1] }}
+      data-cursor={isAvailable ? "View" : undefined}
+      onClick={() => isAvailable && onShowNotes?.(item)}
+      className={`group relative flex overflow-hidden rounded-[24px] border transition-all duration-300 ${
+        featured ? "sm:col-span-2 sm:grid sm:grid-cols-12" : "flex-col"
+      } ${
         isAvailable
-          ? "border-border-soft bg-card shadow-sm hover:-translate-y-1 hover:border-brand/40 hover:shadow-xl"
-          : "border-border-soft bg-card-elevated/60 opacity-75"
+          ? "cursor-pointer border-border-soft bg-surface shadow-[var(--shadow-sm)] hover:-translate-y-1 hover:border-border-mid hover:shadow-[var(--shadow-md)]"
+          : "border-border-soft bg-surface-2/60 opacity-70"
       }`}
     >
-      {/* High-Resolution Product Image with Consistent Aspect Ratio */}
-      <div className="relative aspect-16/10 w-full overflow-hidden bg-black/10">
+      {/* 4:5 Editorial Portrait Image */}
+      <div
+        className={`relative overflow-hidden bg-surface-2 ${
+          featured ? "aspect-[4/5] sm:col-span-6 sm:aspect-auto sm:min-h-[340px]" : "aspect-[4/5] w-full"
+        }`}
+      >
         <img
           src={imageUrl}
           alt={item.name}
-          width={800}
-          height={500}
+          width={640}
+          height={800}
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
           onError={(e) => handleImageFallback(e, `${item?.name || ""} ${item?.category || ""}`)}
-          className={`h-full w-full object-cover transition-transform duration-700 ${
-            isAvailable ? "group-hover:scale-[1.08]" : "grayscale-40"
+          className={`cb-photo h-full w-full object-cover transition-transform duration-700 ease-out ${
+            isAvailable ? "group-hover:scale-[1.06]" : "grayscale"
           }`}
         />
 
-        {/* Live Price Badge */}
-        <div className="absolute right-3.5 top-3.5 flex items-center gap-1.5 rounded-full bg-linear-to-r from-amber-700 to-amber-900 px-3.5 py-1 text-xs font-bold text-white shadow-md dark:from-gold dark:to-caramel dark:text-espresso">
-          {hasDiscount && (
-            <span className="line-through opacity-75 text-xs">
-              Rs {Number(item.price)}
+        {/* Subtle bottom vignette */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-[#0E0907]/60 to-transparent" />
+
+        {/* Category + Discount */}
+        <div className="absolute left-3.5 top-3.5 flex flex-wrap items-center gap-1.5">
+          <span className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-[#0E0907]/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
+            {isChai ? (
+              <Leaf className="h-3 w-3 text-saffron" strokeWidth={1.75} />
+            ) : (
+              <Coffee className="h-3 w-3 text-saffron" strokeWidth={1.75} />
+            )}
+            <span>{item.category}</span>
+          </span>
+          {hasDiscount && isAvailable && (
+            <span className="rounded-full bg-brand px-2.5 py-1 text-[11px] font-bold text-white">
+              {item.discountPercentage}% OFF
             </span>
           )}
-          <span>Rs {Number(displayPrice)}</span>
         </div>
 
-        {/* Category Pill */}
-        <div className="absolute left-3.5 top-3.5 inline-flex items-center gap-1 rounded-full border border-black/10 bg-white/90 px-3 py-0.5 text-xs font-semibold text-stone-800 backdrop-blur-md dark:border-white/20 dark:bg-black/75 dark:text-ink">
-          {isChai ? <Leaf className="h-3 w-3 text-emerald-600 dark:text-emerald-400" /> : <Coffee className="h-3 w-3 text-brand" />}
-          <span>{item.category}</span>
-        </div>
-
-        {/* Discount Tag */}
-        {hasDiscount && isAvailable && (
-          <div className="absolute left-3.5 bottom-3.5 inline-flex items-center gap-1 rounded-full bg-red-600 px-2.5 py-0.5 text-xs font-bold text-white shadow-md">
-            <Percent className="h-3 w-3" />
-            <span>{item.discountPercentage}% OFF</span>
+        {/* Hover "Recipe & notes" slide-up cue */}
+        {isAvailable && (
+          <div className="pointer-events-none absolute inset-x-3.5 bottom-3.5 flex translate-y-2 items-center justify-between opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-surface/90 px-3 py-1.5 text-[11px] font-semibold text-ink backdrop-blur-md">
+              <Info className="h-3 w-3 text-brand" />
+              Recipe &amp; notes
+            </span>
           </div>
         )}
 
-        {/* Sold Out Overlay */}
         {!isAvailable && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/60 backdrop-blur-[2px]">
-            <span className="rounded-full bg-red-600/90 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg">
+          <div className="absolute inset-0 flex items-center justify-center bg-[#0E0907]/60 backdrop-blur-[2px]">
+            <span className="rounded-full bg-danger px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-white">
               Sold Out Today
             </span>
           </div>
         )}
-
-        {/* Hover Action */}
-        {isAvailable && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 backdrop-blur-[2px] transition-all duration-300 group-hover:opacity-100">
-            {onOrder ? (
-              <button
-                type="button"
-                onClick={() => onOrder(item)}
-                className="inline-flex items-center gap-2 rounded-full bg-linear-to-r from-amber-700 to-amber-900 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg transition-transform hover:scale-105 active:scale-95 dark:from-gold dark:to-caramel dark:text-espresso"
-              >
-                <UtensilsCrossed className="h-3.5 w-3.5" />
-                <span>Order This</span>
-              </button>
-            ) : (
-              <Link
-                to="/booking"
-                state={{ prefillNote: `Table order for: ${item.name} (Rs ${displayPrice})` }}
-                className="inline-flex items-center gap-2 rounded-full bg-linear-to-r from-amber-700 to-amber-900 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg transition-transform hover:scale-105 active:scale-95 dark:from-gold dark:to-caramel dark:text-espresso"
-              >
-                <UtensilsCrossed className="h-3.5 w-3.5" />
-                <span>Order with Table</span>
-              </Link>
-            )}
-          </div>
-        )}
       </div>
 
-      {/* Card Content & Details */}
-      <div className="flex flex-1 flex-col p-5">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="font-display text-xl font-bold text-ink transition-colors group-hover:text-brand">
-            {item.name}
-          </h3>
+      {/* Card Body */}
+      <div
+        className={`flex flex-1 flex-col justify-between p-5 ${
+          featured ? "sm:col-span-6 sm:p-7" : ""
+        }`}
+      >
+        <div>
+          {featured && (
+            <span className="mb-2 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.18em] text-brand">
+              <Sparkles className="h-3 w-3" /> House Featured Pour
+            </span>
+          )}
+
+          {/* Title & Clean Serif Price */}
+          <div className="flex items-start justify-between gap-3">
+            <h3
+              className={`font-display font-semibold leading-tight text-ink transition-colors group-hover:text-brand ${
+                featured ? "text-2xl sm:text-3xl" : "text-xl"
+              }`}
+            >
+              {item.name}
+            </h3>
+            <div className="shrink-0 text-right">
+              <span className="font-display text-lg font-semibold text-ink">
+                Rs {displayPrice}
+              </span>
+              {hasDiscount && (
+                <span className="block text-xs text-ink-muted line-through">
+                  Rs {Number(item.price)}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Tasting Note Line */}
+          {(item.notes || item.description) && (
+            <p
+              className={`mt-2 text-sm leading-relaxed text-ink-muted ${
+                featured ? "line-clamp-3" : "line-clamp-2"
+              }`}
+            >
+              {item.description || item.notes}
+            </p>
+          )}
+
+          {/* Tags & Rating */}
+          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap gap-1.5">
+              {tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="rounded-full border border-border-soft bg-surface-2/80 px-2.5 py-0.5 text-[11px] font-semibold text-ink-muted"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+            <Rating value={sampleRating} size="sm" />
+          </div>
         </div>
 
-        {item.description && (
-          <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-muted line-clamp-2">
-            {item.description}
-          </p>
-        )}
+        {/* Bottom Action Row: Recipe button + Round '+' Add / Stepper */}
+        <div
+          className="mt-5 flex items-center justify-between gap-3 border-t border-border-soft pt-4"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <button
+            type="button"
+            onClick={() => onShowNotes?.(item)}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted transition-colors hover:text-brand focus-visible:outline-none focus-visible:underline"
+          >
+            <Info className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <span>Recipe &amp; notes</span>
+          </button>
 
-        <div className="mt-4 flex items-center justify-between gap-2 border-t border-border-soft pt-3">
           {isAvailable ? (
-            <button
-              type="button"
-              onClick={() => onShowNotes?.(item)}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-amber-800 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:text-brand"
-            >
-              <Info className="h-3.5 w-3.5" />
-              <span>Recipe &amp; notes</span>
-            </button>
+            qty > 0 ? (
+              <Stepper
+                size="sm"
+                value={qty}
+                label={item.name}
+                onDecrement={() => handleDelta(-1)}
+                onIncrement={() => handleDelta(1)}
+              />
+            ) : (
+              <button
+                type="button"
+                data-cursor="Add"
+                onClick={() => handleDelta(1)}
+                aria-label={`Add ${item.name} to order`}
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-white shadow-[var(--shadow-xs)] transition-all duration-200 hover:scale-105 hover:bg-brand-deep active:scale-95 dark:text-espresso-deep"
+              >
+                <Plus className="h-4 w-4" strokeWidth={2} />
+              </button>
+            )
           ) : (
-            <>
-              <span className="text-xs font-medium text-ink-muted">
-                Temporarily unavailable
-              </span>
-              <span className="text-xs font-medium text-red-500">Restocking soon</span>
-            </>
+            <span className="text-xs font-medium text-ink-muted">Restocking</span>
           )}
         </div>
       </div>

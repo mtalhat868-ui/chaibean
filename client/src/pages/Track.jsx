@@ -1,17 +1,9 @@
 import { useState, useCallback } from "react";
 import { motion } from "motion/react";
-import {
-  Search,
-  Package,
-  AlertCircle,
-  Armchair,
-  Receipt,
-  ArrowRight,
-  RefreshCw,
-} from "lucide-react";
+import { Search, AlertCircle, Armchair, Receipt, ArrowRight, RefreshCw } from "lucide-react";
 import Button from "../components/ui/Button";
-import Container from "../components/ui/Container";
-import Card from "../components/ui/Card";
+import SectionHeading from "../components/ui/SectionHeading";
+import FloatingInput from "../components/ui/FloatingInput";
 import StatusTimeline from "../components/ui/StatusTimeline";
 import { apiRequest } from "../lib/apiClient";
 import { usePageMeta } from "../lib/usePageMeta";
@@ -22,8 +14,10 @@ const ORDER_PATTERN = /^CB-\d{4}-\d{6}$/;
 export default function Track() {
   usePageMeta({
     title: "Track Order — ChaiBean",
-    description: "Track your ChaiBean order status in real time with your order number and contact verification.",
+    description:
+      "Track your ChaiBean order status in real time with your order number and contact verification.",
   });
+
   const [orderNumberInput, setOrderNumberInput] = useState("");
   const [contactInput, setContactInput] = useState("");
   const [clientError, setClientError] = useState("");
@@ -48,9 +42,7 @@ export default function Track() {
 
   function validateInput(val, contact) {
     const trimmed = val.trim().toUpperCase();
-    if (!trimmed) {
-      return "Please enter your order number.";
-    }
+    if (!trimmed) return "Please enter your order number.";
     if (!ORDER_PATTERN.test(trimmed)) {
       return "Format should be CB-YYYY-###### (e.g. CB-2026-123456).";
     }
@@ -83,13 +75,13 @@ export default function Track() {
       setOrder(data);
       setActiveQuery({ cleanNum, query });
       markUpdated();
-    } catch (err) {
+    } catch (errObj) {
       setOrder(null);
       setActiveQuery(null);
       setApiError(
-        err.status === 404
+        errObj.status === 404
           ? "We could not find this order. Please verify the order number and contact details."
-          : err.message || "Unable to reach the café server. Please check your connection and try again."
+          : errObj.message || "Unable to reach the café server. Please try again."
       );
     } finally {
       setLoading(false);
@@ -97,238 +89,160 @@ export default function Track() {
   }
 
   return (
-    <article className="relative min-h-screen overflow-x-hidden bg-canvas text-ink transition-colors duration-300">
-      {/* Atmospheric Background */}
-      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-        <img
-          src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1600&q=80"
-          alt=""
-          aria-hidden="true"
-          decoding="async"
-          referrerPolicy="no-referrer"
-          className="h-full w-full scale-105 object-cover object-center brightness-90 dark:brightness-55"
-        />
-        <div className="absolute inset-0 bg-linear-to-b from-[#FAF7F2]/90 via-[#F6F0E6]/85 to-[#EFE7DA]/95 backdrop-blur-[1.5px] dark:from-[#0E0603]/92 dark:via-[#160A05]/88 dark:to-[#0C0502]/96" />
-      </div>
+    <div className="w-full pb-24 pt-28 sm:pt-36">
+      <div className="mx-auto max-w-3xl px-5 sm:px-8">
+        <div className="rounded-[28px] border border-border-soft bg-surface p-6 shadow-[var(--shadow-md)] sm:p-10">
+          <SectionHeading
+            eyebrow="Live Order Concierge"
+            title="Track your"
+            italicWord="order."
+            subtitle="Check the real-time preparation status of your espresso, slow-steeped chai, and hearth treats."
+            align="center"
+          />
 
-      {/* Header Banner */}
-      <section className="relative z-10 border-b border-border-soft pt-32 pb-16 sm:pt-36 sm:pb-20">
-        <Container className="max-w-3xl text-center">
-          <div className="rounded-3xl border border-amber-900/15 bg-white/90 p-6 sm:p-10 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-card/90">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/25 bg-amber-100/80 px-3.5 py-1 text-xs font-bold tracking-wider text-amber-900 uppercase dark:bg-brand/10 dark:text-brand">
-              <Package className="h-3.5 w-3.5" /> Live Order Concierge
-            </span>
-            <h1 className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-5xl text-ink">
-              Track Your Order
-            </h1>
-            <p className="mx-auto mt-3 max-w-xl text-sm sm:text-base leading-relaxed text-ink-muted">
-              Check the real-time preparation status of your freshly pulled espresso, slow-steeped chai, and artisan treats.
-            </p>
-
-            {/* Search Form */}
-            <form onSubmit={handleSearch} className="mx-auto mt-7 max-w-2xl">
-            <div className="flex flex-col gap-3 md:flex-row">
-              <div className="relative flex-1">
-                <label htmlFor="track-order-number" className="sr-only">
-                  Order Number
-                </label>
-                <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
-                <input
-                  id="track-order-number"
-                  type="text"
-                  value={orderNumberInput}
-                  onChange={(e) => {
-                    setOrderNumberInput(e.target.value.toUpperCase());
-                    if (clientError) setClientError("");
-                  }}
-                  aria-invalid={Boolean(clientError)}
-                  aria-describedby={clientError ? "track-form-error" : undefined}
-                  placeholder="e.g. CB-2026-123456"
-                  className="min-h-[44px] w-full rounded-2xl border border-border-soft bg-card py-3.5 pl-11 pr-4 text-sm font-semibold tracking-wide uppercase text-ink placeholder:normal-case placeholder:font-normal placeholder:text-ink-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
-                />
-              </div>
-              <div>
-                <label htmlFor="track-contact" className="sr-only">
-                  Phone or Email
-                </label>
-                <input
-                  id="track-contact"
-                  type="text"
-                  value={contactInput}
-                  onChange={(e) => {
-                    setContactInput(e.target.value);
-                    if (clientError) setClientError("");
-                  }}
-                  aria-invalid={Boolean(clientError)}
-                  aria-describedby={clientError ? "track-form-error" : undefined}
-                  placeholder="Phone or Email"
-                  className="min-h-[44px] w-full md:w-48 rounded-2xl border border-border-soft bg-card py-3.5 px-4 text-sm text-ink placeholder:text-ink-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
-                />
-              </div>
-              <Button
-                type="submit"
-                size="md"
-                isLoading={loading}
-                className="shrink-0 min-h-[44px]"
-                rightIcon={<ArrowRight className="h-4 w-4" />}
-              >
-                Track Order
-              </Button>
+          <form onSubmit={handleSearch} className="mt-8 space-y-4">
+            <div className="grid gap-3 sm:grid-cols-12">
+              <FloatingInput
+                id="track-order-number"
+                label="Order Number (CB-2026-######)"
+                icon={Search}
+                value={orderNumberInput}
+                onChange={(e) => {
+                  setOrderNumberInput(e.target.value.toUpperCase());
+                  if (clientError) setClientError("");
+                }}
+                className="sm:col-span-6"
+              />
+              <FloatingInput
+                id="track-contact"
+                label="Phone or Email"
+                value={contactInput}
+                onChange={(e) => {
+                  setContactInput(e.target.value);
+                  if (clientError) setClientError("");
+                }}
+                className="sm:col-span-6"
+              />
             </div>
 
             {clientError && (
-              <p id="track-form-error" role="alert" className="mt-2.5 text-left text-xs font-medium text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+              <p
+                role="alert"
+                className="flex items-center gap-1.5 text-xs font-semibold text-danger"
+              >
                 <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                 {clientError}
               </p>
             )}
-          </form>
-          </div>
-        </Container>
-      </section>
 
-      {/* Main Content Area */}
-      <Container as="section" className="relative z-10 max-w-4xl py-16 sm:py-24">
+            <Button
+              type="submit"
+              size="lg"
+              isLoading={loading}
+              className="w-full"
+              rightIcon={<ArrowRight className="h-4 w-4" />}
+            >
+              Track Order
+            </Button>
+          </form>
+        </div>
+
+        {/* Loading */}
         {loading && (
-          <div className="flex flex-col items-center justify-center py-16 text-center">
-            <div className="h-10 w-10 animate-spin rounded-full border-3 border-brand/20 border-t-brand" />
-            <p className="mt-4 text-sm font-semibold tracking-wide text-ink-muted uppercase">
+          <div className="mt-12 flex flex-col items-center justify-center py-8 text-center">
+            <div className="h-9 w-9 animate-spin rounded-full border-2 border-border-mid border-t-brand" />
+            <p className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-ink-muted">
               Locating ticket on café line...
             </p>
           </div>
         )}
 
-        {/* API Error Notification */}
+        {/* API Error */}
         {!loading && apiError && (
           <motion.div
-            initial={{ opacity: 0, y: 8 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="rounded-2xl border border-rose-500/20 bg-rose-500/5 p-6 text-center text-sm dark:bg-rose-950/20"
+            className="mt-8 rounded-[24px] border border-danger/25 bg-danger/5 p-6 text-center"
           >
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400">
-              <AlertCircle className="h-6 w-6" />
-            </div>
-            <h3 className="mt-3 font-display text-base font-bold text-ink">
-              Order Lookup Notice
-            </h3>
-            <p className="mt-1 text-sm text-ink-muted">
-              {apiError}
-            </p>
-            <div className="mt-4">
-              <button
-                type="button"
-                onClick={handleSearch}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-brand hover:underline"
-              >
-                <RefreshCw className="h-3 w-3" /> Try searching again
-              </button>
-            </div>
+            <AlertCircle className="mx-auto h-7 w-7 text-danger" />
+            <p className="mt-2.5 text-sm font-semibold text-ink">{apiError}</p>
+            <button
+              type="button"
+              onClick={handleSearch}
+              className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-brand hover:underline"
+            >
+              <RefreshCw className="h-3.5 w-3.5" /> Try again
+            </button>
           </motion.div>
         )}
 
-        {/* Successful Order Details */}
+        {/* Order Result */}
         {!loading && order && (
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            className="space-y-8"
+            className="mt-8 rounded-[28px] border border-border-soft bg-surface p-6 shadow-[var(--shadow-md)] sm:p-8"
           >
-            {/* Order Card Header */}
-            <Card className="p-6 sm:p-8">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border-soft pb-6">
-                <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">
-                    Order Confirmation
-                  </span>
-                  <h2 className="mt-0.5 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-                    {order.orderNumber}
-                  </h2>
-                  <p className="mt-1 text-xs text-ink-muted">
-                    Placed on{" "}
-                    {new Date(order.createdAt).toLocaleDateString([], {
-                      weekday: "short",
-                      month: "short",
-                      day: "numeric",
-                      year: "numeric",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
+            <div className="flex flex-col justify-between gap-4 border-b border-border-soft pb-6 sm:flex-row sm:items-center">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand">
+                  Order Confirmation
+                </p>
+                <h2 className="mt-1 font-display text-3xl font-semibold text-ink">
+                  {order.orderNumber}
+                </h2>
+                <p className="mt-1 text-xs text-ink-muted">
+                  Placed on{" "}
+                  {new Date(order.createdAt).toLocaleDateString([], {
+                    weekday: "short",
+                    month: "short",
+                    day: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </p>
+              </div>
+              <div className="text-left sm:text-right">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold text-ink">
+                  <Armchair className="h-3.5 w-3.5 text-brand" />
+                  {order.orderType || "Takeaway"}
+                </span>
+                {lastUpdated && (
+                  <p className="mt-1.5 text-[11px] text-ink-muted">
+                    {isPolling ? "Refreshing…" : `Updated ${lastUpdated.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`}
                   </p>
-                </div>
-
-                <div className="flex items-center gap-2 self-start rounded-2xl border border-border-soft bg-card-elevated px-4 py-2.5">
-                  <Armchair className="h-4 w-4 text-brand" />
-                  <div>
-                    <span className="block text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                      Dining Option
-                    </span>
-                    <span className="text-xs font-bold text-ink">
-                      {order.tableNumber || "Takeaway"}
-                    </span>
-                  </div>
-                </div>
+                )}
               </div>
+            </div>
 
-              {/* Status Timeline */}
-              <div className="pt-8">
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-ink-muted">
-                    Fulfillment Status
-                  </h3>
-                  {lastUpdated && (
-                    <span className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
-                      {isPolling && (
-                        <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
-                      )}
-                      Last updated: {lastUpdated.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
-                    </span>
-                  )}
-                </div>
+            <div className="py-6">
+              <StatusTimeline status={order.status} />
+            </div>
 
-                <StatusTimeline status={order.status} mode="order" />
-              </div>
-            </Card>
-
-            {/* Order Items Breakdown */}
-            <Card className="p-6 sm:p-8">
-              <div className="flex items-center gap-2 mb-4">
-                <Receipt className="h-5 w-5 text-brand" />
-                <h3 className="font-display text-lg font-bold text-ink">
-                  Artisan Items Ordered
-                </h3>
-              </div>
-
-              <div className="divide-y divide-border-soft">
-                {(order.items || []).map((item, index) => (
-                  <div key={index} className="flex items-center justify-between gap-3 py-3.5 text-sm">
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-card-elevated font-bold text-ink">
-                        {item.quantity}×
+            {Array.isArray(order.items) && order.items.length > 0 && (
+              <div className="border-t border-border-soft pt-5">
+                <p className="mb-3 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-ink-muted">
+                  <Receipt className="h-3.5 w-3.5 text-brand" /> Items
+                </p>
+                <div className="space-y-2 text-sm">
+                  {order.items.map((it, idx) => (
+                    <div key={idx} className="flex justify-between text-ink">
+                      <span>
+                        {it.quantity}× {it.name}
                       </span>
-                      <span className="font-semibold text-ink">
-                        {item.name}
-                      </span>
+                      <span className="font-semibold">Rs {Number(it.price) * Number(it.quantity)}</span>
                     </div>
-                    <span className="font-medium text-ink-muted">
-                      Rs {item.price * item.quantity}
-                    </span>
+                  ))}
+                  <div className="flex justify-between border-t border-border-soft pt-3 font-display text-lg font-semibold text-ink">
+                    <span>Total</span>
+                    <span className="text-brand">Rs {Number(order.totalAmount || 0)}</span>
                   </div>
-                ))}
+                </div>
               </div>
-
-              {/* Total Summary */}
-              <div className="mt-6 flex items-center justify-between border-t-2 border-border-soft pt-4">
-                <span className="font-display text-base font-bold text-ink">
-                  Total Amount
-                </span>
-                <span className="font-display text-xl font-bold text-brand">
-                  Rs {order.totalAmount}
-                </span>
-              </div>
-            </Card>
+            )}
           </motion.div>
         )}
-      </Container>
-    </article>
+      </div>
+    </div>
   );
 }

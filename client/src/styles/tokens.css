@@ -1,0 +1,126 @@
+/* ============================================================================
+ * ChaiBean Design Tokens — "Warm Editorial Luxury meets Apple Polish"
+ * Light Mode: "Morning Cream"  |  Dark Mode: "Midnight Roast" (10 PM Candlelight)
+ * ============================================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* --- Palette: Morning Cream --- */
+  --cb-base: #FBF6EE;              /* Warm paper canvas */
+  --cb-surface: #FFFFFF;           /* Crisp elevated card */
+  --cb-surface-2: #F4EADB;         /* Secondary warm surface */
+  --cb-surface-elevated: #FFFFFF;
+  --cb-card: #FFFFFF;
+  --cb-card-elevated: #F4EADB;
+
+  --cb-ink: #1E120B;               /* Espresso black (never pure #000) */
+  --cb-ink-muted: #6B5645;         /* 4.5:1+ accessible contrast on #FBF6EE & #FFF */
+  --cb-ink-subtle: #6B5645;
+  --cb-text-primary: #1E120B;
+  --cb-text-muted: #6B5645;
+
+  --cb-brand: #B4531A;             /* Copper Amber */
+  --cb-brand-deep: #7A2E0B;        /* Deep Copper */
+  --cb-accent: #B4531A;
+  --cb-saffron: #E9A23B;           /* Saffron highlight */
+  --cb-cardamom: #5E7A4F;          /* Cardamom green (sparingly for Open Now / Fresh) */
+
+  --cb-glow-1: #F6D9B8;
+  --cb-glow-2: #EBC9A0;
+  --cb-lamp-glow: rgba(233, 162, 59, 0.14);
+
+  --cb-border-soft: rgba(30, 18, 11, 0.10);
+  --cb-border-mid: rgba(180, 83, 26, 0.22);
+  --cb-glass-bg: rgba(251, 246, 238, 0.72);
+  --cb-glass-border: rgba(30, 18, 11, 0.08);
+
+  --cb-success: #5E7A4F;
+  --cb-warning: #B4531A;
+  --cb-danger: #BE123C;
+
+  /* --- Typography Scale (Fluid Clamp) --- */
+  --font-display: "Fraunces", "Playfair Display", Georgia, serif;
+  --font-body: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+
+  --text-hero: clamp(3rem, 7vw + 1rem, 7.5rem);
+  --text-h1: clamp(2.5rem, 5vw + 0.75rem, 4.75rem);
+  --text-h2: clamp(2rem, 3.5vw + 0.5rem, 3.5rem);
+  --text-h3: clamp(1.375rem, 1.5vw + 0.75rem, 1.875rem);
+  --text-eyebrow: 0.75rem;
+
+  /* --- Shape & Radii --- */
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+  --radius-xl: 40px;
+  --cb-radius: 20px;
+
+  /* --- Warm-Tinted Layered Shadows (never gray) --- */
+  --shadow-xs: 0 1px 2px rgba(60, 30, 10, 0.06);
+  --shadow-sm: 0 2px 6px rgba(60, 30, 10, 0.06), 0 8px 20px -6px rgba(60, 30, 10, 0.10);
+  --shadow-md: 0 1px 2px rgba(60, 30, 10, 0.06), 0 12px 32px -8px rgba(60, 30, 10, 0.16);
+  --shadow-lg: 0 4px 12px rgba(60, 30, 10, 0.08), 0 24px 48px -12px rgba(60, 30, 10, 0.22);
+  --cb-shadow: var(--shadow-md);
+
+  /* --- Motion --- */
+  --ease-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-micro: 200ms;
+  --dur-std: 480ms;
+  --dur-hero: 1000ms;
+
+  /* --- Grain & Photo Grade --- */
+  --grain-opacity: 0.025;
+  --photo-filter: saturate(1.06) contrast(1.02) sepia(0.06);
+
+  accent-color: #B4531A;
+}
+
+html.dark {
+  color-scheme: dark;
+
+  /* --- Palette: Midnight Roast (Cafe at 10 PM) --- */
+  --cb-base: #0E0907;
+  --cb-surface: #1A110D;
+  --cb-surface-2: #241812;
+  --cb-surface-elevated: #1A110D;
+  --cb-card: #1A110D;
+  --cb-card-elevated: #241812;
+
+  --cb-ink: #F6EBDD;
+  --cb-ink-muted: #BCA791;
+  --cb-ink-subtle: #BCA791;
+  --cb-text-primary: #F6EBDD;
+  --cb-text-muted: #BCA791;
+
+  --cb-brand: #E08A4A;
+  --cb-brand-deep: #C66E2E;
+  --cb-accent: #E08A4A;
+  --cb-saffron: #F2C46D;
+  --cb-cardamom: #7EA36B;
+
+  --cb-glow-1: rgba(42, 20, 10, 0.55);
+  --cb-glow-2: rgba(224, 138, 74, 0.16);
+  --cb-lamp-glow: rgba(224, 138, 74, 0.14);
+
+  --cb-border-soft: rgba(246, 235, 221, 0.09);
+  --cb-border-mid: rgba(224, 138, 74, 0.26);
+  --cb-glass-bg: rgba(20, 13, 9, 0.72);
+  --cb-glass-border: rgba(246, 235, 221, 0.10);
+
+  --cb-success: #7EA36B;
+  --cb-warning: #F2C46D;
+  --cb-danger: #FB7185;
+
+  /* --- Shadows in Dark Mode (deep obsidian + warm rim) --- */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(246, 235, 221, 0.04);
+  --shadow-md: 0 12px 32px -8px rgba(0, 0, 0, 0.65), 0 0 28px -8px rgba(224, 138, 74, 0.10);
+  --shadow-lg: 0 24px 56px -12px rgba(0, 0, 0, 0.8), 0 0 40px -10px rgba(224, 138, 74, 0.14);
+  --cb-shadow: var(--shadow-md);
+
+  --grain-opacity: 0.035;
+  --photo-filter: saturate(1.04) contrast(1.04) brightness(0.94) sepia(0.08);
+
+  accent-color: #E08A4A;
+}

@@ -1,8 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import { NavLink, Link, useLocation } from "react-router-dom";
-import { CAFE_CONFIG } from "../lib/cafeConfig";
 import { motion, AnimatePresence } from "motion/react";
-import { Menu as MenuIcon, X, Sun, Moon, Calendar, Phone } from "lucide-react";
+import { Menu as MenuIcon, X, Calendar, Phone, ShoppingBag, ArrowUpRight } from "lucide-react";
+import { CAFE_CONFIG } from "../lib/cafeConfig";
+import { getCartCount, readCart } from "../lib/cartStorage";
+import ThemeToggle from "./ui/ThemeToggle";
 
 const NAV_LINKS = [
   { to: "/", label: "Home" },
@@ -11,41 +13,33 @@ const NAV_LINKS = [
   { to: "/about", label: "Our Story" },
 ];
 
-const LOGO_SRC = `${import.meta.env.BASE_URL}chaibean-logo.svg`;
-
-const scrollToTop = (behavior = "auto") => {
-  window.scrollTo({ top: 0, left: 0, behavior });
-};
-
-// Built-in emblem (coffee bean with a tea leaf). Used only when the logo image cannot be loaded.
-function BeanEmblem() {
+/**
+ * Clean minimalist vector mark (espresso bean + tea leaf) legible at 24px-36px.
+ */
+function ChaiBeanMark() {
   return (
     <svg
-      viewBox="0 0 48 48"
+      width="28"
+      height="28"
+      viewBox="0 0 32 32"
       fill="none"
-      className="h-full w-full p-1.5"
-      role="img"
-      aria-label="ChaiBean Emblem"
+      aria-hidden="true"
+      className="shrink-0"
     >
-      {/* Coffee bean */}
-      <g transform="rotate(-30 22 27)">
-        <ellipse cx="22" cy="27" rx="13" ry="9.5" fill="#4a2616" stroke="#2a130a" strokeWidth="1.2" />
+      <circle cx="16" cy="16" r="14.5" stroke="var(--cb-border-mid)" strokeWidth="1.2" />
+      <g transform="rotate(-24 15 17)">
+        <ellipse cx="15" cy="17" rx="7.5" ry="5.2" fill="var(--cb-ink)" />
         <path
-          d="M10.5 27 C16 23.5 19 30.5 22 27 C25 23.5 28 30.5 33.5 27"
-          stroke="#e9c9a3"
-          strokeWidth="1.8"
+          d="M8.5 17 C12 14.8 14 19.2 15 17 C16 14.8 18 19.2 21.5 17"
+          stroke="var(--cb-base)"
+          strokeWidth="1.4"
           strokeLinecap="round"
         />
       </g>
-      {/* Tea leaf */}
       <path
-        d="M31 21 C31 11 37 6.5 44 6 C44.5 13 40.5 20 31 21 Z"
-        fill="#5f8f3e"
-        stroke="#3d6226"
-        strokeWidth="1"
-        strokeLinejoin="round"
+        d="M19 13 C19.5 7.8 23.5 5.5 27 5.2 C27.2 9.5 24.5 12.8 19 13 Z"
+        fill="var(--cb-brand)"
       />
-      <path d="M33 19 C36 15.5 39 12 42 8.5" stroke="#d8ecc3" strokeWidth="1" strokeLinecap="round" />
     </svg>
   );
 }
@@ -53,29 +47,68 @@ function BeanEmblem() {
 export default function Navbar({ dark, toggleDark }) {
   const [openRoute, setOpenRoute] = useState(null);
   const [scrolled, setScrolled] = useState(false);
-  const [logoFailed, setLogoFailed] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [cartCount, setCartCount] = useState(() => getCartCount(readCart()));
+  const lastScrollY = useRef(0);
+  const drawerRef = useRef(null);
+  const toggleBtnRef = useRef(null);
+
   const location = useLocation();
   const currentRoute = `${location.pathname}${location.search}`;
   const open = openRoute === currentRoute;
+
   const setOpen = (next) => {
     setOpenRoute((prev) => {
       const resolved = typeof next === "function" ? next(prev === currentRoute) : next;
       return resolved ? currentRoute : null;
     });
   };
-  const drawerRef = useRef(null);
-  const toggleBtnRef = useRef(null);
 
-  // Trap focus inside mobile drawer and close on Escape
+  // Sync takeaway cart count
+  useEffect(() => {
+    const sync = () => setCartCount(getCartCount(readCart()));
+    window.addEventListener("chaibean-cart-updated", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("chaibean-cart-updated", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  // Scroll behavior: shrink & blur on scroll, hide on scroll-down, reveal on scroll-up
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      if (open) {
+        setHidden(false);
+        lastScrollY.current = y;
+        return;
+      }
+      if (y > 140 && y > lastScrollY.current + 6) {
+        setHidden(true);
+      } else if (y < lastScrollY.current - 6 || y <= 80) {
+        setHidden(false);
+      }
+      lastScrollY.current = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [open]);
+
+  // Focus trap + Escape for full-screen mobile overlay
   useEffect(() => {
     if (!open) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     const drawer = drawerRef.current;
     const focusables = drawer
-      ? Array.from(drawer.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+      ? Array.from(
+          drawer.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
+        )
       : [];
-    if (focusables.length > 0) {
-      focusables[0].focus();
-    }
+    if (focusables.length > 0) focusables[0].focus();
 
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
@@ -97,242 +130,219 @@ export default function Navbar({ dark, toggleDark }) {
     };
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [open]);
 
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  useEffect(() => {
-    const handleKey = (e) => e.key === "Escape" && setOpenRoute(null);
-    window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
-  }, []);
-
-  // Logo click: close the mobile menu and go to the top. The Link still handles navigation to "/".
   const handleLogoClick = () => {
     setOpen(false);
-    scrollToTop(location.pathname === "/" ? "smooth" : "auto");
+    window.scrollTo({ top: 0, left: 0, behavior: location.pathname === "/" ? "smooth" : "auto" });
   };
 
   return (
-    <motion.header
-      initial={{ y: -70, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.5, ease: "easeOut" }}
-      className="fixed top-3 left-1/2 z-50 w-[94%] max-w-6xl -translate-x-1/2 sm:top-4"
-    >
-      {/* ── Main Navigation Ribbon ── */}
-      <nav
-        className={`flex items-center justify-between rounded-full border px-4 py-2 sm:px-6 sm:py-2.5 transition-all duration-300 ${
-          scrolled
-            ? "border-border-soft bg-white/95 shadow-[0_12px_36px_rgba(139,90,43,0.14)] backdrop-blur-xl dark:bg-card/95 dark:shadow-[0_14px_38px_rgba(0,0,0,0.75)]"
-            : "border-border-soft bg-white/85 shadow-[0_8px_25px_rgba(139,90,43,0.08)] backdrop-blur-md dark:bg-card/88 dark:shadow-[0_8px_30px_rgba(0,0,0,0.5)]"
-        }`}
+    <>
+      <motion.header
+        initial={{ y: -64, opacity: 0 }}
+        animate={{ y: hidden ? -96 : 0, opacity: hidden ? 0 : 1 }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        className="fixed inset-x-0 top-3 z-50 mx-auto w-[94%] max-w-6xl sm:top-4"
       >
-        {/* Brand Emblem */}
-        <Link
-          to="/"
-          onClick={handleLogoClick}
-          className="group flex items-center gap-3 transition-transform hover:scale-[1.02]"
-          aria-label="ChaiBean Home"
+        <nav
+          aria-label="Primary navigation"
+          className={`flex h-14 items-center justify-between rounded-full border px-3.5 transition-all duration-300 sm:px-5 ${
+            scrolled
+              ? "border-[var(--cb-glass-border)] bg-[var(--cb-glass-bg)] shadow-[var(--shadow-md)] backdrop-blur-2xl"
+              : "border-[var(--cb-glass-border)] bg-[var(--cb-glass-bg)] shadow-[var(--shadow-xs)] backdrop-blur-xl"
+          }`}
         >
-          <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-brand/30 bg-card-elevated shadow-sm transition-transform duration-300 group-hover:rotate-6 sm:h-11 sm:w-11 dark:border-white/10">
-            {logoFailed ? (
-              <BeanEmblem />
-            ) : (
-              <img
-                src={LOGO_SRC}
-                alt="ChaiBean Emblem"
-                width={44}
-                height={44}
-                decoding="async"
-                onError={() => setLogoFailed(true)}
-                className="h-full w-full object-contain p-1"
-              />
-            )}
-          </div>
-
-          <div className="flex flex-col">
-            <div className="flex items-center leading-tight">
-              <span className="font-display text-xl font-bold tracking-tight text-ink sm:text-2xl">
-                Chai<span className="text-brand">Bean</span>
-              </span>
-              <span className="ml-1.5 hidden rounded-full border border-brand/25 bg-card-elevated px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-brand sm:inline-block dark:border-white/10 dark:bg-white/5 dark:text-ink-muted">
-                Cafe
-              </span>
-            </div>
-            <span className="hidden text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted md:block">
-              Artisan Roastery &amp; Chai
-            </span>
-          </div>
-        </Link>
-
-        {/* Desktop Nav Links */}
-        <div className="hidden items-center gap-1 md:flex">
-          {NAV_LINKS.map((link) => {
-            const isActive =
-              link.to === "/"
-                ? location.pathname === "/"
-                : location.pathname.startsWith(link.to);
-
-            return (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                className={`relative px-4 py-2 text-sm font-semibold transition-colors duration-200 ${
-                  isActive
-                    ? "text-white dark:text-ink"
-                    : "text-ink-muted hover:text-brand dark:hover:text-ink"
-                }`}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="activeNav"
-                    // Light: amber gradient pill. Dark: deep espresso with subtle ivory tint — no gold
-                    className="absolute inset-0 rounded-full bg-linear-to-r from-amber-800 to-amber-950 shadow-md shadow-amber-950/20 dark:from-card-elevated dark:to-card-elevated dark:shadow-black/40"
-                    transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                  />
-                )}
-                <span className="relative z-10">{link.label}</span>
-              </NavLink>
-            );
-          })}
-        </div>
-
-        {/* Right Actions */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          {/* Book Table CTA */}
+          {/* Logo Mark + Two-Tone Wordmark */}
           <Link
-            to="/booking"
-            className="hidden items-center gap-1.5 rounded-full border border-brand/35 bg-card-elevated px-4 py-1.5 text-xs font-bold text-brand transition-all duration-200 hover:bg-brand hover:text-white lg:inline-flex dark:border-white/10 dark:bg-white/5 dark:hover:bg-card-elevated dark:hover:text-ink"
+            to="/"
+            onClick={handleLogoClick}
+            className="group flex items-center gap-2.5 pl-1 transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-full"
+            aria-label="ChaiBean Home"
           >
-            <Calendar className="h-3.5 w-3.5" />
-            <span>Book Table</span>
+            <ChaiBeanMark />
+            <span className="font-display text-lg font-semibold tracking-tight text-ink sm:text-xl">
+              Chai<span className="text-brand">Bean</span>
+            </span>
           </Link>
 
-          {/* Theme Toggle */}
-          <button
-            type="button"
-            onClick={toggleDark}
-            aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
-            title={dark ? "Switch to light mode" : "Switch to dark mode"}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-border-soft bg-card-elevated text-brand transition-all hover:scale-105 hover:border-brand/40 sm:h-10 sm:w-10 dark:bg-card dark:text-ink-muted dark:hover:text-ink"
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              {dark ? (
-                <motion.div
-                  key="sun"
-                  initial={{ rotate: -90, opacity: 0 }}
-                  animate={{ rotate: 0, opacity: 1 }}
-                  exit={{ rotate: 90, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <Sun className="h-4 w-4 sm:h-5 sm:w-5" />
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="moon"
-                  initial={{ rotate: 90, opacity: 0 }}
-                  animate={{ rotate: 0, opacity: 1 }}
-                  exit={{ rotate: -90, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <Moon className="h-4 w-4 sm:h-5 sm:w-5" />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </button>
+          {/* Desktop Centered Pill Nav */}
+          <div className="hidden items-center gap-1 rounded-full border border-border-soft bg-surface/50 p-1 md:flex">
+            {NAV_LINKS.map((link) => {
+              const isActive =
+                link.to === "/"
+                  ? location.pathname === "/"
+                  : location.pathname.startsWith(link.to);
 
-          {/* Mobile Toggle */}
-          <button
-            ref={toggleBtnRef}
-            type="button"
-            onClick={() => setOpen(!open)}
-            aria-label={open ? "Close menu" : "Open menu"}
-            aria-expanded={open}
-            aria-controls="mobile-nav-drawer"
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-border-soft bg-card-elevated text-ink transition-colors hover:text-brand md:hidden dark:bg-card dark:text-ink-muted dark:hover:text-ink"
-          >
-            {open ? <X className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
-          </button>
-        </div>
-      </nav>
+              return (
+                <NavLink
+                  key={link.to}
+                  to={link.to}
+                  className={`relative rounded-full px-4 py-1.5 text-xs font-semibold tracking-wide transition-colors duration-200 ${
+                    isActive
+                      ? "text-white dark:text-espresso-deep"
+                      : "text-ink-muted hover:text-ink"
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="activeNav"
+                      className="absolute inset-0 rounded-full bg-brand shadow-[var(--shadow-xs)]"
+                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                    />
+                  )}
+                  <span className="relative z-10">{link.label}</span>
+                </NavLink>
+              );
+            })}
+          </div>
 
-      {/* ── Mobile Slide-Down Drawer ── */}
+          {/* Right Actions */}
+          <div className="flex items-center gap-2">
+            {cartCount > 0 && (
+              <Link
+                to="/booking?tab=takeaway"
+                aria-label={`Takeaway bag with ${cartCount} items`}
+                className="relative flex h-10 w-10 items-center justify-center rounded-full border border-border-soft bg-surface/80 text-ink transition hover:border-brand/50 hover:text-brand"
+              >
+                <ShoppingBag className="h-4 w-4" strokeWidth={1.75} />
+                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-white dark:text-espresso-deep">
+                  {cartCount}
+                </span>
+              </Link>
+            )}
+
+            <Link
+              to="/booking"
+              className="hidden items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-semibold text-white shadow-[var(--shadow-xs)] transition-all hover:bg-brand-deep active:scale-95 lg:inline-flex dark:text-espresso-deep"
+            >
+              <Calendar className="h-3.5 w-3.5" strokeWidth={1.75} />
+              <span>Reserve</span>
+            </Link>
+
+            <ThemeToggle dark={dark} toggleDark={toggleDark} />
+
+            {/* Mobile Menu Button */}
+            <button
+              ref={toggleBtnRef}
+              type="button"
+              onClick={() => setOpen(!open)}
+              aria-label={open ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={open}
+              aria-controls="mobile-nav-overlay"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-border-soft bg-surface/80 text-ink transition hover:border-brand/40 md:hidden"
+            >
+              {open ? <X className="h-5 w-5" strokeWidth={1.75} /> : <MenuIcon className="h-5 w-5" strokeWidth={1.75} />}
+            </button>
+          </div>
+        </nav>
+      </motion.header>
+
+      {/* Full-Screen Editorial Mobile Menu Overlay */}
       <AnimatePresence>
         {open && (
           <motion.div
-            id="mobile-nav-drawer"
+            id="mobile-nav-overlay"
             ref={drawerRef}
             role="dialog"
             aria-modal="true"
             aria-label="Mobile navigation"
-            initial={{ opacity: 0, y: -10, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.98 }}
-            transition={{ duration: 0.22, ease: "easeOut" }}
-            className="mt-2 overflow-hidden rounded-2xl border border-border-soft bg-white/95 p-5 shadow-2xl backdrop-blur-2xl md:hidden dark:bg-card/96"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="fixed inset-0 z-[70] flex flex-col justify-between bg-canvas/96 px-6 pb-8 pt-24 backdrop-blur-2xl md:hidden"
           >
-            {/* Status Bar */}
-            <div className="mb-3 flex items-center justify-between border-b border-border-soft pb-2.5 text-xs text-ink-muted">
-              <span className="flex items-center gap-1.5 font-medium">
-                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                Open Daily: {CAFE_CONFIG.openingHours.weekday}
+            {/* Top Bar inside Overlay */}
+            <div className="flex items-center justify-between border-b border-border-soft pb-4">
+              <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
+                <span className="h-2 w-2 rounded-full bg-cardamom animate-pulse" />
+                Open Daily · {CAFE_CONFIG.openingHours.weekday}
               </span>
-              <span className="font-semibold text-brand">ChaiBean Cafe</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  toggleBtnRef.current?.focus();
+                }}
+                aria-label="Close menu"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-border-soft bg-surface text-ink"
+              >
+                <X className="h-5 w-5" strokeWidth={1.75} />
+              </button>
             </div>
 
-            {/* Nav Links */}
-            <div className="flex flex-col gap-1.5">
-              {NAV_LINKS.map((link) => {
+            {/* Giant Serif Links with Staggered Reveal */}
+            <nav className="my-auto flex flex-col gap-3" aria-label="Mobile links">
+              {NAV_LINKS.map((link, idx) => {
                 const isActive =
                   link.to === "/"
                     ? location.pathname === "/"
                     : location.pathname.startsWith(link.to);
 
                 return (
-                  <NavLink
+                  <motion.div
                     key={link.to}
-                    to={link.to}
-                    onClick={() => setOpen(false)}
-                    className={`rounded-2xl px-4 py-2.5 text-sm font-semibold transition-all ${
-                      isActive
-                        ? "bg-linear-to-r from-amber-800 to-amber-950 text-white shadow-md dark:from-card-elevated dark:to-card dark:text-ink"
-                        : "text-ink-muted hover:bg-card-elevated hover:text-brand dark:hover:bg-white/5 dark:hover:text-ink"
-                    }`}
+                    initial={{ opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.05 * idx, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                   >
-                    {link.label}
-                  </NavLink>
+                    <NavLink
+                      to={link.to}
+                      onClick={() => setOpen(false)}
+                      className={`group flex items-baseline justify-between py-2 font-display text-4xl font-semibold tracking-tight transition-colors ${
+                        isActive ? "text-brand italic" : "text-ink hover:text-brand"
+                      }`}
+                    >
+                      <span>{link.label}</span>
+                      <ArrowUpRight className="h-6 w-6 opacity-40 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:opacity-100" />
+                    </NavLink>
+                  </motion.div>
                 );
               })}
-            </div>
+              <motion.div
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.22, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                className="mt-2 flex gap-5 pt-2 text-sm font-medium text-ink-muted"
+              >
+                <Link to="/track" onClick={() => setOpen(false)} className="hover:text-brand">
+                  Track Order
+                </Link>
+                <Link to="/report" onClick={() => setOpen(false)} className="hover:text-brand">
+                  Feedback
+                </Link>
+              </motion.div>
+            </nav>
 
-            {/* Reserve CTA */}
-            <div className="mt-4 border-t border-border-soft pt-3">
+            {/* Bottom Pinned Reserve CTA & Cafe Details */}
+            <div className="space-y-4 border-t border-border-soft pt-5">
               <Link
                 to="/booking"
                 onClick={() => setOpen(false)}
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-linear-to-r from-amber-700 to-amber-900 py-3 text-center text-sm font-bold text-white shadow-md transition hover:from-amber-800 hover:to-amber-950 dark:from-card-elevated dark:to-card dark:text-ink dark:border dark:border-border-soft"
+                className="flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-linear-to-r from-[var(--cb-brand)] to-[var(--cb-brand-deep)] text-sm font-semibold text-white shadow-[var(--shadow-md)] dark:text-espresso-deep"
               >
-                <Calendar className="h-4 w-4" />
-                Reserve a Table
+                <Calendar className="h-4 w-4" strokeWidth={1.75} />
+                <span>Reserve a Table</span>
               </Link>
-            </div>
-
-            {/* Footer row */}
-            <div className="mt-3 flex items-center justify-between text-xs text-ink-muted">
-              <span>Artisan Quarter, Lane 42</span>
-              <a href="tel:+923001234567" className="flex items-center gap-1 text-brand hover:underline">
-                <Phone className="h-3 w-3" /> Call Cafe
-              </a>
+              <div className="flex items-center justify-between text-xs text-ink-muted">
+                <span>Artisan Quarter, Lane 42</span>
+                <a
+                  href={`tel:${CAFE_CONFIG.phone.replace(/\s+/g, "")}`}
+                  className="inline-flex items-center gap-1.5 font-semibold text-brand hover:underline"
+                >
+                  <Phone className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  <span>Call Cafe</span>
+                </a>
+              </div>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.header>
+    </>
   );
 }
