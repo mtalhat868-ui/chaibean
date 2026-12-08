@@ -323,11 +323,29 @@ async function cancelPublicBooking(ref, email, phone) {
   };
 }
 
+async function deleteBooking(id) {
+  checkDatabase();
+
+  if (!mongoose.isValidObjectId(id)) {
+    throw fail(400, "Invalid booking ID.");
+  }
+
+  const deleted = await Booking.findByIdAndDelete(id).lean();
+  if (!deleted) {
+    throw fail(404, "Booking not found.");
+  }
+
+  invalidateOverviewCache();
+  broadcastEvent("data_changed", { entity: "booking", id: String(deleted._id), deleted: true });
+  return deleted;
+}
+
 module.exports = {
   parseCafeDateTimeToUtc,
   createBooking,
   listBookings,
   updateBookingStatus,
+  deleteBooking,
   lookupBooking,
   cancelPublicBooking,
 };

@@ -2,11 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { Search, Sparkles, Coffee, Leaf, X, RefreshCw, AlertCircle } from "lucide-react";
-import MenuCard, { getProductImage } from "../components/MenuCard";
+import MenuCard from "../components/MenuCard";
 import Container from "../components/ui/Container";
 import Card from "../components/ui/Card";
 import { apiRequest } from "../lib/apiClient";
-import { handleImageFallback } from "../lib/imagePlaceholders";
+import { handleImageFallback, getProductImage } from "../lib/imagePlaceholders";
 import { usePageMeta } from "../lib/usePageMeta";
 
 const CATEGORIES = ["All", "Coffee", "Chai", "Cold Drinks", "Snacks"];

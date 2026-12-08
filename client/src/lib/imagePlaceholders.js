@@ -4,6 +4,7 @@
 // cafe interiors, and avatars. Guarantees that pictures ALWAYS render even when offline
 // or when remote CDNs (e.g. Unsplash) are slow or blocked.
 // =================================================================================================
+import { resolveMediaUrl } from "./mediaUrl";
 
 function createSvgDataUri(svgContent) {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgContent.trim())}`;
@@ -406,4 +407,47 @@ export function handleImageFallback(e, categoryOrName = "") {
     target.onerror = null; // Prevent loop
     target.src = fallback;
   }
+}
+
+const PRODUCT_IMAGE_FALLBACKS = {
+  espresso: "https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&w=800&q=80",
+  cappuccino: "https://images.unsplash.com/photo-1534778101976-62847782c213?auto=format&fit=crop&w=800&q=80",
+  "caramel latte": "https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=800&q=80",
+  "iced americano": "https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=800&q=80",
+  "doodh patti": "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=800&q=80",
+  "kadak chai": "https://images.unsplash.com/photo-1561336313-0bd5e0b27ec8?auto=format&fit=crop&w=800&q=80",
+  "kashmiri chai": "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=800&q=80",
+  "masala chai": "https://images.unsplash.com/photo-1597481499750-3e6b22637e12?auto=format&fit=crop&w=800&q=80",
+  "mint mojito": "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80",
+  "cold coffee": "https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=800&q=80",
+  "chicken sandwich": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=800&q=80",
+  "samosa plate": "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80",
+};
+
+const CATEGORY_FALLBACKS = {
+  coffee: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80",
+  chai: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=800&q=80",
+  "cold drinks": "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80",
+  snacks: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=80",
+};
+
+export function getProductImage(item) {
+  if (item?.image && typeof item.image === "string") {
+    const s = item.image.trim();
+    if (
+      s.startsWith("http://") ||
+      s.startsWith("https://") ||
+      s.startsWith("data:image/") ||
+      s.startsWith("/") ||
+      s.startsWith("blob:")
+    ) {
+      return resolveMediaUrl(s);
+    }
+  }
+  const key = (item?.name || "").toLowerCase().trim();
+  if (PRODUCT_IMAGE_FALLBACKS[key]) {
+    return PRODUCT_IMAGE_FALLBACKS[key];
+  }
+  const catKey = (item?.category || "").toLowerCase().trim();
+  return CATEGORY_FALLBACKS[catKey] || getFallbackImage(item?.name || item?.category);
 }

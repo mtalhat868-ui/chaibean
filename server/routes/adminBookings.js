@@ -2,7 +2,7 @@ const express = require("express");
 const { parseBookingStatus, cleanText } = require("../utils/sanitize");
 const { recordEvent } = require("../services/auditLogger");
 const { cleanIp } = require("../middleware/requireAdmin");
-const { listBookings, updateBookingStatus } = require("../services/cafeData");
+const { listBookings, updateBookingStatus, deleteBooking } = require("../services/cafeData");
 
 const router = express.Router();
 
@@ -43,6 +43,31 @@ router.patch("/:id", async (req, res) => {
   } catch (err) {
     const status = err.status || 400;
     res.status(status).json({ message: status >= 500 ? "Could not update booking." : err.message });
+  }
+});
+
+router.delete("/:id", async (req, res) => {
+  try {
+    const deleted = await deleteBooking(req.params.id);
+    recordEvent({
+      type: "BOOKING_DELETED",
+      category: "booking",
+      severity: "warning",
+      message: `Reservation for "${deleted.name}" permanently deleted`,
+      ip: cleanIp(req),
+      details: {
+        bookingId: deleted._id,
+        bookingRef: deleted.bookingRef,
+        guest: deleted.name,
+        date: deleted.date,
+        time: deleted.time,
+        status: deleted.status,
+      },
+    });
+    res.json({ ok: true, id: String(deleted._id) });
+  } catch (err) {
+    const status = err.status || 400;
+    res.status(status).json({ message: status >= 500 ? "Could not delete booking." : err.message });
   }
 });
 

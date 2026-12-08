@@ -9,6 +9,7 @@ import {
   LayoutGrid,
   List,
   Download,
+  Trash2,
 } from "lucide-react";
 import { adminFetch } from "./api";
 import { useAdminCachedQuery, useAdminData, formatExactDateTime } from "./adminDataHooks";
@@ -39,6 +40,7 @@ export default function BookingsPage() {
   const [selectedBooking, setSelectedBooking] = useState(null);
   const [adminMessageInput, setAdminMessageInput] = useState("");
   const [showMessageModal, setShowMessageModal] = useState(null); // null | { id, action, booking }
+  const [deleteTarget, setDeleteTarget] = useState(null); // null | booking object
 
   function fetchBookings() {
     return refetch({ silent: true }).catch((err) => {
@@ -79,6 +81,25 @@ export default function BookingsPage() {
     } catch (err) {
       if (err.status === 401) navigate("/admin/login", { replace: true });
       else showToast(err.message || "Failed to update reservation.", "error");
+    } finally {
+      setBusyId("");
+    }
+  }
+
+  async function deleteBookingRecord(id) {
+    setBusyId(id);
+    try {
+      await adminFetch(`/api/admin/bookings/${id}`, { method: "DELETE" });
+      dataCtx?.invalidateCache("overview");
+      if (selectedBooking && selectedBooking._id === id) {
+        setSelectedBooking(null);
+      }
+      setDeleteTarget(null);
+      showToast("Reservation permanently deleted from database.", "success");
+      await fetchBookings();
+    } catch (err) {
+      if (err.status === 401) navigate("/admin/login", { replace: true });
+      else showToast(err.message || "Failed to delete reservation.", "error");
     } finally {
       setBusyId("");
     }
@@ -394,15 +415,17 @@ export default function BookingsPage() {
                       )}
                     </td>
                     <td className="py-4 px-4">
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold capitalize ${
-                          b.status === "confirmed"
-                            ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300"
-                            : b.status === "rejected"
-                            ? "bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300"
-                            : "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300"
-                        }`}
-                      >
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold capitalize ${
+                            b.status === "confirmed"
+                              ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300"
+                              : b.status === "rejected"
+                              ? "bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300"
+                              : b.status === "cancelled"
+                              ? "bg-stone-200 text-stone-700 dark:bg-white/10 dark:text-[#ede8df]/75"
+                              : "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300"
+                          }`}
+                        >
                         <span className="h-1.5 w-1.5 rounded-full bg-current" />
                         {b.status}
                       </span>
@@ -443,9 +466,22 @@ export default function BookingsPage() {
                             type="button"
                             disabled={busyId === b._id}
                             onClick={() => openActionModal(b._id, "cancelled", b)}
-                            className="min-h-[34px] rounded-xl border border-stone-300 dark:border-white/15 bg-stone-100 dark:bg-white/5 px-2.5 py-1.5 text-xs font-semibold text-stone-700 dark:text-[#ede8df]/80 hover:bg-stone-200 dark:hover:bg-white/10 disabled:opacity-50 outline-none"
+                            className="min-h-[34px] rounded-xl border border-stone-300 dark:border-white/15 bg-stone-100 dark:bg-white/5 px-2.5 py-1.5 text-xs font-semibold text-stone-700 dark:text-[#ede8df]/80 hover:bg-stone-200 dark:hover:bg-white/10 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
                           >
                             Cancel
+                          </button>
+                        )}
+                        {(b.status === "rejected" || b.status === "cancelled") && (
+                          <button
+                            type="button"
+                            disabled={busyId === b._id}
+                            onClick={() => setDeleteTarget(b)}
+                            aria-label={`Delete reservation for ${b.name}`}
+                            className="min-h-[34px] inline-flex items-center gap-1 rounded-xl border border-red-600/30 bg-red-600 px-2.5 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-red-700 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                            title="Permanently Delete Reservation"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            <span>Delete</span>
                           </button>
                         )}
                       </div>
@@ -483,6 +519,8 @@ export default function BookingsPage() {
                         ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300"
                         : b.status === "rejected"
                         ? "bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300"
+                        : b.status === "cancelled"
+                        ? "bg-stone-200 text-stone-700 dark:bg-white/10 dark:text-[#ede8df]/75"
                         : "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300"
                     }`}
                   >
@@ -520,25 +558,46 @@ export default function BookingsPage() {
               </div>
 
               {/* Status Action Buttons */}
-              <div className="mt-5 flex items-center gap-2 pt-3 border-t border-amber-900/10 dark:border-white/10">
-                {b.status !== "confirmed" && (
+              <div className="mt-5 flex flex-wrap items-center gap-2 pt-3 border-t border-amber-900/10 dark:border-white/10">
+                {b.status !== "confirmed" && b.status !== "cancelled" && (
                   <button
                     type="button"
                     disabled={busyId === b._id}
-                    onClick={() => openActionModal(b._id, "confirmed")}
+                    onClick={() => openActionModal(b._id, "confirmed", b)}
                     className="flex-1 min-h-[38px] rounded-xl bg-linear-to-r from-emerald-600 to-teal-600 py-2 text-xs font-semibold text-white shadow hover:brightness-110 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
                   >
                     Confirm
                   </button>
                 )}
-                {b.status !== "rejected" && (
+                {b.status !== "rejected" && b.status !== "cancelled" && (
                   <button
                     type="button"
                     disabled={busyId === b._id}
-                    onClick={() => openActionModal(b._id, "rejected")}
+                    onClick={() => openActionModal(b._id, "rejected", b)}
                     className="flex-1 min-h-[38px] rounded-xl border border-red-600/30 bg-red-50 dark:bg-red-500/10 py-2 text-xs font-semibold text-red-800 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/20 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
                   >
                     Reject
+                  </button>
+                )}
+                {(b.status === "pending" || b.status === "confirmed") && (
+                  <button
+                    type="button"
+                    disabled={busyId === b._id}
+                    onClick={() => openActionModal(b._id, "cancelled", b)}
+                    className="min-h-[38px] rounded-xl border border-stone-300 dark:border-white/15 bg-stone-100 dark:bg-white/5 px-3 py-2 text-xs font-semibold text-stone-700 dark:text-[#ede8df]/80 hover:bg-stone-200 dark:hover:bg-white/10 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+                  >
+                    Cancel
+                  </button>
+                )}
+                {(b.status === "rejected" || b.status === "cancelled") && (
+                  <button
+                    type="button"
+                    disabled={busyId === b._id}
+                    onClick={() => setDeleteTarget(b)}
+                    className="flex-1 min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-red-600 py-2 px-3 text-xs font-semibold text-white shadow hover:bg-red-700 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>Delete</span>
                   </button>
                 )}
                 {b.status !== "pending" && (
@@ -618,6 +677,41 @@ export default function BookingsPage() {
             Cancel
           </button>
         </div>
+      </Modal>
+
+      {/* Delete Confirmation Modal */}
+      <Modal
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        title="Delete Reservation Permanently?"
+        description="Remove from Database"
+        maxWidth="max-w-md"
+      >
+        {deleteTarget && (
+          <div>
+            <p className="text-xs leading-relaxed text-stone-700 dark:text-[#ede8df]/80">
+              Do you want to keep <span className="font-semibold text-stone-900 dark:text-white">{deleteTarget.name}</span>&apos;s{" "}
+              <span className="capitalize font-semibold">{deleteTarget.status}</span> reservation ({deleteTarget.date} at {deleteTarget.time}) in the database, or permanently delete it? Once deleted, it cannot be recovered.
+            </p>
+            <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <button
+                type="button"
+                disabled={busyId === deleteTarget._id}
+                onClick={() => deleteBookingRecord(deleteTarget._id)}
+                className="flex-1 min-h-[40px] rounded-full bg-red-600 py-2.5 text-xs font-semibold text-white shadow-lg hover:bg-red-700 disabled:opacity-50 outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+              >
+                {busyId === deleteTarget._id ? "Deleting…" : "Delete Permanently"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                className="min-h-[40px] rounded-full border border-black/10 dark:border-white/10 bg-stone-100 dark:bg-white/5 px-5 py-2.5 text-xs font-semibold text-stone-700 dark:text-[#ede8df]/80 hover:bg-stone-200 dark:hover:bg-white/10 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+              >
+                Keep in Database
+              </button>
+            </div>
+          </div>
+        )}
       </Modal>
 
       {/* Reservation Details Modal */}

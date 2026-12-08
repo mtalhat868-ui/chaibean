@@ -11,11 +11,12 @@ const MAX_NOTE_LENGTH = 300;
 const MIN_GUESTS = 1;
 const MAX_GUESTS = 20;
 
-// Removes HTML tags and hidden control characters from any text.
+// Removes HTML tags, hidden control characters, and collapses repeated whitespace.
 function stripTags(value) {
   return String(value ?? "")
     .replace(/<[^>]*>/g, "")
     .replace(/[\p{Cc}]/gu, "")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
@@ -41,15 +42,18 @@ function isRealDate(value) {
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export function sanitizeBooking(form) {
-  return {
+  const sanitized = {
     name: stripTags(form.name).slice(0, 80),
-    email: stripTags(form.email || "").slice(0, 120),
     phone: stripTags(form.phone).replace(/[^\d+\-\s]/g, "").slice(0, 20),
     date: stripTags(form.date).slice(0, 10),
     time: stripTags(form.time).slice(0, 5),
     guests: Number.parseInt(form.guests, 10),
     note: stripTags(form.note).slice(0, MAX_NOTE_LENGTH),
   };
+  if (form.email !== undefined) {
+    sanitized.email = stripTags(form.email).slice(0, 120);
+  }
+  return sanitized;
 }
 
 export function validateBooking(form) {
@@ -75,6 +79,8 @@ export function validateBooking(form) {
 
   if (!TIME_PATTERN.test(form.time)) {
     errors.time = "Pick a valid time.";
+  } else if (form.time < "08:00" || form.time > "22:30") {
+    errors.time = "Reservations are available between 08:00 and 22:30.";
   }
 
   if (

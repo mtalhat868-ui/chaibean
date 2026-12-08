@@ -45,6 +45,7 @@ const {
   createBooking,
   listBookings,
   updateBookingStatus,
+  deleteBooking,
   lookupBooking,
   cancelPublicBooking,
 } = require("./bookingService");
@@ -100,6 +101,7 @@ module.exports = {
   createBooking,
   listBookings,
   updateBookingStatus,
+  deleteBooking,
   lookupBooking,
   cancelPublicBooking,
 

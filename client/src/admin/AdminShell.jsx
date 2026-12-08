@@ -246,7 +246,7 @@ export default function AdminShell() {
   const sessionMeta = getSessionMeta();
   const [authChecked, setAuthChecked] = useState(Boolean(token));
 
-  // Requirement 5: Shared Theme Synchronisation
+  // Requirement 5: Shared Theme Synchronization
   const [theme, setTheme] = useState(() => getInitialDashboardTheme());
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);

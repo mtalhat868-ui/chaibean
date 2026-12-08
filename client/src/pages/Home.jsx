@@ -4,7 +4,7 @@
 //   1. The four product thumbnails now live in a 4-column grid that always fits inside the right
 //      column, so the large showcase image can never hide them (no more overflow behind it).
 //   2. The selected thumbnail is highlighted with a border, glow and a small lift instead of a
-//      scale transform, so it never overlaps its neighbours. All four stay equal-sized squares.
+//      scale transform, so it never overlaps its neighbors. All four stay equal-sized squares.
 //   3. Smooth transitions for thumbnail state changes and for the swapped hero content.
 //   4. Hero is fully responsive: stacked on mobile/tablet, three-column on large desktops (xl+).
 //   5. Floating beans: rotation moved to an inner wrapper (an inline transform on the outer element
@@ -21,7 +21,6 @@ import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 
 import {
   Coffee,
-  Leaf,
   Clock,
   MapPin,
   Star,
@@ -30,7 +29,6 @@ import {
   Sparkles,
   UtensilsCrossed,
   ArrowRight,
-  Wifi,
   CheckCircle2,
   ShieldCheck,
   Flame,
@@ -38,8 +36,7 @@ import {
   Quote,
 } from "lucide-react";
 
-import { handleImageFallback, getFallbackImage } from "../lib/imagePlaceholders";
-import { getProductImage } from "../components/MenuCard";
+import { handleImageFallback, getProductImage } from "../lib/imagePlaceholders";
 
 // -------------------------------------------------------------------------------------------------
 // [DATA] Glacé Reference 4-Drink Collection (Matched to MongoDB Seed Model)
@@ -440,9 +437,9 @@ export default function Home() {
         </div>
 
         {/* Hero stage: strictly foreground (z-20) */}
-        <div className="relative z-20 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 xl:grid-cols-12 xl:gap-12">
-          {/* Left Column: Title, Description, Price & Order Button */}
-          <div className="min-w-0 text-center xl:col-span-4 xl:text-left">
+        <div className="relative z-20 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-6 sm:gap-8 xl:grid-cols-12 xl:gap-12">
+          {/* Left Column: Title, Description, Price & Order Button (3rd on mobile, 1st on desktop) */}
+          <div className="order-3 xl:order-1 min-w-0 text-center xl:col-span-4 xl:text-left">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeDrink.id}
@@ -497,8 +494,8 @@ export default function Home() {
             </AnimatePresence>
           </div>
 
-          {/* Center Column: Square product showcase with hover overlay */}
-          <div className="relative flex min-w-0 items-center justify-center xl:col-span-4">
+          {/* Center Column: Square product showcase with hover overlay (1st on mobile, 2nd on desktop) */}
+          <div className="order-1 xl:order-2 relative flex min-w-0 items-center justify-center xl:col-span-4">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeDrink.id}
@@ -556,8 +553,8 @@ export default function Home() {
             </AnimatePresence>
           </div>
 
-          {/* Right Column: Subtitle, secondary description & 4-card selector */}
-          <div className="flex min-w-0 flex-col items-center text-center xl:col-span-4 xl:items-end xl:text-right">
+          {/* Right Column: Subtitle, secondary description & 4-card selector (2nd on mobile with selector first, 3rd on desktop) */}
+          <div className="order-2 xl:order-3 flex min-w-0 flex-col-reverse items-center text-center xl:col-span-4 xl:flex-col xl:items-end xl:text-right">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeDrink.id}
@@ -565,7 +562,7 @@ export default function Home() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={prefersReducedMotion ? undefined : { opacity: 0, x: -25 }}
                 transition={{ duration: 0.4 }}
-                className="max-w-md"
+                className="mt-5 max-w-md xl:mt-0"
               >
                 <h3 className="font-display text-2xl italic text-ink sm:text-3xl dark:text-ink">
                   {activeDrink.subTitle}
@@ -580,12 +577,12 @@ export default function Home() {
             {/* ------------------------------------------------------------------------------- */}
             {/* 4-product selector: equal square cells in a grid that always fits its column.   */}
             {/* The selected card is highlighted (border, glow, lift) and never scaled, so it   */}
-            {/* cannot cover its neighbours or the showcase image.                              */}
+            {/* cannot cover its neighbors or the showcase image.                              */}
             {/* ------------------------------------------------------------------------------- */}
             <div
               role="group"
               aria-label="Choose a drink"
-              className="mt-8 grid w-full max-w-sm grid-cols-4 gap-3 sm:max-w-md sm:gap-4"
+              className="mt-0 xl:mt-8 grid w-full max-w-xs sm:max-w-md grid-cols-4 gap-2.5 sm:gap-4"
             >
               {GLACE_DRINKS.map((drink, idx) => {
                 const isSelected = idx === activeDrinkIndex;
