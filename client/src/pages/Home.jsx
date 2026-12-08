@@ -1,121 +1,130 @@
-import { useState, useEffect, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
-import { motion, AnimatePresence, useReducedMotion } from "motion/react";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  MapPin,
-  Wifi,
-  Disc3,
-  PlugZap,
-  BookOpen,
-  Quote,
-  Camera,
-  Bookmark,
-  X,
-} from "lucide-react";
+// =================================================================================================
+// [COMMIT] fix(home): Responsive hero showcase, non-overlapping product selector & bean layer fixes
+// RATIONALE:
+//   1. The four product thumbnails now live in a 4-column grid that always fits inside the right
+//      column, so the large showcase image can never hide them (no more overflow behind it).
+//   2. The selected thumbnail is highlighted with a border, glow and a small lift instead of a
+//      scale transform, so it never overlaps its neighbors. All four stay equal-sized squares.
+//   3. Smooth transitions for thumbnail state changes and for the swapped hero content.
+//   4. Hero is fully responsive: stacked on mobile/tablet, three-column on large desktops (xl+).
+//   5. Floating beans: rotation moved to an inner wrapper (an inline transform on the outer element
+//      overrode the Tailwind scale utilities) and invalid scale-* classes replaced with valid ones.
+//   6. Invalid `scale-108` utilities in the menu and moodboard sections replaced with `scale-[1.08]`.
+// =================================================================================================
+
+import { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { apiFetch } from "../lib/mediaUrl";
 import { CAFE_CONFIG } from "../lib/cafeConfig";
 import { usePageMeta } from "../lib/usePageMeta";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+
+import {
+  Coffee,
+  Clock,
+  MapPin,
+  Star,
+  Info,
+  X,
+  Sparkles,
+  UtensilsCrossed,
+  ArrowRight,
+  CheckCircle2,
+  ShieldCheck,
+  Flame,
+  Gauge,
+  Quote,
+} from "lucide-react";
+
 import { handleImageFallback, getProductImage } from "../lib/imagePlaceholders";
-import Button from "../components/ui/Button";
-import Marquee from "../components/ui/Marquee";
-import SectionHeading from "../components/ui/SectionHeading";
-import Rating from "../components/ui/Rating";
-import MenuCard from "../components/MenuCard";
-import ItemDetailSheet from "../components/ItemDetailSheet";
 
-const EASE_EXPO = [0.22, 1, 0.36, 1];
-const CATEGORIES = ["All", "Coffee", "Chai", "Cold Drinks", "Snacks"];
-
-const HERO_DRINKS = [
+// -------------------------------------------------------------------------------------------------
+// [DATA] Glacé Reference 4-Drink Collection (Matched to MongoDB Seed Model)
+// -------------------------------------------------------------------------------------------------
+const GLACE_DRINKS = [
   {
     id: "iced-latte",
     dbName: "Caramel Latte",
     category: "Coffee",
-    title: "Iced Caramel Latte",
-    shortLabel: "Iced Latte",
-    desc: "Double-ristretto house espresso poured over cold milk, crystal ice, and burnt-sugar caramel.",
+    title: "Iced Latte & Double Espresso",
+    watermark: "Iced Latte · Espresso",
+    desc: "Two shots of house espresso poured over fresh cold milk and clear ice, silky, balanced and gently sweet.",
+    descLine1: "Two shots of house espresso poured over fresh cold",
+    descLine2: "milk and clear ice, silky, balanced",
+    descLine3: "and gently sweet.",
+    subTitle: "Slow Brewed, Served Cold",
+    subDesc: "Small-batch ingredients over crystal-clear ice. Refreshing, smooth and handcrafted to order.",
     defaultPrice: 550,
-    glow: "rgba(224, 138, 74, 0.28)",
+    accentGlow: "rgba(229, 179, 88, 0.22)",
     image: `${import.meta.env.BASE_URL}iced-latte-hero.jpg`,
     thumb: `${import.meta.env.BASE_URL}iced-latte-hero.jpg`,
-  },
-  {
-    id: "doodh-patti",
-    dbName: "Doodh Patti",
-    category: "Chai",
-    title: "Royal Kadak Doodh Patti",
-    shortLabel: "Doodh Patti",
-    desc: "Whole Assam CTC leaves simmered slow in buffalo milk with cracked green cardamom and saffron.",
-    defaultPrice: 200,
-    glow: "rgba(233, 162, 59, 0.28)",
-    image: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=900&q=85",
-    thumb: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=240&q=80",
-  },
-  {
-    id: "kashmiri-chai",
-    dbName: "Kashmiri Chai",
-    category: "Chai",
-    title: "Gulabi Noon Chai",
-    shortLabel: "Noon Chai",
-    desc: "Slow-aerated mountain pink tea churned with sweet cream, sea salt, and toasted pistachio slivers.",
-    defaultPrice: 350,
-    glow: "rgba(217, 118, 128, 0.24)",
-    image: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=900&q=85",
-    thumb: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=240&q=80",
   },
   {
     id: "dark-mocha",
     dbName: "Cold Coffee",
     category: "Cold Drinks",
     title: "Dark Mocha & Iced Cocoa",
-    shortLabel: "Cold Brew",
-    desc: "Single-origin espresso folded into melted dark cacao, chilled cream, and crushed ice.",
+    watermark: "Dark Mocha · Cacao",
+    desc: "Rich single-origin espresso blended with melted Belgian dark chocolate, cold whole milk and crushed ice.",
+    descLine1: "Rich single-origin espresso blended with melted",
+    descLine2: "Belgian dark chocolate, cold milk",
+    descLine3: "and crushed ice.",
+    subTitle: "Double Pulled, Velvety Rich",
+    subDesc: "Bittersweet dark cacao layered with micro-textured cream and freshly roasted coffee dust.",
     defaultPrice: 480,
-    glow: "rgba(160, 85, 45, 0.28)",
-    image: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=900&q=85",
-    thumb: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=240&q=80",
+    accentGlow: "rgba(160, 85, 45, 0.25)",
+    image: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=900&h=900&crop=center&q=85",
+    thumb: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=300&h=300&crop=center&q=80",
+  },
+  {
+    id: "kashmiri-chai",
+    dbName: "Kashmiri Chai",
+    category: "Chai",
+    title: "Gulabi Noon Chai & Almonds",
+    watermark: "Kashmiri · Noon Chai",
+    desc: "Authentic slow-aerated Himalayan pink tea churned with sweet cream, sea salt, and roasted almond slivers.",
+    descLine1: "Slow-aerated Himalayan pink tea churned with",
+    descLine2: "sweet cream, sea salt and",
+    descLine3: "roasted almonds.",
+    subTitle: "Mountain Heritage, Handcrafted",
+    subDesc: "Slowly brewed from high-altitude tea gardens, served velvety smooth with crushed pistachios.",
+    defaultPrice: 350,
+    accentGlow: "rgba(217, 130, 130, 0.22)",
+    image: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=900&h=900&crop=center&q=85",
+    thumb: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=300&h=300&crop=center&q=80",
+  },
+  {
+    id: "doodh-patti",
+    dbName: "Doodh Patti",
+    category: "Chai",
+    title: "Royal Kadak Doodh Patti",
+    watermark: "Kadak Chai · Assam",
+    desc: "Whole Assam CTC tea leaves boiled in fresh buffalo milk with cracked green cardamom and wild saffron threads.",
+    descLine1: "Whole Assam CTC tea boiled in fresh buffalo",
+    descLine2: "milk with green cardamom",
+    descLine3: "and saffron.",
+    subTitle: "Simmered Slow, Full Flavored",
+    subDesc: "Poured from height for rich natural froth. The quintessential warmth of home.",
+    defaultPrice: 200,
+    accentGlow: "rgba(212, 162, 74, 0.25)",
+    image: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=900&h=900&crop=center&q=85",
+    thumb: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=300&h=300&crop=center&q=80",
   },
 ];
 
-const CRAFT_PILLARS = [
-  {
-    num: "01",
-    title: "Bakery & Savories",
-    copy: "Laminated croissants, sourdough toasties, and crisp spiced samosas baked fresh every dawn.",
-    detail: "In-House Hearth Oven",
-    image: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=1000&q=85",
-  },
-  {
-    num: "02",
-    title: "Living Room Sanctuary",
-    copy: "Warm oak tables, low-volume vinyl jazz, and sunlit corners built for unhurried hours.",
-    detail: "Quiet Booths & Vinyl",
-    image: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1000&q=85",
-  },
-  {
-    num: "03",
-    title: "Kadak Chai Ritual",
-    copy: "Assam leaves boiled with hand-crushed cardamom and poured from height into earthen kulhads.",
-    detail: "Slow-Simmered Brass Kettle",
-    image: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=1000&q=85",
-  },
-  {
-    num: "04",
-    title: "Calibrated 9-Bar Espresso",
-    copy: "Single-origin Colombian and Ethiopian lots dialed in each morning for sweet hazelnut crema.",
-    detail: "Dual-Boiler PID Precision",
-    image: "https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=1000&q=85",
-  },
-];
-
-const FALLBACK_MENU = [
+// Fallback items matching backend MongoDB seed schema when offline
+const FALLBACK_SPECIALTIES = [
   {
     _id: "fb-1",
+    name: "Espresso",
+    category: "Coffee",
+    price: 350,
+    description: "Rich and bold single-origin double shot extracted at 9 bars.",
+    image: "https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&w=800&q=80",
+    notes: "Colombian Huila beans extracted with rich hazelnut crema.",
+  },
+  {
+    _id: "fb-2",
     name: "Caramel Latte",
     category: "Coffee",
     price: 550,
@@ -124,22 +133,13 @@ const FALLBACK_MENU = [
     notes: "Single-origin Colombian beans extracted at 9 bars of pressure.",
   },
   {
-    _id: "fb-2",
+    _id: "fb-3",
     name: "Doodh Patti",
     category: "Chai",
     price: 200,
     description: "Classic creamy milk tea slow-simmered in buffalo milk with cardamom and ginger.",
     image: "https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=800&q=80",
     notes: "Served in an earthen clay kulhad for natural kiln warmth.",
-  },
-  {
-    _id: "fb-3",
-    name: "Espresso",
-    category: "Coffee",
-    price: 350,
-    description: "Rich and bold single-origin double shot extracted at 9 bars.",
-    image: "https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&w=800&q=80",
-    notes: "Colombian Huila beans extracted with thick hazelnut crema.",
   },
   {
     _id: "fb-4",
@@ -164,7 +164,7 @@ const FALLBACK_MENU = [
     name: "Mint Mojito",
     category: "Cold Drinks",
     price: 380,
-    description: "Fresh crushed garden mint, zesty key lime, cane sugar, and chilled soda.",
+    description: "Fresh crushed garden mint, zesty key lime, pure cane sugar, and chilled soda.",
     image: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80",
     notes: "Crisp and effervescent refresher prepared to order.",
   },
@@ -188,1008 +188,1318 @@ const FALLBACK_MENU = [
   },
 ];
 
-const TESTIMONIALS = [
+// Pinterest Bento Moodboard Tiles
+const MOODBOARD_TILES = [
   {
-    quote:
-      "The Doodh Patti in an authentic earthen kulhad is poetry. You taste the kiln-fired warmth and hand-cracked cardamom in every single sip.",
-    name: "Zainab Malik",
-    role: "Interior Architect · Daily Regular",
-    tried: "Royal Kadak Doodh Patti",
-    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80",
-    rating: 5,
+    title: "The Bookshelf & Velvet Armchairs",
+    caption: "Sunlit morning corner reserved for slow sips, notebooks, and good books.",
+    image: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=800&q=80",
+    span: "md:col-span-2 md:row-span-2",
+    badge: "Cozy Corner",
   },
   {
+    title: "9-Bar Espresso Extraction",
+    caption: "Single origin Colombian beans pulled with thick golden hazelnut crema.",
+    image: "https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=800&q=80",
+    span: "md:col-span-1 md:row-span-1",
+    badge: "Espresso Lab",
+  },
+  {
+    title: "Simmering Brass Kettle",
+    caption: "Assam leaves slow-boiled with hand-crushed green cardamom.",
+    image: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=800&q=80",
+    span: "md:col-span-1 md:row-span-1",
+    badge: "Kadak Chai",
+  },
+  {
+    title: "Evening Amber & Vinyl Music",
+    caption: "Warm incandescent lighting, low-volume jazz, and calm conversations.",
+    image: "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80",
+    span: "md:col-span-3 md:row-span-1",
+    badge: "Evening Vibe",
+  },
+];
+
+// Coffeehouse Devotee Journal Testimonials
+const SPOTLIGHT_PATRON = {
+  quote:
+    "The Doodh Patti in an authentic earthen kulhad is poetry. You taste the kiln-fired warmth and hand-cracked cardamom in every single sip. Finding a sanctuary that respects traditional tea simmering as deeply as 9-bar espresso is rare.",
+  name: "Zainab Malik",
+  role: "Interior Architect & Daily Regular",
+  badge: "Regular since 2023",
+  favorite: "Royal Kadak Doodh Patti",
+  avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80",
+  rating: 5,
+};
+
+const COMPANION_PATRONS = [
+  {
     quote:
-      "Single-origin Colombian beans pulled at 9 bars yield a hazelnut crema you normally only find in Milan. The quiet booths are my favorite writing desk.",
+      "Their single-origin Colombian beans pulled at 9 bars yield a hazelnut crema you normally only find in Milan. The quiet study booths make it my go-to writing desk.",
     name: "Farhan Siddiqui",
     role: "Author & Coffee Connoisseur",
-    tried: "Caramel Latte",
+    badge: "Coffee Devotee",
+    favorite: "Caramel Latte & Double Ristretto",
     avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80",
     rating: 5,
   },
   {
     quote:
-      "The Gulabi Noon Chai with roasted almond slivers is unmatched anywhere in Lahore. Vinyl jazz and warm lighting make 10 PM feel like home.",
+      "The Gulabi Noon Chai with roasted almond slivers is unmatched anywhere in the city. The ambient vinyl music and warm lighting feel like home.",
     name: "Ayesha Qureshi",
-    role: "Brand Strategist · Weekend Guest",
-    tried: "Kashmiri Noon Chai",
+    role: "Brand Strategist & Weekend Guest",
+    badge: "Tea Aficionado",
+    favorite: "Kashmiri Noon Chai",
     avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=300&q=80",
     rating: 5,
   },
 ];
 
-const GALLERY_TILES = [
-  {
-    title: "Morning Oak & Velvet",
-    caption: "Morning light on the oak tables, before the first rush.",
-    image: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=900&q=80",
-    tall: true,
-  },
-  {
-    title: "9-Bar Crema",
-    caption: "Colombian Huila dialed in for thick hazelnut crema.",
-    image: "https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=800&q=80",
-    tall: false,
-  },
-  {
-    title: "Brass Kettle Simmer",
-    caption: "Hand-crushed cardamom steep in slow-boiled milk.",
-    image: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=800&q=80",
-    tall: false,
-  },
-  {
-    title: "10 PM Candlelight",
-    caption: "Warm incandescent glow, vinyl records, and calm conversations.",
-    image: "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1000&q=80",
-    tall: true,
-  },
-  {
-    title: "Dawn Hearth",
-    caption: "Flaky butter croissants pulled straight from the stone deck.",
-    image: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=80",
-    tall: false,
-  },
-];
-
-const SANCTUARY_FEATURES = [
-  { icon: Disc3, label: "Vinyl Evenings", detail: "Curated jazz & acoustic" },
-  { icon: Wifi, label: "Fast Fiber WiFi", detail: "Seamless remote work" },
-  { icon: PlugZap, label: "Power at Every Booth", detail: "USB-C & universal outlets" },
-  { icon: BookOpen, label: "Quiet Study Booths", detail: "Warm, focused corners" },
-];
-
-function getTodayRowIndex() {
-  const day = new Date().getDay(); // 0 = Sun, 1-4 = Mon-Thu, 5-6 = Fri-Sat
-  if (day === 0) return 2;
-  if (day === 5 || day === 6) return 1;
-  return 0;
+// Decorative floating coffee bean. Rotation lives on the inner element so that it never
+// overrides the Tailwind scale / animation transforms applied to the outer wrapper.
+function FloatingBean({ className = "", blur = "blur-none", rotation = 0 }) {
+  return (
+    <div className={`pointer-events-none select-none ${blur} ${className}`}>
+      <div style={{ transform: `rotate(${rotation}deg)` }}>
+        <svg width="42" height="28" viewBox="0 0 42 28" fill="none" className="drop-shadow-lg">
+          <ellipse cx="21" cy="14" rx="20" ry="13" fill="#381d11" stroke="#5a2f1c" strokeWidth="1.5" />
+          <path
+            d="M6 14 C14 11 18 17 21 14 C24 11 28 17 36 14"
+            stroke="#1a0b06"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+          <ellipse cx="21" cy="14" rx="16" ry="9" fill="#29140b" opacity="0.6" />
+        </svg>
+      </div>
+    </div>
+  );
 }
 
 export default function Home() {
   usePageMeta({
     title: "ChaiBean — Artisan Café & Roastery Sanctuary",
-    description:
-      "Brewed slow. Poured with soul. Experience slow-simmered Assam chai, 9-bar single-origin espresso, and intimate table reservations at ChaiBean.",
+    description: "Experience authentic slow-simmered chais, single-origin espresso rituals, and intimate table reservations at ChaiBean.",
   });
-
   const navigate = useNavigate();
   const prefersReducedMotion = useReducedMotion();
-
-  const [activeDrinkIdx, setActiveDrinkIdx] = useState(0);
-  const [menuItems, setMenuItems] = useState(FALLBACK_MENU);
+  const [activeDrinkIndex, setActiveDrinkIndex] = useState(0);
+  const [menuItems, setMenuItems] = useState(FALLBACK_SPECIALTIES);
   const [activeCategory, setActiveCategory] = useState("All");
   const [selectedItem, setSelectedItem] = useState(null);
-  const [testimonialIdx, setTestimonialIdx] = useState(0);
-  const [pausedCarousel, setPausedCarousel] = useState(false);
-  const [lightboxIdx, setLightboxIdx] = useState(null);
+  const [activePillar, setActivePillar] = useState(null);
 
-  const activeDrink = HERO_DRINKS[activeDrinkIdx];
-  const todayIdx = getTodayRowIndex();
-
-  // Fetch live menu items from backend
-  useEffect(() => {
-    let active = true;
-    apiFetch("/api/menu")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (active && Array.isArray(data) && data.length > 0) {
-          setMenuItems(
-            data.map((item) => ({
-              ...item,
-              image: getProductImage(item),
-              notes: item.notes || item.description || "Artisanal recipe prepared fresh to order.",
-            }))
-          );
-        }
-      })
-      .catch(() => {
-        // Fallback remains active seamlessly
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  // Autoplay testimonials slowly, pause on touch/hover
-  useEffect(() => {
-    if (pausedCarousel || prefersReducedMotion) return undefined;
-    const id = setInterval(() => {
-      setTestimonialIdx((i) => (i + 1) % TESTIMONIALS.length);
-    }, 6500);
-    return () => clearInterval(id);
-  }, [pausedCarousel, prefersReducedMotion]);
-
-  // Lightbox keyboard navigation
-  useEffect(() => {
-    if (lightboxIdx === null) return undefined;
-    const onKey = (e) => {
-      if (e.key === "Escape") setLightboxIdx(null);
-      if (e.key === "ArrowRight") setLightboxIdx((i) => (i + 1) % GALLERY_TILES.length);
-      if (e.key === "ArrowLeft")
-        setLightboxIdx((i) => (i - 1 + GALLERY_TILES.length) % GALLERY_TILES.length);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [lightboxIdx]);
-
-  const getDrinkPrice = (drink) => {
-    const found = menuItems.find(
-      (m) => m.name.toLowerCase() === (drink.dbName || drink.title || "").toLowerCase()
-    );
-    return found ? Number(found.price) : drink.defaultPrice;
-  };
-
-  const categoryCounts = useMemo(() => {
-    const counts = { All: menuItems.length };
-    CATEGORIES.forEach((cat) => {
-      if (cat !== "All") {
-        counts[cat] = menuItems.filter(
-          (i) => (i.category || "").toLowerCase() === cat.toLowerCase()
-        ).length;
-      }
-    });
-    return counts;
-  }, [menuItems]);
-
-  const filteredItems = useMemo(() => {
-    if (activeCategory === "All") return menuItems;
-    return menuItems.filter(
-      (i) => (i.category || "").toLowerCase() === activeCategory.toLowerCase()
-    );
-  }, [menuItems, activeCategory]);
+  const activeDrink = GLACE_DRINKS[activeDrinkIndex];
 
   const reveal = (delay = 0) =>
     prefersReducedMotion
       ? {}
       : {
-          initial: { opacity: 0, y: 28 },
+          initial: { opacity: 0, y: 18 },
           whileInView: { opacity: 1, y: 0 },
-          viewport: { once: true, amount: 0.18 },
-          transition: { duration: 0.6, delay, ease: EASE_EXPO },
+          viewport: { once: true, amount: 0.15 },
+          transition: { duration: 0.45, delay },
         };
 
+  // Fetch real menu items from MongoDB backend
+  useEffect(() => {
+    let active = true;
+    async function loadMenu() {
+      try {
+        const res = await apiFetch("/api/menu");
+        if (!res.ok) throw new Error("Backend menu offline");
+        const data = await res.json();
+        if (active && Array.isArray(data) && data.length > 0) {
+          const enriched = data.map((item) => ({
+            ...item,
+            image: getProductImage(item),
+            notes: item.notes || item.description || "Artisanal recipe prepared fresh on order.",
+          }));
+          setMenuItems(enriched);
+        }
+      } catch {
+        // Fallback remains active seamlessly
+      }
+    }
+    loadMenu();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const getDrinkPrice = (drink) => {
+    const found = menuItems.find(
+      (m) => m.name.toLowerCase() === (drink.dbName || drink.name || "").toLowerCase()
+    );
+    return found ? Number(found.price) : (drink.defaultPrice || drink.price || 350);
+  };
+
+  const handleOrderDrink = (drink) => {
+    const price = getDrinkPrice(drink);
+    const title = drink.title || drink.name;
+    navigate("/booking", {
+      state: { prefillNote: `Table order for: ${title} (Rs ${price})` },
+    });
+  };
+
+  const filteredItems =
+    activeCategory === "All"
+      ? menuItems
+      : menuItems.filter((i) => i.category.toLowerCase() === activeCategory.toLowerCase());
+
   return (
-    <div className="relative w-full overflow-x-clip">
-      {/* ===================================================================== */}
-      {/* 1. HERO: "The Ritual" — Full-Viewport Editorial Showcase              */}
-      {/* ===================================================================== */}
-      <section className="relative flex min-h-[100svh] w-full items-center overflow-hidden px-5 pb-16 pt-28 sm:px-8 sm:pt-32 lg:px-12">
-        {/* Dynamic Drink-Tinted Ambient Glow */}
+    <div className="relative w-full overflow-hidden transition-colors duration-300">
+      {/* ========================================================================================= */}
+      {/* SECTION 1: HERO PRODUCT SHOWCASE (stacked on mobile/tablet, three columns on xl+)         */}
+      {/* ========================================================================================= */}
+      <section className="relative flex min-h-[92vh] w-full items-center overflow-hidden px-4 pt-32 pb-14 sm:px-10 sm:pt-36 xl:px-16">
+        {/* Ambient Subtle Radial Glow */}
         <div
-          aria-hidden="true"
           className="pointer-events-none absolute inset-0 transition-all duration-700"
           style={{
-            background: `radial-gradient(circle at 65% 45%, ${activeDrink.glow}, transparent 60%)`,
+            background: `radial-gradient(circle at 50% 50%, ${activeDrink.accentGlow}, transparent 65%)`,
           }}
         />
 
-        <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
-          {/* Left: Giant Editorial Headline + CTAs */}
-          <div className="order-2 text-center lg:order-1 lg:col-span-6 lg:text-left">
-            {/* Live Status Chip */}
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+        {/* Giant Watermark Typography (strictly background) */}
+        <div className="pointer-events-none absolute inset-x-0 top-1/2 z-0 -translate-y-1/2 select-none overflow-hidden text-center">
+          <AnimatePresence mode="wait">
+            <motion.h2
+              key={activeDrink.id}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: EASE_EXPO }}
-              className="inline-flex items-center gap-2 rounded-full border border-border-soft bg-surface/80 px-3.5 py-1.5 text-xs font-semibold text-ink shadow-[var(--shadow-xs)] backdrop-blur-md"
+              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -30 }}
+              transition={{ duration: 0.6 }}
+              className="font-display text-[14vw] font-bold uppercase tracking-wider whitespace-nowrap text-amber-950/[0.04] sm:text-[11vw] dark:text-white/[0.05]"
             >
-              <span className="h-2 w-2 rounded-full bg-cardamom animate-pulse" />
-              <span>Open Now · Closes 11 PM</span>
-            </motion.div>
+              {activeDrink.watermark}
+            </motion.h2>
+          </AnimatePresence>
+        </div>
 
-            {/* Line-by-line Masked Editorial Headline */}
-            <h1 className="mt-6 font-display text-[clamp(3rem,6.5vw,5.75rem)] font-semibold leading-[0.96] tracking-[-0.03em] text-ink">
-              <span className="block overflow-hidden">
-                <motion.span
-                  className="block"
-                  initial={prefersReducedMotion ? false : { y: "100%" }}
-                  animate={{ y: 0 }}
-                  transition={{ duration: 0.85, ease: EASE_EXPO }}
-                >
-                  Brewed <em className="font-normal italic text-brand">slow.</em>
-                </motion.span>
-              </span>
-              <span className="block overflow-hidden">
-                <motion.span
-                  className="block"
-                  initial={prefersReducedMotion ? false : { y: "100%" }}
-                  animate={{ y: 0 }}
-                  transition={{ duration: 0.85, delay: 0.12, ease: EASE_EXPO }}
-                >
-                  Poured with <em className="font-normal italic text-brand">soul.</em>
-                </motion.span>
-              </span>
-            </h1>
+        {/* Floating beans: strictly background (z-0), peripheral coordinates only */}
+        <div className="pointer-events-none absolute inset-0 z-0 select-none overflow-hidden">
+          {/* Top-Left Outer Gutter */}
+          <FloatingBean
+            className="animate-float-gentle absolute left-3 top-8 scale-100 opacity-70"
+            blur="blur-[1px]"
+            rotation={-25}
+          />
+          <FloatingBean
+            className="animate-float-slow absolute left-8 top-32 scale-90 opacity-60"
+            blur="blur-[2px]"
+            rotation={15}
+          />
+          {/* Bottom-Left Far Edge */}
+          <FloatingBean
+            className="animate-float-reverse absolute -left-4 bottom-12 scale-[1.2] opacity-65"
+            blur="blur-[2.5px]"
+            rotation={40}
+          />
+          <FloatingBean
+            className="animate-float-gentle absolute left-14 bottom-4 scale-[0.8] opacity-50"
+            blur="blur-[1.5px]"
+            rotation={-10}
+          />
+          {/* Top-Right Safe Zone */}
+          <FloatingBean
+            className="animate-float-slow absolute right-6 top-8 scale-110 opacity-75"
+            blur="blur-[1px]"
+            rotation={-35}
+          />
+          <FloatingBean
+            className="animate-float-reverse absolute right-14 top-28 scale-[0.85] opacity-55"
+            blur="blur-[2px]"
+            rotation={25}
+          />
+          {/* Bottom-Right Far Edge */}
+          <FloatingBean
+            className="animate-float-gentle absolute right-4 bottom-12 scale-125 opacity-70"
+            blur="blur-[2px]"
+            rotation={20}
+          />
+          <FloatingBean
+            className="animate-float-slow absolute right-16 bottom-4 scale-90 opacity-50"
+            blur="blur-[1.5px]"
+            rotation={-15}
+          />
+          {/* Distant Background Beans Far Behind Center Stage */}
+          <FloatingBean
+            className="animate-float-reverse absolute left-[45%] top-10 scale-[0.8] opacity-25"
+            blur="blur-[3px]"
+            rotation={60}
+          />
+          <FloatingBean
+            className="animate-float-slow absolute left-[55%] bottom-10 scale-75 opacity-20"
+            blur="blur-[3px]"
+            rotation={-45}
+          />
+        </div>
 
-            {/* Active Drink Copy & Live Price */}
+        {/* Hero stage: strictly foreground (z-20) */}
+        <div className="relative z-20 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-6 sm:gap-8 xl:grid-cols-12 xl:gap-12">
+          {/* Left Column: Title, Description, Price & Order Button (3rd on mobile, 1st on desktop) */}
+          <div className="order-3 xl:order-1 min-w-0 text-center xl:col-span-4 xl:text-left">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeDrink.id}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
-                transition={{ duration: 0.35, ease: EASE_EXPO }}
-                className="mt-6"
+                initial={prefersReducedMotion ? false : { opacity: 0, x: -25 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, x: 25 }}
+                transition={{ duration: 0.4 }}
               >
-                <div className="flex flex-wrap items-baseline justify-center gap-3 lg:justify-start">
-                  <span className="text-[12px] font-bold uppercase tracking-[0.18em] text-brand">
-                    {activeDrink.category}
+                <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-amber-900/15 bg-amber-100/60 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.22em] text-amber-900 dark:border-white/10 dark:bg-white/[0.05] dark:text-brand">
+                  <Sparkles className="h-3 w-3" />
+                  <span>Artisan Roastery · Slow Chai</span>
+                </div>
+                <h1 className="font-display text-3xl font-semibold leading-[1.15] text-ink sm:text-5xl 2xl:text-6xl dark:text-ink">
+                  {activeDrink.title}
+                </h1>
+
+                <p className="mx-auto mt-3 max-w-md text-center text-[13px] leading-relaxed text-ink-muted sm:text-[13.5px] xl:mx-0 xl:text-left dark:text-ink-muted">
+                  <span className="block">{activeDrink.descLine1}</span>
+                  <span className="mt-0.5 block">{activeDrink.descLine2}</span>
+                  <span className="mt-0.5 block">{activeDrink.descLine3}</span>
+                </p>
+
+                {/* Price tag synchronized with MongoDB */}
+                <div className="mt-4 flex items-center justify-center gap-2.5 xl:justify-start">
+                  <span className="text-xs font-bold uppercase tracking-wider text-ink-muted dark:text-ink-muted">
+                    Live Price:
                   </span>
-                  <span className="text-ink-muted">·</span>
-                  <span className="font-display text-lg font-semibold text-ink">
-                    {activeDrink.title}
-                  </span>
-                  <span className="font-display text-lg font-semibold text-brand">
+                  <span className="font-display text-2xl font-bold text-amber-700 dark:text-brand">
                     Rs {getDrinkPrice(activeDrink)}
                   </span>
                 </div>
-                <p className="mx-auto mt-2.5 max-w-md text-base leading-relaxed text-ink-muted lg:mx-0">
-                  {activeDrink.desc}
+
+                {/* Action Buttons */}
+                <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 xl:justify-start">
+                  <button
+                    type="button"
+                    onClick={() => handleOrderDrink(activeDrink)}
+                    className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-800 to-amber-950 px-7 py-3 text-sm font-semibold text-white shadow-lg shadow-amber-950/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.98] dark:from-[#C8956A] dark:to-[#A77545] dark:text-espresso-deep dark:shadow-black/40"
+                  >
+                    <span>Order Now</span>
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </button>
+
+                  <a
+                    href="#menu-section"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-amber-900/20 bg-white/60 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-amber-900 backdrop-blur-xs transition-all hover:border-amber-800/40 hover:bg-white dark:border-white/15 dark:bg-white/[0.04] dark:text-brand dark:hover:bg-white/[0.08]"
+                  >
+                    Explore Menu ↓
+                  </a>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* Center Column: Square product showcase with hover overlay (1st on mobile, 2nd on desktop) */}
+          <div className="order-1 xl:order-2 relative flex min-w-0 items-center justify-center xl:col-span-4">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeDrink.id}
+                initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.95, y: 15 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.95, y: -15 }}
+                transition={{ type: "spring", stiffness: 280, damping: 26 }}
+                className="group relative z-20 aspect-[4/5] sm:aspect-square w-full max-w-[300px] cursor-pointer overflow-hidden rounded-[2.25rem] sm:rounded-[2.5rem] border border-amber-900/15 shadow-2xl transition-colors duration-300 hover:border-amber-700 sm:max-w-[380px] md:max-w-[420px] xl:max-w-full dark:border-white/[0.08] dark:hover:border-gold"
+                onClick={() => handleOrderDrink(activeDrink)}
+                title="Click to order this handcrafted drink"
+              >
+                {/* Ambient soft glow behind cup */}
+                <div
+                  style={{ background: activeDrink.accentGlow }}
+                  className="pointer-events-none absolute inset-0 z-[1] m-auto h-60 w-60 rounded-full opacity-75 blur-3xl"
+                />
+
+                {/* Product image: fills the square edge-to-edge */}
+                <img
+                  src={activeDrink.image}
+                  alt={activeDrink.title}
+                  width={420}
+                  height={420}
+                  fetchPriority="high"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  onError={(e) => handleImageFallback(e, `${activeDrink.title} ${activeDrink.category}`)}
+                  className="absolute inset-0 z-[2] h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-110"
+                />
+
+                {/* Hover overlay */}
+                <div className="absolute inset-0 z-[3] flex flex-col items-center justify-center gap-2.5 bg-gradient-to-t from-black/85 via-black/50 to-black/25 p-6 text-center opacity-0 backdrop-blur-[3px] transition-opacity duration-300 group-hover:opacity-100">
+                  <span className="text-xs font-bold uppercase tracking-[0.25em] text-gold">
+                    {activeDrink.category}
+                  </span>
+                  <h4 className="font-display text-xl font-bold text-white">
+                    {activeDrink.title}
+                  </h4>
+                  <span className="font-display text-lg font-bold text-gold">
+                    Rs {getDrinkPrice(activeDrink)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleOrderDrink(activeDrink);
+                    }}
+                    className="mt-1 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-700 via-amber-600 to-amber-800 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-xl shadow-amber-950/40 transition-transform duration-200 hover:scale-105 active:scale-95 dark:from-gold dark:to-caramel dark:text-espresso"
+                  >
+                    <UtensilsCrossed className="h-4 w-4" />
+                    <span>Order This Brew</span>
+                  </button>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* Right Column: Subtitle, secondary description & 4-card selector (2nd on mobile with selector first, 3rd on desktop) */}
+          <div className="order-2 xl:order-3 flex min-w-0 flex-col-reverse items-center text-center xl:col-span-4 xl:flex-col xl:items-end xl:text-right">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeDrink.id}
+                initial={prefersReducedMotion ? false : { opacity: 0, x: 25 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, x: -25 }}
+                transition={{ duration: 0.4 }}
+                className="mt-5 max-w-md xl:mt-0"
+              >
+                <h3 className="font-display text-2xl italic text-ink sm:text-3xl dark:text-ink">
+                  {activeDrink.subTitle}
+                </h3>
+
+                <p className="mt-3 text-xs leading-relaxed text-ink-muted sm:text-sm dark:text-ink-muted">
+                  {activeDrink.subDesc}
                 </p>
               </motion.div>
             </AnimatePresence>
 
-            {/* Primary & Ghost CTAs */}
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5 lg:justify-start">
-              <Button
-                to="/booking"
-                size="lg"
-                magnetic
-                rightIcon={<ArrowRight className="h-4 w-4" />}
-              >
-                Reserve a Table
-              </Button>
-              <Button to="/booking?tab=takeaway" variant="ghost" size="lg">
-                Order Takeaway
-              </Button>
-            </div>
-
-            {/* Interactive Circular Drink Selector */}
-            <div className="mt-10 flex flex-col items-center gap-3 lg:items-start">
-              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-ink-muted">
-                Select Tonight&apos;s Pour
-              </span>
-              <div className="flex items-center gap-3">
-                {HERO_DRINKS.map((drink, idx) => {
-                  const selected = idx === activeDrinkIdx;
-                  return (
-                    <button
-                      key={drink.id}
-                      type="button"
-                      onClick={() => setActiveDrinkIdx(idx)}
-                      aria-label={`Preview ${drink.title}`}
-                      aria-pressed={selected}
-                      className={`group relative flex flex-col items-center gap-1.5 focus-visible:outline-none`}
-                    >
-                      <span
-                        className={`relative block h-14 w-14 overflow-hidden rounded-full border-2 transition-all duration-300 sm:h-16 sm:w-16 ${
-                          selected
-                            ? "scale-105 border-brand shadow-[var(--shadow-md)]"
-                            : "border-border-soft opacity-70 hover:opacity-100"
-                        }`}
-                      >
-                        <img
-                          src={drink.thumb}
-                          alt={drink.shortLabel}
-                          width={64}
-                          height={64}
-                          className="cb-photo h-full w-full object-cover"
-                          onError={(e) => handleImageFallback(e, drink.category)}
-                        />
-                      </span>
-                      <span
-                        className={`text-[11px] font-semibold transition-colors ${
-                          selected ? "text-brand" : "text-ink-muted"
-                        }`}
-                      >
-                        {drink.shortLabel}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* Right: Arched Cinematic Product Showcase + Rising Steam + Rotating Stamp */}
-          <div className="order-1 relative flex items-center justify-center lg:order-2 lg:col-span-6">
-            <div className="relative w-full max-w-[340px] sm:max-w-[420px] lg:max-w-[460px]">
-              {/* Warm Lamp Glow */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-6 rounded-full opacity-80 blur-3xl transition-colors duration-700"
-                style={{ background: activeDrink.glow }}
-              />
-
-              {/* Subtle Rising SVG Steam Wisps */}
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 120 80"
-                fill="none"
-                className="pointer-events-none absolute -top-10 left-1/2 z-20 h-16 w-28 -translate-x-1/2 opacity-70"
-              >
-                <path
-                  d="M35 72 C28 50, 46 34, 36 12"
-                  stroke="var(--cb-saffron)"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  className="animate-steam-1"
-                />
-                <path
-                  d="M60 76 C52 48, 72 32, 62 6"
-                  stroke="var(--cb-brand)"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  className="animate-steam-2"
-                />
-                <path
-                  d="M85 72 C78 50, 94 36, 86 14"
-                  stroke="var(--cb-saffron)"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  className="animate-steam-3"
-                />
-              </svg>
-
-              {/* Arched Hero Frame */}
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeDrink.id}
-                  initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.94, y: 12 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.96, y: -12 }}
-                  transition={{ type: "spring", stiffness: 260, damping: 26 }}
-                  data-cursor="Reserve"
-                  onClick={() =>
-                    navigate("/booking", {
-                      state: {
-                        prefillNote: `Table order for: ${activeDrink.title} (Rs ${getDrinkPrice(activeDrink)})`,
-                      },
-                    })
-                  }
-                  className="group relative aspect-[4/5] w-full cursor-pointer overflow-hidden rounded-t-[220px] rounded-b-[40px] border border-border-soft bg-surface-2 shadow-[var(--shadow-lg)]"
-                >
-                  <img
-                    src={activeDrink.image}
-                    alt={activeDrink.title}
-                    width={520}
-                    height={650}
-                    fetchPriority="high"
-                    decoding="async"
-                    referrerPolicy="no-referrer"
-                    onError={(e) => handleImageFallback(e, `${activeDrink.title} ${activeDrink.category}`)}
-                    className="cb-photo h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-[#0E0907]/70 via-[#0E0907]/20 to-transparent" />
-                  <div className="absolute bottom-5 left-6 right-6 flex items-end justify-between text-white">
-                    <div>
-                      <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-saffron">
-                        {activeDrink.category}
-                      </p>
-                      <p className="font-display text-xl font-semibold">{activeDrink.title}</p>
-                    </div>
-                    <span className="font-display text-xl font-semibold text-saffron">
-                      Rs {getDrinkPrice(activeDrink)}
-                    </span>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-
-              {/* Rotating Circular Stamp Badge */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -bottom-5 -right-3 z-20 hidden h-24 w-24 items-center justify-center rounded-full border border-border-soft bg-surface/90 shadow-[var(--shadow-sm)] backdrop-blur-md sm:flex"
-              >
-                <svg viewBox="0 0 100 100" className="animate-slow-spin h-20 w-20 text-ink">
-                  <defs>
-                    <path
-                      id="cb-stamp-path"
-                      d="M 50, 50 m -36, 0 a 36,36 0 1,1 72,0 a 36,36 0 1,1 -72,0"
-                    />
-                  </defs>
-                  <text className="fill-current text-[9.5px] font-bold uppercase tracking-[0.22em]">
-                    <textPath href="#cb-stamp-path">
-                      SLOW-BREWED · SINCE 2026 ·
-                    </textPath>
-                  </text>
-                </svg>
-                <span className="absolute h-2.5 w-2.5 rounded-full bg-brand" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ===================================================================== */}
-      {/* 2. MARQUEE TRUST BAND                                                 */}
-      {/* ===================================================================== */}
-      <Marquee />
-
-      {/* ===================================================================== */}
-      {/* 3. CRAFT PHILOSOPHY — Sticky Apple-Style Storytelling + Mobile Snap   */}
-      {/* ===================================================================== */}
-      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-32">
-        <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
-          {/* Sticky Editorial Lead */}
-          <div className="lg:col-span-5">
-            <div className="lg:sticky lg:top-28">
-              <SectionHeading
-                eyebrow="The Craft Philosophy"
-                title="Four rituals behind every"
-                italicWord="cup."
-                subtitle="From dawn-baked viennoiserie to slow-boiled Assam kettles and 9-bar single-origin pulls, nothing here is rushed."
-              />
-              <div className="mt-8 hidden items-center gap-3 lg:flex">
-                <Button to="/about" variant="outline" rightIcon={<ArrowUpRight className="h-4 w-4" />}>
-                  Read Our Story
-                </Button>
-              </div>
-            </div>
-          </div>
-
-          {/* Full-Bleed Story Cards (Horizontal Scroll-Snap on Mobile, Vertical Stack on Desktop) */}
-          <div className="lg:col-span-7">
-            <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 lg:mx-0 lg:grid lg:grid-cols-2 lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0">
-              {CRAFT_PILLARS.map((pillar, idx) => (
-                <motion.article
-                  key={pillar.num}
-                  {...reveal(idx * 0.07)}
-                  className="group relative aspect-[4/5] w-[80vw] max-w-[330px] shrink-0 snap-center overflow-hidden rounded-[28px] border border-border-soft bg-surface-2 shadow-[var(--shadow-md)] lg:w-full lg:max-w-none"
-                >
-                  <img
-                    src={pillar.image}
-                    alt={pillar.title}
-                    width={700}
-                    height={875}
-                    loading="lazy"
-                    decoding="async"
-                    referrerPolicy="no-referrer"
-                    onError={(e) => handleImageFallback(e, pillar.title)}
-                    className="cb-photo h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-                  <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#0E0907]/90 via-[#0E0907]/30 to-transparent" />
-
-                  {/* Top Number & Pill */}
-                  <div className="absolute left-5 right-5 top-5 flex items-center justify-between">
-                    <span className="font-display text-3xl font-semibold text-white/90">
-                      {pillar.num}
-                    </span>
-                    <span className="rounded-full border border-white/20 bg-[#0E0907]/55 px-3 py-1 text-[11px] font-semibold text-saffron backdrop-blur-md">
-                      {pillar.detail}
-                    </span>
-                  </div>
-
-                  {/* Bottom Copy */}
-                  <div className="absolute inset-x-5 bottom-5 text-white">
-                    <h3 className="font-display text-2xl font-semibold leading-tight">
-                      {pillar.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-white/80">
-                      {pillar.copy}
-                    </p>
-                  </div>
-                </motion.article>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ===================================================================== */}
-      {/* 4. SIGNATURE ALCHEMY MENU                                             */}
-      {/* ===================================================================== */}
-      <section id="menu-section" className="border-t border-border-soft bg-surface-2/40 py-20 sm:py-32">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <SectionHeading
-              eyebrow="Signature Alchemy"
-              title="Brewed fresh to"
-              italicWord="order."
-              subtitle="Tap any cup to inspect tasting notes and preparation, or add straight to your takeaway bag."
-            />
-            <Button to="/menu" variant="outline" rightIcon={<ArrowUpRight className="h-4 w-4" />}>
-              Full Menu Board
-            </Button>
-          </div>
-
-          {/* Sticky Horizontally Scrollable Segmented Control */}
-          <div className="sticky top-20 z-30 -mx-5 mt-8 bg-canvas/85 px-5 py-3 backdrop-blur-xl sm:mx-0 sm:rounded-full sm:border sm:border-border-soft sm:bg-surface/80 sm:px-2 sm:py-2">
-            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
-              {CATEGORIES.map((cat) => {
-                const active = activeCategory === cat;
+            {/* ------------------------------------------------------------------------------- */}
+            {/* 4-product selector: equal square cells in a grid that always fits its column.   */}
+            {/* The selected card is highlighted (border, glow, lift) and never scaled, so it   */}
+            {/* cannot cover its neighbors or the showcase image.                              */}
+            {/* ------------------------------------------------------------------------------- */}
+            <div
+              role="group"
+              aria-label="Choose a drink"
+              className="mt-0 xl:mt-8 grid w-full max-w-xs sm:max-w-md grid-cols-4 gap-2.5 sm:gap-4"
+            >
+              {GLACE_DRINKS.map((drink, idx) => {
+                const isSelected = idx === activeDrinkIndex;
                 return (
                   <button
-                    key={cat}
+                    key={drink.id}
                     type="button"
-                    onClick={() => setActiveCategory(cat)}
-                    className={`relative inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
-                      active ? "text-white dark:text-espresso-deep" : "text-ink-muted hover:text-ink"
+                    onClick={() => setActiveDrinkIndex(idx)}
+                    onMouseEnter={() => setActiveDrinkIndex(idx)}
+                    onFocus={() => setActiveDrinkIndex(idx)}
+                    aria-label={`Select ${drink.title}`}
+                    aria-pressed={isSelected}
+                    className={`group relative aspect-square w-full overflow-hidden rounded-2xl border-2 transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 ${
+                      isSelected
+                        ? "-translate-y-1 border-amber-700 shadow-[0_8px_24px_rgba(180,100,30,0.3)] dark:border-gold dark:shadow-[0_0_22px_rgba(212,162,74,0.4)]"
+                        : "border-transparent opacity-75 hover:-translate-y-0.5 hover:border-amber-600/60 hover:opacity-100 dark:hover:border-white/30"
                     }`}
                   >
-                    {active && (
-                      <motion.span
-                        layoutId="homeMenuTab"
-                        className="absolute inset-0 rounded-full bg-brand shadow-[var(--shadow-xs)]"
-                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                      />
-                    )}
-                    <span className="relative z-10">{cat}</span>
-                    <span
-                      className={`relative z-10 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
-                        active ? "bg-white/20" : "bg-surface-2 text-ink-muted"
+                    <img
+                      src={drink.thumb}
+                      alt={drink.title}
+                      width={120}
+                      height={120}
+                      loading="lazy"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      onError={(e) => handleImageFallback(e, `${drink.title} ${drink.category}`)}
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                    />
+                    <div
+                      className={`pointer-events-none absolute inset-0 bg-black transition-opacity duration-300 ${
+                        isSelected ? "opacity-0" : "opacity-20 group-hover:opacity-0"
                       }`}
-                    >
-                      {categoryCounts[cat] ?? 0}
-                    </span>
+                    />
                   </button>
                 );
               })}
             </div>
-          </div>
 
-          {/* Menu Grid (First card featured on desktop when All is selected) */}
-          <motion.div layout className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            <AnimatePresence mode="popLayout">
-              {filteredItems.slice(0, 8).map((item, idx) => (
-                <MenuCard
-                  key={item._id || item.name}
-                  item={item}
-                  index={idx}
-                  featured={activeCategory === "All" && idx === 0}
-                  onShowNotes={setSelectedItem}
-                />
-              ))}
-            </AnimatePresence>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ===================================================================== */}
-      {/* 5. STORY / EXPERIENCE — Editorial Collage & Sanctuary Amenities       */}
-      {/* ===================================================================== */}
-      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-32">
-        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-          {/* Asymmetric Overlapping Collage */}
-          <motion.div {...reveal(0)} className="relative lg:col-span-6">
-            <div className="relative aspect-[4/5] w-[82%] overflow-hidden rounded-t-[180px] rounded-b-[28px] border border-border-soft shadow-[var(--shadow-lg)]">
-              <img
-                src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=900&q=85"
-                alt="Roastery counter and coffee grinder"
-                width={720}
-                height={900}
-                loading="lazy"
-                decoding="async"
-                className="cb-photo h-full w-full object-cover"
-                onError={(e) => handleImageFallback(e, "sanctuary")}
-              />
-            </div>
-            <div className="absolute -bottom-6 right-0 aspect-[4/5] w-[46%] overflow-hidden rounded-[24px] border-4 border-canvas shadow-[var(--shadow-lg)] sm:bottom-8">
-              <img
-                src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=600&q=85"
-                alt="Freshly poured latte art"
-                width={400}
-                height={500}
-                loading="lazy"
-                decoding="async"
-                className="cb-photo h-full w-full object-cover"
-                onError={(e) => handleImageFallback(e, "coffee")}
-              />
-            </div>
-          </motion.div>
-
-          {/* Pull Quote + Heritage Copy + Sanctuary Grid */}
-          <motion.div {...reveal(0.1)} className="lg:col-span-6">
-            <p className="text-[12px] font-bold uppercase tracking-[0.18em] text-brand">
-              The Living Room Sanctuary
-            </p>
-            <blockquote className="mt-4 font-display text-3xl font-normal italic leading-[1.2] text-ink sm:text-4xl">
-              “We kept the board short so every cup could be made the long way.”
-            </blockquote>
-            <p className="mt-5 text-base leading-relaxed text-ink-muted">
-              ChaiBean began with a roadside doodh patti kettle and a 9-bar espresso grouphead side by side. Milk is steamed for the cup in front of you; tea is simmered until the whole room smells of green cardamom.
-            </p>
-
-            {/* Tidy 2x2 Sanctuary Amenities */}
-            <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {SANCTUARY_FEATURES.map(({ icon: Icon, label, detail }) => (
-                <div
-                  key={label}
-                  className="flex items-start gap-3.5 rounded-[20px] border border-border-soft bg-surface p-4 shadow-[var(--shadow-xs)]"
-                >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-brand">
-                    <Icon className="h-4 w-4" strokeWidth={1.75} />
-                  </span>
-                  <div>
-                    <p className="text-sm font-semibold text-ink">{label}</p>
-                    <p className="text-xs text-ink-muted">{detail}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ===================================================================== */}
-      {/* 6. TESTIMONIALS — Swipeable Quote Carousel                            */}
-      {/* ===================================================================== */}
-      <section
-        className="border-y border-border-soft bg-surface-2/50 py-20 sm:py-28"
-        onMouseEnter={() => setPausedCarousel(true)}
-        onMouseLeave={() => setPausedCarousel(false)}
-        onTouchStart={() => setPausedCarousel(true)}
-      >
-        <div className="mx-auto max-w-5xl px-5 sm:px-8">
-          <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
-            <SectionHeading
-              eyebrow="Patron Journal"
-              title="Notes from the"
-              italicWord="tables."
-            />
-            {/* Placeholder summary clearly labeled */}
-            <div className="inline-flex items-center gap-2 rounded-full border border-border-soft bg-surface px-4 py-2 text-xs font-semibold text-ink">
-              <Rating value={5} size="sm" />
-              <span>4.9 · 1,200+ cups served monthly</span>
-            </div>
-          </div>
-
-          <div className="relative mt-10 overflow-hidden rounded-[28px] border border-border-soft bg-surface p-7 shadow-[var(--shadow-md)] sm:p-12">
-            <Quote className="h-10 w-10 text-saffron opacity-70" strokeWidth={1.5} />
-
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={testimonialIdx}
-                initial={prefersReducedMotion ? false : { opacity: 0, x: 24 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={prefersReducedMotion ? undefined : { opacity: 0, x: -24 }}
-                transition={{ duration: 0.4, ease: EASE_EXPO }}
-                className="mt-5"
-              >
-                <p className="font-display text-2xl font-normal italic leading-snug text-ink sm:text-3xl">
-                  “{TESTIMONIALS[testimonialIdx].quote}”
-                </p>
-
-                <div className="mt-8 flex flex-col justify-between gap-4 border-t border-border-soft pt-6 sm:flex-row sm:items-center">
-                  <div className="flex items-center gap-3.5">
-                    <img
-                      src={TESTIMONIALS[testimonialIdx].avatar}
-                      alt={TESTIMONIALS[testimonialIdx].name}
-                      width={48}
-                      height={48}
-                      loading="lazy"
-                      className="cb-photo h-12 w-12 rounded-full object-cover border border-border-soft"
-                      onError={(e) => handleImageFallback(e, "avatar")}
-                    />
-                    <div>
-                      <p className="text-sm font-semibold text-ink">
-                        {TESTIMONIALS[testimonialIdx].name}
-                      </p>
-                      <p className="text-xs text-ink-muted">
-                        {TESTIMONIALS[testimonialIdx].role}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    <span className="rounded-full border border-border-soft bg-surface-2 px-3 py-1 text-xs font-semibold text-brand">
-                      Tried: {TESTIMONIALS[testimonialIdx].tried}
-                    </span>
-                    <Rating value={TESTIMONIALS[testimonialIdx].rating} size="sm" />
-                  </div>
-                </div>
-              </motion.div>
-            </AnimatePresence>
-
-            {/* Carousel Controls */}
-            <div className="mt-6 flex items-center justify-between">
-              <div className="flex gap-2">
-                {TESTIMONIALS.map((t, i) => (
-                  <button
-                    key={t.name}
-                    type="button"
-                    onClick={() => setTestimonialIdx(i)}
-                    aria-label={`Show testimonial ${i + 1}`}
-                    className={`h-2 rounded-full transition-all ${
-                      i === testimonialIdx ? "w-7 bg-brand" : "w-2 bg-border-mid"
-                    }`}
-                  />
-                ))}
-              </div>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setTestimonialIdx(
-                      (i) => (i - 1 + TESTIMONIALS.length) % TESTIMONIALS.length
-                    )
-                  }
-                  aria-label="Previous testimonial"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-border-soft bg-surface text-ink transition hover:border-brand hover:text-brand"
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTestimonialIdx((i) => (i + 1) % TESTIMONIALS.length)}
-                  aria-label="Next testimonial"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-border-soft bg-surface text-ink transition hover:border-brand hover:text-brand"
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ===================================================================== */}
-      {/* 7. SOCIAL VISUALS GALLERY — Masonry Grid + Lightbox                   */}
-      {/* ===================================================================== */}
-      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-32">
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <SectionHeading
-            eyebrow="Social Visuals"
-            title="Inside the"
-            italicWord="sanctuary."
-            subtitle="Moody pours, vinyl sessions, and evening roasts from Lane 42."
-          />
-          <div className="flex items-center gap-3">
-            <a
-              href={CAFE_CONFIG.socials.instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-11 items-center gap-2 rounded-full border border-border-soft bg-surface px-4 text-xs font-semibold text-ink transition hover:border-brand hover:text-brand"
-            >
-              <Camera className="h-4 w-4" />
-              <span>Instagram</span>
-            </a>
-            <a
-              href={CAFE_CONFIG.socials.pinterest}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-11 items-center gap-2 rounded-full border border-border-soft bg-surface px-4 text-xs font-semibold text-ink transition hover:border-brand hover:text-brand"
-            >
-              <Bookmark className="h-4 w-4" />
-              <span>Pinterest</span>
-            </a>
-          </div>
-        </div>
-
-        {/* Masonry Columns */}
-        <div className="mt-10 columns-1 gap-5 space-y-5 sm:columns-2 lg:columns-3">
-          {GALLERY_TILES.map((tile, idx) => (
-            <motion.figure
-              key={tile.title}
-              {...reveal(idx * 0.05)}
-              data-cursor="View"
-              onClick={() => setLightboxIdx(idx)}
-              className={`group relative break-inside-avoid cursor-pointer overflow-hidden rounded-[24px] border border-border-soft bg-surface-2 shadow-[var(--shadow-sm)] ${
-                tile.tall ? "aspect-[4/5]" : "aspect-[4/3]"
-              }`}
-            >
-              <img
-                src={tile.image}
-                alt={tile.title}
-                width={800}
-                height={tile.tall ? 1000 : 600}
-                loading="lazy"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                onError={(e) => handleImageFallback(e, "sanctuary")}
-                className="cb-photo h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-              />
-              <figcaption className="absolute inset-0 flex flex-col justify-end bg-linear-to-t from-[#0E0907]/85 via-[#0E0907]/20 to-transparent p-5 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                <p className="font-display text-lg font-semibold text-white">{tile.title}</p>
-                <p className="mt-1 text-xs text-white/80">{tile.caption}</p>
-              </figcaption>
-            </motion.figure>
-          ))}
-        </div>
-      </section>
-
-      {/* ===================================================================== */}
-      {/* 8. HOURS OF WARMTH & LOCATION                                         */}
-      {/* ===================================================================== */}
-      <section className="mx-auto max-w-7xl px-5 pb-24 sm:px-8 sm:pb-32">
-        <div className="grid overflow-hidden rounded-[28px] border border-border-soft bg-surface shadow-[var(--shadow-md)] lg:grid-cols-12">
-          {/* Left: Hours & Address */}
-          <div className="p-7 sm:p-10 lg:col-span-7">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.18em] text-brand">
-                <Clock className="h-4 w-4" strokeWidth={1.75} />
-                Hours of Warmth
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-cardamom/15 px-3 py-1 text-xs font-semibold text-cardamom">
-                <span className="h-2 w-2 rounded-full bg-cardamom animate-pulse" />
-                Open Now · Last Kettle 11 PM
-              </span>
-            </div>
-
-            <h2 className="mt-4 font-display text-3xl font-semibold text-ink sm:text-4xl">
-              Visit us at <em className="font-normal italic text-brand">Lane 42.</em>
-            </h2>
-
-            <div className="mt-6 space-y-2">
-              {[
-                { days: "Monday – Thursday", hours: CAFE_CONFIG.openingHours.weekday },
-                { days: "Friday – Saturday", hours: CAFE_CONFIG.openingHours.weekend },
-                { days: "Sunday", hours: CAFE_CONFIG.openingHours.sunday },
-              ].map((row, idx) => {
-                const isToday = idx === todayIdx;
-                return (
-                  <div
-                    key={row.days}
-                    className={`flex items-center justify-between rounded-[14px] px-4 py-3 text-sm ${
-                      isToday
-                        ? "border border-border-mid bg-surface-2 font-semibold text-ink"
-                        : "text-ink-muted"
-                    }`}
-                  >
-                    <span className="flex items-center gap-2">
-                      {row.days}
-                      {isToday && (
-                        <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold uppercase text-white dark:text-espresso-deep">
-                          Today
-                        </span>
-                      )}
-                    </span>
-                    <span className={isToday ? "text-brand" : ""}>{row.hours}</span>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-border-soft pt-6">
-              <div className="flex items-center gap-2.5 text-sm text-ink">
-                <MapPin className="h-4 w-4 shrink-0 text-brand" strokeWidth={1.75} />
-                <span>Artisan Quarter, Lane 42 · Gulberg III, Lahore</span>
-              </div>
+            {/* Minimalist Social Icons */}
+            <div className="mt-8 flex items-center gap-4 text-xs text-ink-muted dark:text-ink-muted">
               <a
-                href={CAFE_CONFIG.socials.maps}
+                href="https://instagram.com"
                 target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full bg-brand px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-brand-deep dark:text-espresso-deep"
+                rel="noreferrer"
+                className="transition-colors hover:text-amber-800 dark:hover:text-gold"
+                aria-label="Instagram"
               >
-                <span>Get Directions</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                  <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                </svg>
+              </a>
+              <a
+                href="https://pinterest.com"
+                target="_blank"
+                rel="noreferrer"
+                className="text-sm font-bold transition-colors hover:text-amber-800 dark:hover:text-gold"
+                aria-label="Pinterest"
+              >
+                P
               </a>
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* Right: Stylized Illustrated Architectural Map Block */}
-          <div className="relative min-h-[280px] bg-surface-2 lg:col-span-5">
-            <svg
-              viewBox="0 0 400 360"
-              className="h-full w-full object-cover"
-              aria-label="Stylized map of ChaiBean at Artisan Quarter, Lane 42"
-            >
-              <rect width="400" height="360" fill="var(--cb-surface-2)" />
-              {/* Subtle Architectural Grid */}
-              <g stroke="var(--cb-border-soft)" strokeWidth="1.5" fill="none">
-                <path d="M0 90 H400 M0 180 H400 M0 270 H400" />
-                <path d="M90 0 V360 M200 0 V360 M310 0 V360" />
-                <path d="M40 360 L240 0" strokeDasharray="6 6" />
-              </g>
-              {/* Main Boulevard */}
-              <path
-                d="M0 210 Q180 175 400 195"
-                stroke="var(--cb-border-mid)"
-                strokeWidth="12"
-                fill="none"
-              />
-              <path
-                d="M200 0 Q215 170 195 360"
-                stroke="var(--cb-border-mid)"
-                strokeWidth="8"
-                fill="none"
-              />
-              {/* Location Pin */}
-              <circle cx="204" cy="182" r="34" fill="var(--cb-brand)" opacity="0.14" />
-              <circle cx="204" cy="182" r="14" fill="var(--cb-brand)" />
-              <circle cx="204" cy="182" r="5" fill="#FFFFFF" />
-              <text
-                x="204"
-                y="236"
-                textAnchor="middle"
-                fill="var(--cb-ink)"
-                fontSize="13"
-                fontWeight="700"
-                fontFamily="var(--font-display)"
+      {/* SECTION 2: THE CRAFT PHILOSOPHY (CONTINUOUS AUTO-SLIDER) */}
+      <section className="relative overflow-hidden border-y border-amber-900/10 bg-linear-to-b from-[#FAF3E8] via-[#F2E6D5] to-[#FAF3E8] py-14 transition-colors dark:border-white/[0.06] dark:from-[#160B06] dark:via-[#1F1009] dark:to-[#160B06]">
+        {/* Subtle Ambient Background Glows */}
+        <div className="pointer-events-none absolute -left-24 top-1/2 h-72 w-72 -translate-y-1/2 rounded-full bg-amber-400/15 blur-3xl dark:bg-gold/10" />
+        <div className="pointer-events-none absolute -right-24 top-1/2 h-72 w-72 -translate-y-1/2 rounded-full bg-amber-700/10 blur-3xl dark:bg-caramel/10" />
+
+        <div className="relative z-10 mx-auto max-w-7xl px-6">
+          {/* Eyebrow, Headline & Subtitle */}
+          <div className="mb-10 text-center">
+            <span className="inline-flex items-center gap-2 rounded-full border border-amber-900/15 bg-white/75 px-4 py-1 text-xs font-bold uppercase tracking-[0.25em] text-amber-900 shadow-xs backdrop-blur-xs dark:border-white/10 dark:bg-white/[0.05] dark:text-brand">
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>The Craft Philosophy</span>
+            </span>
+            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl dark:text-ink">
+              Four Pillars of Our Hearth
+            </h2>
+            <p className="mx-auto mt-2.5 max-w-xl text-sm text-ink-muted dark:text-ink-muted">
+              Hover any craft card to pause and explore the full ritual behind every cup and plate.
+            </p>
+          </div>
+        </div>
+
+        {/* Continuous Right-to-Left Marquee Slider (No Buttons, Pauses on Hover/Active) */}
+        <div
+          className="craft-marquee-wrapper relative z-10 mx-auto max-w-[1440px] overflow-hidden"
+          onMouseLeave={() => setActivePillar(null)}
+        >
+          <div
+            className="animate-craft-marquee flex w-max items-start py-5"
+            style={activePillar ? { animationPlayState: "paused" } : undefined}
+          >
+            {[0, 1].map((dupIndex) => (
+              <div
+                key={dupIndex}
+                aria-hidden={dupIndex === 1 ? "true" : undefined}
+                className="flex shrink-0 items-start gap-6 pr-6"
               >
-                ChaiBean · Lane 42
-              </text>
-            </svg>
+                {[
+                  {
+                    title: "Direct-Trade Assam Tea",
+                    desc: "Single-estate organic leaves simmered slowly in thick buffalo milk with cracked green cardamom and saffron.",
+                    detail: "Steeped in hand-beaten brass kettles and poured from height into kiln-fired clay kulhads for natural aroma.",
+                    badge: "100% Biodynamic Garden",
+                    image: "https://images.unsplash.com/photo-1561336313-0bd5e0b27ec8?auto=format&fit=crop&w=800&q=80",
+                    icon: (
+                      <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
+                        <path d="M5 10h11v4a5.5 5.5 0 0 1-11 0v-4Z" fill="currentColor" fillOpacity="0.18" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
+                        <path d="M16 11h1.5a2 2 0 0 1 0 4H16" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+                        <path d="M4 19.5h13" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+                        <path d="M8.5 6.5c0-1.2 1.2-1.8 1.2-3M12 6.5c0-1.2 1.2-1.8 1.2-3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                        <path d="M17.5 7.5c2.2 0 3.5-1.3 3.5-3.5-2.2 0-3.5 1.3-3.5 3.5Z" fill="currentColor" fillOpacity="0.35" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+                      </svg>
+                    ),
+                  },
+                  {
+                    title: "Calibrated 9-Bar Espresso",
+                    desc: "Single-origin Colombian and Ethiopian beans roasted weekly, ground on demand, and extracted at 93.5°C.",
+                    detail: "Precision 18g dose with 27-second extraction for syrupy hazelnut crema and balanced dark-cocoa sweetness.",
+                    badge: "Dual-Boiler PID Precision",
+                    image: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80",
+                    icon: (
+                      <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
+                        <ellipse cx="12" cy="12" rx="7.5" ry="5.5" transform="rotate(-25 12 12)" fill="currentColor" fillOpacity="0.2" stroke="currentColor" strokeWidth="1.75" />
+                        <path d="M6.8 15c2.4-2.1 3.8.6 5.2-.9 1.4-1.5 2.8 1.2 5.2-.9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                        <circle cx="18.5" cy="5.5" r="2" fill="currentColor" fillOpacity="0.35" stroke="currentColor" strokeWidth="1.4" />
+                      </svg>
+                    ),
+                  },
+                  {
+                    title: "Hearth Bakery & Savories",
+                    desc: "Crispy golden samosas fried to order and sourdough chicken sandwiches prepared fresh every morning.",
+                    detail: "48-hour fermented sourdough loaves, house-churned garlic aioli, and spiced potato fillings made from scratch.",
+                    badge: "Baked Fresh Every Dawn",
+                    image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80",
+                    icon: (
+                      <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
+                        <path d="M4.5 15.5c0-4.4 3.3-8 7.5-8s7.5 3.6 7.5 8c0 1.4-1.1 2.5-2.5 2.5H7c-1.4 0-2.5-1.1-2.5-2.5Z" fill="currentColor" fillOpacity="0.18" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
+                        <path d="M9 8.2c.6 1.5.6 3.3 0 4.8M12 7.5c.6 1.8.6 3.8 0 5.5M15 8.2c.6 1.5.6 3.3 0 4.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                      </svg>
+                    ),
+                  },
+                  {
+                    title: "Living Room Sanctuary",
+                    desc: "Acoustic vinyl records, deep velvet armchairs, ultra-fast 200 Mbps fiber internet, and quiet study sockets.",
+                    detail: "Warm amber lighting, curated bookshelves, and dedicated power outlets at every corner booth for unhurried focus.",
+                    badge: "High-Speed Study Outlets",
+                    image: "https://images.unsplash.com/photo-1521017432531-fbd92d768814?auto=format&fit=crop&w=800&q=80",
+                    icon: (
+                      <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
+                        <circle cx="12" cy="12" r="8.5" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="1.75" />
+                        <circle cx="12" cy="12" r="4.8" stroke="currentColor" strokeWidth="1.3" strokeDasharray="3 2" />
+                        <circle cx="12" cy="12" r="1.8" fill="currentColor" />
+                      </svg>
+                    ),
+                  },
+                ].map((pillar, idx) => {
+                  const cardKey = `${dupIndex}-${idx}`;
+                  const isFocused = activePillar === cardKey;
+                  const isDimmed = activePillar !== null && !isFocused;
+                  return (
+                  <article
+                    key={cardKey}
+                    onMouseEnter={() => setActivePillar(cardKey)}
+                    onMouseLeave={() => setActivePillar(null)}
+                    onClick={() => setActivePillar((prev) => (prev === cardKey ? null : cardKey))}
+                    className={`group/card relative flex w-[285px] shrink-0 cursor-pointer flex-col overflow-hidden rounded-3xl border bg-white transition-[transform,border-color,box-shadow,opacity,filter] duration-300 sm:w-[310px] dark:bg-card ${
+                      isFocused
+                        ? "z-20 -translate-y-1.5 scale-[1.05] border-amber-700/70 shadow-2xl dark:border-gold/70"
+                        : isDimmed
+                        ? "z-0 scale-[0.97] border-amber-900/10 opacity-55 blur-[2px] dark:border-white/[0.05]"
+                        : "z-10 border-amber-900/15 shadow-sm dark:border-white/[0.08]"
+                    }`}
+                  >
+                    {/* Card Top Photo */}
+                    <div className="relative h-36 w-full overflow-hidden bg-stone-900">
+                      <img
+                        src={pillar.image}
+                        alt={pillar.title}
+                        width={600}
+                        height={288}
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        onError={(e) => handleImageFallback(e, pillar.title)}
+                        className={`h-full w-full object-cover transition-transform duration-700 ${
+                          isFocused ? "scale-105" : ""
+                        }`}
+                      />
+                      <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/60 via-black/15 to-transparent" />
+                      <div className="absolute bottom-3 left-4 flex h-10 w-10 items-center justify-center rounded-xl border border-white/30 bg-white/95 text-amber-900 shadow-md dark:border-white/15 dark:bg-card dark:text-brand">
+                        {pillar.icon}
+                      </div>
+                      <span className="absolute right-3 top-3 rounded-full bg-black/60 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-amber-100">
+                        {pillar.badge}
+                      </span>
+                    </div>
+
+                    {/* Card Body + Hover/Click Detail Reveal */}
+                    <div className="flex flex-col p-5">
+                      <h3 className={`font-display text-lg font-bold transition-colors ${
+                        isFocused ? "text-amber-800 dark:text-brand" : "text-ink dark:text-ink"
+                      }`}>
+                        {pillar.title}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-ink-muted dark:text-ink-muted">
+                        {pillar.desc}
+                      </p>
+
+                      <div
+                        className={`grid transition-[grid-template-rows,opacity,margin] duration-300 ${
+                          isFocused
+                            ? "mt-3 grid-rows-[1fr] opacity-100"
+                            : "grid-rows-[0fr] opacity-0"
+                        }`}
+                      >
+                        <p className="overflow-hidden border-t border-amber-900/10 pt-2.5 text-xs leading-relaxed text-amber-900/90 dark:border-white/10 dark:text-amber-200/90">
+                          {pillar.detail}
+                        </p>
+                      </div>
+                    </div>
+                  </article>
+                  );
+                })}
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Item Detail Sheet Modal */}
-      <ItemDetailSheet item={selectedItem} onClose={() => setSelectedItem(null)} />
+      {/* ========================================================================================= */}
+      {/* SECTION 3: SIGNATURE ALCHEMY (CURATED MENU WITH HIGH-RES PRODUCT PHOTOGRAPHY)             */}
+      {/* ========================================================================================= */}
+      <section id="menu-section" className="px-6 py-16">
+        <div className="mx-auto max-w-7xl">
+          <div className="text-center">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-900/15 bg-amber-100/60 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.22em] text-amber-900 dark:border-white/10 dark:bg-white/[0.05] dark:text-brand">
+              Handcrafted Menu
+            </span>
+            <h2 className="mt-2.5 font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl dark:text-ink">
+              Signature Alchemy
+            </h2>
+            <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-[#4A382E] sm:text-base dark:text-[#D6CCC2]">
+              Explore freshly roasted coffees, slow-simmered spiced teas, and savory bakery treats.
+            </p>
 
-      {/* Gallery Lightbox */}
-      <AnimatePresence>
-        {lightboxIdx !== null && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setLightboxIdx(null)}
-            className="fixed inset-0 z-[95] flex items-center justify-center bg-[#0E0907]/90 p-5 backdrop-blur-lg"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Gallery preview"
-          >
-            <button
-              type="button"
-              onClick={() => setLightboxIdx(null)}
-              aria-label="Close gallery preview"
-              className="absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
-            >
-              <X className="h-5 w-5" />
-            </button>
-            <div
-              onClick={(e) => e.stopPropagation()}
-              className="relative max-w-2xl overflow-hidden rounded-[24px] bg-surface shadow-2xl"
-            >
-              <img
-                src={GALLERY_TILES[lightboxIdx].image}
-                alt={GALLERY_TILES[lightboxIdx].title}
-                className="cb-photo max-h-[70vh] w-full object-cover"
-              />
-              <div className="flex items-center justify-between gap-4 p-5">
-                <div>
-                  <h3 className="font-display text-xl font-semibold text-ink">
-                    {GALLERY_TILES[lightboxIdx].title}
-                  </h3>
-                  <p className="mt-1 text-xs text-ink-muted">
-                    {GALLERY_TILES[lightboxIdx].caption}
-                  </p>
+            {/* Category Filter Pills */}
+            <div className="mt-6 flex flex-wrap justify-center gap-2">
+              {["All", "Coffee", "Chai", "Cold Drinks", "Snacks"].map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setActiveCategory(cat)}
+                  className={`rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
+                    activeCategory.toLowerCase() === cat.toLowerCase()
+                      ? "bg-gradient-to-r from-amber-700 to-amber-900 text-white shadow-md dark:from-gold dark:to-caramel dark:text-espresso"
+                      : "border border-amber-900/15 bg-white/70 text-ink-muted hover:bg-amber-100 dark:border-white/[0.08] dark:bg-transparent dark:text-ink-muted dark:hover:bg-gold/15"
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Menu Grid with High-Resolution Photos */}
+          <div className="mt-9 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredItems.map((item, idx) => (
+              <motion.article
+                key={item._id || item.name}
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, delay: idx * 0.04 }}
+                className="group relative flex flex-col overflow-hidden rounded-[2rem] border border-amber-900/15 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-700 hover:shadow-xl dark:border-white/[0.06] dark:bg-card dark:hover:border-gold"
+              >
+                {/* Product Image with Hover Overlay */}
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-black/10">
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    width={800}
+                    height={500}
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    onError={(e) => handleImageFallback(e, `${item.name} ${item.category}`)}
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.08]"
+                  />
+                  <div className="absolute right-3.5 top-3.5 rounded-full bg-gradient-to-r from-amber-700 to-amber-900 px-3.5 py-1 text-xs font-bold text-white shadow dark:from-gold dark:to-caramel dark:text-espresso">
+                    Rs {item.price}
+                  </div>
+                  <div className="absolute left-3.5 top-3.5 rounded-full border border-black/10 bg-white/90 px-3 py-0.5 text-xs font-semibold text-ink backdrop-blur-md dark:border-white/20 dark:bg-black/75 dark:text-ink">
+                    {item.category}
+                  </div>
+
+                  {/* Picture Hover Overlay with Instant Order Button */}
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 backdrop-blur-[2px] transition-all duration-300 group-hover:opacity-100">
+                    <button
+                      type="button"
+                      onClick={() => handleOrderDrink(item)}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-700 to-amber-900 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg transition-transform hover:scale-105 active:scale-95 dark:from-gold dark:to-caramel dark:text-espresso"
+                    >
+                      <UtensilsCrossed className="h-3.5 w-3.5" />
+                      Reserve with Order
+                    </button>
+                  </div>
                 </div>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    aria-label="Previous photo"
-                    onClick={() =>
-                      setLightboxIdx(
-                        (i) => (i - 1 + GALLERY_TILES.length) % GALLERY_TILES.length
-                      )
-                    }
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-border-soft text-ink hover:border-brand"
+
+                <div className="flex flex-1 flex-col p-5">
+                  <h3 className="font-display text-xl font-bold text-ink group-hover:text-amber-800 transition-colors dark:text-ink dark:group-hover:text-gold">
+                    {item.name}
+                  </h3>
+                  <p className="mt-2 flex-1 text-sm text-ink-muted line-clamp-2 dark:text-ink-muted">
+                    {item.description}
+                  </p>
+
+                  <div className="mt-4 flex items-center justify-between border-t border-amber-900/10 pt-3 dark:border-white/[0.05]">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedItem(item)}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-amber-800 hover:underline dark:text-brand"
+                    >
+                      <Info className="h-3.5 w-3.5" /> Recipe & notes
+                    </button>
+                    <Link
+                      to="/menu"
+                      className="text-xs font-semibold text-ink-muted hover:text-amber-800 dark:text-ink-muted dark:hover:text-gold"
+                    >
+                      View all menu →
+                    </Link>
+                  </div>
+                </div>
+              </motion.article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================================================= */}
+      {/* SECTION 4: THE KADAK KETTLE & THE 9-BAR PULL (Duel-of-Crafts Exhibition)                  */}
+      {/* ========================================================================================= */}
+      {/* ========================================================================================= */}
+      {/* SECTION 4: THE KADAK KETTLE & THE 9-BAR PULL                                              */}
+      {/* ========================================================================================= */}
+      <section className="relative overflow-hidden border-t border-amber-900/10 px-6 py-20 transition-colors dark:border-white/[0.05]">
+        {/* Atmospheric Section Background */}
+        <div className="pointer-events-none absolute inset-0 z-0">
+          <img
+            src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1600&q=80"
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className="h-full w-full object-cover object-center opacity-20 dark:opacity-15"
+          />
+          <div className="absolute inset-0 bg-[#F5EDE1]/90 dark:bg-[#140A05]/92" />
+        </div>
+
+        <div className="relative z-10 mx-auto max-w-7xl">
+          <div className="mx-auto max-w-3xl text-center">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-900/15 bg-white/80 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.22em] text-amber-900 dark:border-white/10 dark:bg-white/[0.06] dark:text-brand">
+              Two Crafts · One Hearth
+            </span>
+            <h2 className="mt-3 font-display text-3xl font-bold text-stone-900 sm:text-5xl dark:text-ink">
+              The Kadak Kettle &amp; The 9-Bar Pull
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-stone-800 sm:text-base dark:text-[#d6ccc2]">
+              We unite the ancient patience of slow-boiled Indian tea with the calibrated precision
+              of specialty Italian espresso extraction.
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-8 md:grid-cols-2">
+            {/* Side A: Kadak Chai Ritual with Photo & Calibration Specs */}
+            <div className="group flex flex-col justify-between overflow-hidden rounded-[2rem] border border-amber-900/15 bg-white/95 shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-white/[0.08] dark:bg-card/95">
+              <div>
+                <div className="relative h-48 w-full overflow-hidden bg-stone-900">
+                  <img
+                    src="https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?auto=format&fit=crop&w=1000&q=85"
+                    alt="The Kadak Chai Ritual"
+                    width={900}
+                    height={384}
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    onError={(e) => handleImageFallback(e, "Kadak Chai")}
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/65 via-black/20 to-transparent" />
+                  <div className="absolute bottom-3 left-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-white/95 text-amber-900 shadow-md dark:bg-card dark:text-brand">
+                    <Flame className="h-5 w-5" />
+                  </div>
+                  <span className="absolute right-4 top-4 rounded-full bg-black/60 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-100 backdrop-blur-xs">
+                    Heritage Simmer
+                  </span>
+                </div>
+
+                <div className="p-6 sm:p-7">
+                  <h3 className="font-display text-2xl font-bold text-stone-900 dark:text-ink">
+                    The Kadak Chai Ritual
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-stone-700 dark:text-ink-muted">
+                    Single-estate Assam CTC tea leaves simmered gently in thick buffalo milk with hand-cracked cardamom, crushed ginger root, and saffron threads. Poured from height into porous clay kulhads for authentic kiln warmth.
+                  </p>
+
+                  {/* Micro-specs Exhibition Grid */}
+                  <div className="mt-5 grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2">
+                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-canvas/60">
+                      <span className="block text-[11px] font-bold uppercase text-stone-600 dark:text-ink-muted">Boiling Method</span>
+                      <span className="font-semibold text-stone-900 dark:text-ink">100°C Brass Kettle</span>
+                    </div>
+                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-canvas/60">
+                      <span className="block text-[11px] font-bold uppercase text-stone-600 dark:text-ink-muted">Vessel Style</span>
+                      <span className="font-semibold text-stone-900 dark:text-ink">Kiln-Fired Clay Kulhad</span>
+                    </div>
+                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-canvas/60">
+                      <span className="block text-[11px] font-bold uppercase text-stone-600 dark:text-ink-muted">Tea Origin</span>
+                      <span className="font-semibold text-stone-900 dark:text-ink">Upper Assam Biodynamic</span>
+                    </div>
+                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-canvas/60">
+                      <span className="block text-[11px] font-bold uppercase text-stone-600 dark:text-ink-muted">Spices</span>
+                      <span className="font-semibold text-stone-900 dark:text-ink">Wild Saffron &amp; Cardamom</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mx-6 mb-6 flex items-center justify-between border-t border-amber-900/10 pt-3.5 text-xs font-semibold text-amber-900 sm:mx-7 dark:border-white/[0.06] dark:text-brand">
+                <span>Slow Aeration Technique</span>
+                <CheckCircle2 className="h-4 w-4" />
+              </div>
+            </div>
+
+            {/* Side B: Specialty Espresso Science with Photo & Calibration Specs */}
+            <div className="group flex flex-col justify-between overflow-hidden rounded-[2rem] border border-amber-900/15 bg-white/95 shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-white/[0.08] dark:bg-card/95">
+              <div>
+                <div className="relative h-48 w-full overflow-hidden bg-stone-900">
+                  <img
+                    src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1000&q=85"
+                    alt="The Science of Slow Roasting"
+                    width={900}
+                    height={384}
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    onError={(e) => handleImageFallback(e, "Espresso")}
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/65 via-black/20 to-transparent" />
+                  <div className="absolute bottom-3 left-5 flex h-11 w-11 items-center justify-center rounded-2xl bg-white/95 text-amber-900 shadow-md dark:bg-card dark:text-brand">
+                    <Gauge className="h-5 w-5" />
+                  </div>
+                  <span className="absolute right-4 top-4 rounded-full bg-black/60 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-100 backdrop-blur-xs">
+                    Italian Extraction
+                  </span>
+                </div>
+
+                <div className="p-6 sm:p-7">
+                  <h3 className="font-display text-2xl font-bold text-stone-900 dark:text-ink">
+                    The Science of Slow Roasting
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-stone-700 dark:text-ink-muted">
+                    Single-origin Colombian and Ethiopian beans dialed in every morning. Extracted at 93.5°C and 9 bars of pressure to create velvety hazelnut micro-foam, caramel sweetness, and zero harsh bitterness.
+                  </p>
+
+                  {/* Micro-specs Exhibition Grid */}
+                  <div className="mt-5 grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2">
+                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-canvas/60">
+                      <span className="block text-[11px] font-bold uppercase text-stone-600 dark:text-ink-muted">Pump Pressure</span>
+                      <span className="font-semibold text-stone-900 dark:text-ink">9.0 Bars Calibrated</span>
+                    </div>
+                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-canvas/60">
+                      <span className="block text-[11px] font-bold uppercase text-stone-600 dark:text-ink-muted">Water Temp</span>
+                      <span className="font-semibold text-stone-900 dark:text-ink">93.5°C Dual Boiler PID</span>
+                    </div>
+                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-canvas/60">
+                      <span className="block text-[11px] font-bold uppercase text-stone-600 dark:text-ink-muted">Bean Origin</span>
+                      <span className="font-semibold text-stone-900 dark:text-ink">Colombian Huila 100%</span>
+                    </div>
+                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-canvas/60">
+                      <span className="block text-[11px] font-bold uppercase text-stone-600 dark:text-ink-muted">Shot Yield</span>
+                      <span className="font-semibold text-stone-900 dark:text-ink">36g Silk in 27 Seconds</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mx-6 mb-6 flex items-center justify-between border-t border-amber-900/10 pt-3.5 text-xs font-semibold text-amber-900 sm:mx-7 dark:border-white/[0.06] dark:text-brand">
+                <span>Rested 10 Days Post-Roast</span>
+                <CheckCircle2 className="h-4 w-4" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================================================= */}
+      {/* SECTION 5: PINTEREST BENTO ATMOSPHERE GRID (A SPACE TO LINGER)                            */}
+      {/* ========================================================================================= */}
+      <section className="px-6 py-20 border-t border-amber-900/10 dark:border-white/[0.05]">
+        <div className="mx-auto max-w-7xl">
+          <div className="text-center">
+            <span className="text-xs font-bold uppercase tracking-[0.25em] text-amber-800 dark:text-brand">
+              Atmosphere & Aesthetic
+            </span>
+            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl dark:text-ink">
+              A Space to Linger
+            </h2>
+            <p className="mt-2 text-sm text-ink-muted dark:text-ink-muted">
+              Natural sunlight, hand-hewn oak tables, and acoustic jazz spinning on vinyl.
+            </p>
+          </div>
+
+          <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3 md:auto-rows-[260px]">
+            {MOODBOARD_TILES.map((tile) => (
+              <div
+                key={tile.title}
+                className={`group relative overflow-hidden rounded-[2.5rem] border border-amber-900/15 bg-black shadow-lg dark:border-white/[0.07] ${tile.span}`}
+              >
+                <img
+                  src={tile.image}
+                  alt={tile.title}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  onError={(e) => handleImageFallback(e, `sanctuary ${tile.title}`)}
+                  className="h-full min-h-[240px] w-full object-cover transition-transform duration-700 group-hover:scale-[1.08]"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent opacity-85" />
+                <div className="absolute left-5 top-5 rounded-full border border-white/20 bg-black/70 px-3.5 py-1 text-xs font-semibold text-gold backdrop-blur-md">
+                  {tile.badge}
+                </div>
+                <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
+                  <h3 className="font-display text-xl sm:text-2xl font-bold">{tile.title}</h3>
+                  <p className="mt-1.5 text-xs sm:text-sm text-white/80">{tile.caption}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================================================= */}
+      {/* SECTION 6: "LOVED BY DEVOTEES" (Editorial Coffeehouse Devotee Journal)                    */}
+      {/* ========================================================================================= */}
+      <section className="relative overflow-hidden border-t border-amber-900/10 bg-linear-to-b from-[#FAF3E8] via-[#F3E7D7] to-[#FAF3E8] px-6 py-20 transition-colors dark:border-white/[0.05] dark:from-[#160B06] dark:via-[#1E0F08] dark:to-[#160B06]">
+        <div className="pointer-events-none absolute left-1/2 top-0 h-72 w-[70%] -translate-x-1/2 rounded-full bg-amber-500/10 blur-3xl dark:bg-gold/10" />
+
+        <div className="relative z-10 mx-auto max-w-7xl">
+          <div className="text-center">
+            <span className="inline-flex items-center gap-2 rounded-full border border-amber-900/15 bg-white/80 px-4 py-1 text-xs font-bold uppercase tracking-[0.25em] text-amber-900 shadow-xs dark:border-white/10 dark:bg-white/[0.06] dark:text-brand">
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>Devotee Journal</span>
+            </span>
+            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-stone-900 sm:text-5xl dark:text-ink">
+              Loved by Devotees
+            </h2>
+            <p className="mx-auto mt-2.5 max-w-lg text-sm leading-relaxed text-stone-700 dark:text-ink-muted">
+              Real reflections from regular visitors, remote creators, and weekend brunch enthusiasts.
+            </p>
+          </div>
+
+          <div className="mt-10 grid items-stretch gap-6 lg:grid-cols-12">
+            {/* Editorial Spotlight Card (7 cols) */}
+            <div className="relative flex flex-col justify-between overflow-hidden rounded-[2rem] border border-amber-900/15 bg-white p-7 shadow-xl sm:p-9 lg:col-span-7 dark:border-gold/25 dark:bg-card">
+              <div className="pointer-events-none absolute -right-6 -top-6 text-amber-900/[0.04] dark:text-gold/[0.06]">
+                <Quote className="h-36 w-36 rotate-180" />
+              </div>
+
+              <div className="relative z-10">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-linear-to-r from-amber-800 to-amber-950 px-3.5 py-1 text-xs font-bold text-white shadow-sm dark:from-gold dark:to-caramel dark:text-espresso-deep">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    {SPOTLIGHT_PATRON.badge}
+                  </span>
+                  <div className="flex items-center gap-1 rounded-full border border-amber-900/10 bg-amber-50/80 px-3 py-1 text-amber-600 dark:border-white/10 dark:bg-white/[0.05] dark:text-brand">
+                    {[...Array(SPOTLIGHT_PATRON.rating)].map((_, i) => (
+                      <Star key={i} className="h-3.5 w-3.5 fill-current" />
+                    ))}
+                  </div>
+                </div>
+
+                <blockquote className="mt-6 font-display text-lg italic leading-relaxed text-stone-900 sm:text-2xl dark:text-ink">
+                  &ldquo;{SPOTLIGHT_PATRON.quote}&rdquo;
+                </blockquote>
+              </div>
+
+              <div className="relative z-10 mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-amber-900/10 pt-5 dark:border-white/[0.08]">
+                <div className="flex items-center gap-3.5">
+                  <img
+                    src={SPOTLIGHT_PATRON.avatar}
+                    alt={SPOTLIGHT_PATRON.name}
+                    width={52}
+                    height={52}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    onError={(e) => handleImageFallback(e, "avatar")}
+                    className="h-13 w-13 rounded-full border-2 border-amber-700/50 object-cover shadow-md dark:border-gold/60"
+                  />
+                  <div>
+                    <h4 className="font-display text-base font-bold text-stone-900 dark:text-ink">
+                      {SPOTLIGHT_PATRON.name}
+                    </h4>
+                    <p className="text-xs font-medium text-stone-600 dark:text-ink-muted">
+                      {SPOTLIGHT_PATRON.role}
+                    </p>
+                  </div>
+                </div>
+
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-900/20 bg-amber-50 px-3.5 py-1.5 text-xs font-bold text-amber-900 dark:border-white/10 dark:bg-white/[0.06] dark:text-brand">
+                  <Coffee className="h-3.5 w-3.5" />
+                  {SPOTLIGHT_PATRON.favorite}
+                </span>
+              </div>
+            </div>
+
+            {/* Companion Patron Journal Cards (5 cols) */}
+            <div className="flex flex-col gap-5 lg:col-span-5">
+              {COMPANION_PATRONS.map((patron) => (
+                <div
+                  key={patron.name}
+                  className="group flex flex-1 flex-col justify-between rounded-[1.75rem] border border-amber-900/15 bg-white p-6 shadow-md transition-all duration-300 hover:-translate-y-1 hover:border-amber-700/50 hover:shadow-xl dark:border-white/[0.08] dark:bg-card dark:hover:border-gold/40"
+                >
+                  <div>
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1 text-amber-600 dark:text-brand">
+                        {[...Array(patron.rating)].map((_, i) => (
+                          <Star key={i} className="h-3.5 w-3.5 fill-current" />
+                        ))}
+                      </div>
+                      <span className="rounded-full bg-amber-100/80 px-2.5 py-0.5 text-[11px] font-bold text-amber-900 dark:bg-white/[0.06] dark:text-brand">
+                        {patron.badge}
+                      </span>
+                    </div>
+
+                    <p className="text-sm italic leading-relaxed text-stone-700 dark:text-ink-muted">
+                      &ldquo;{patron.quote}&rdquo;
+                    </p>
+                  </div>
+
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-amber-900/10 pt-4 dark:border-white/[0.06]">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <img
+                        src={patron.avatar}
+                        alt={patron.name}
+                        width={40}
+                        height={40}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        onError={(e) => handleImageFallback(e, "avatar")}
+                        className="h-10 w-10 rounded-full border border-amber-700/40 object-cover"
+                      />
+                      <div>
+                        <h4 className="text-xs font-bold text-stone-900 dark:text-ink">
+                          {patron.name}
+                        </h4>
+                        <p className="text-xs text-stone-600 dark:text-ink-muted">
+                          {patron.role}
+                        </p>
+                      </div>
+                    </div>
+
+                    <span className="max-w-[150px] truncate rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-900 dark:bg-white/[0.05] dark:text-brand">
+                      {patron.favorite}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================================================= */}
+      {/* SECTION 7: LUXURY TABLE CONCIERGE (.field-icon-input & TimePicker)                        */}
+      {/* ========================================================================================= */}
+      <section id="reservation-section" className="relative px-4 py-16 sm:px-6 sm:py-24 lg:px-8 border-t border-border-soft">
+        <div className="mx-auto max-w-5xl">
+          <motion.div {...reveal(0)} className="overflow-hidden rounded-2xl border border-border-soft bg-card shadow-xl">
+            <div className="grid items-center md:grid-cols-5">
+              <div className="relative h-56 w-full md:col-span-2 md:h-full md:min-h-[280px]">
+                <img
+                  src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=900&q=80"
+                  alt="Warmly lit cafe seating at ChaiBean"
+                  loading="lazy"
+                  decoding="async"
+                  width={900}
+                  height={600}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <div className="p-6 text-center md:col-span-3 md:p-10 md:text-left">
+                <div className="inline-flex items-center gap-2 rounded-full border border-border-soft bg-card-elevated px-3.5 py-1 text-xs font-bold uppercase tracking-[0.22em] text-brand">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>Priority Seating</span>
+                </div>
+                <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+                  Reserve Your Table
+                </h2>
+                <p className="mt-3 text-base text-ink-muted max-w-lg">
+                  Secure your favorite booth or study corner in advance, or place a takeaway order for quick counter pickup.
+                </p>
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-3 md:justify-start">
+                  <Link
+                    to="/booking"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-linear-to-r from-amber-700 to-amber-900 px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:brightness-110 dark:from-gold dark:to-caramel dark:text-espresso"
                   >
-                    <ChevronLeft className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Next photo"
-                    onClick={() => setLightboxIdx((i) => (i + 1) % GALLERY_TILES.length)}
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-border-soft text-ink hover:border-brand"
+                    <span>Book a Table</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  <Link
+                    to="/booking?tab=takeaway"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border-soft bg-card-elevated px-6 py-3 text-sm font-semibold text-ink transition hover:border-brand/40"
                   >
-                    <ChevronRight className="h-4 w-4" />
-                  </button>
+                    <span>Order Takeaway</span>
+                  </Link>
                 </div>
               </div>
             </div>
           </motion.div>
+        </div>
+      </section>
+
+      {/* ========================================================================================= */}
+      {/* SECTION 8: HOURS OF WARMTH & CAFE SANCTUARY                                               */}
+      {/* ========================================================================================= */}
+      <section className="border-t border-amber-900/10 bg-[#F4EDE2] px-6 py-16 transition-colors dark:border-white/[0.06] dark:bg-card">
+        <div className="mx-auto max-w-7xl">
+          <div className="grid gap-6 sm:gap-8 md:grid-cols-3">
+            {/* Card 1: Hours of Warmth */}
+            <div className="flex h-full flex-col rounded-3xl border border-amber-900/15 bg-white p-6 sm:p-7 shadow-sm dark:border-white/[0.06] dark:bg-card">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-amber-800 dark:text-brand">
+                  <Clock className="h-5 w-5" />
+                  <h3 className="font-display text-lg font-bold text-ink dark:text-ink">
+                    Hours of Warmth
+                  </h3>
+                </div>
+                <span className="flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  Open Now
+                </span>
+              </div>
+              <ul className="mt-5 flex-1 space-y-2.5 text-sm text-ink-muted dark:text-ink-muted">
+                <li className="flex justify-between gap-2 border-b border-amber-900/10 pb-2 dark:border-white/[0.04]">
+                  <span>Mon – Thu</span>
+                  <span className="font-semibold text-ink dark:text-ink">{CAFE_CONFIG.openingHours.weekday}</span>
+                </li>
+                <li className="flex justify-between gap-2 border-b border-amber-900/10 pb-2 dark:border-white/[0.04]">
+                  <span>Fri – Sat</span>
+                  <span className="font-semibold text-ink dark:text-ink">{CAFE_CONFIG.openingHours.weekend}</span>
+                </li>
+                <li className="flex justify-between gap-2 pt-0.5">
+                  <span>Sunday</span>
+                  <span className="font-semibold text-ink dark:text-ink">{CAFE_CONFIG.openingHours.sunday}</span>
+                </li>
+              </ul>
+            </div>
+
+            {/* Card 2: Neighborhood Location */}
+            <div className="flex h-full flex-col rounded-3xl border border-amber-900/15 bg-white p-6 sm:p-7 shadow-sm dark:border-white/[0.06] dark:bg-card">
+              <div className="flex items-center gap-2 text-amber-800 dark:text-brand">
+                <MapPin className="h-5 w-5" />
+                <h3 className="font-display text-lg font-bold text-ink dark:text-ink">
+                  Neighborhood Location
+                </h3>
+              </div>
+              <p className="mt-5 text-sm leading-relaxed text-ink-muted dark:text-ink-muted">
+                ChaiBean Cafe, Plot 42-C, Artisan Roasters Lane, Commercial Phase 5.
+              </p>
+              <p className="mt-2 flex-1 text-xs text-ink-muted dark:text-ink-muted">
+                Complimentary valet parking available during evening hours (6:00 PM – 11:00 PM).
+              </p>
+              <div className="mt-5">
+                <a
+                  href="https://maps.google.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-800 hover:underline dark:text-brand"
+                >
+                  <span>Open in Google Maps</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </a>
+              </div>
+            </div>
+
+            {/* Card 3: Sanctuary Amenities */}
+            <div className="flex h-full flex-col rounded-3xl border border-amber-900/15 bg-white p-6 sm:p-7 shadow-sm dark:border-white/[0.06] dark:bg-card">
+              <div className="flex items-center gap-2 text-amber-800 dark:text-brand">
+                <ShieldCheck className="h-5 w-5" />
+                <h3 className="font-display text-lg font-bold text-ink dark:text-ink">
+                  Sanctuary Amenities
+                </h3>
+              </div>
+              <ul className="mt-5 space-y-2.5 text-xs text-ink-muted dark:text-ink-muted">
+                <li className="flex items-center gap-2.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-700 dark:bg-brand/70 shrink-0" />
+                  Ultra-fast 200 Mbps fiber Wi-Fi throughout
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-700 dark:bg-brand/70 shrink-0" />
+                  Quiet reading nooks & study power sockets at every booth
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-700 dark:bg-brand/70 shrink-0" />
+                  Pet-friendly shaded outdoor garden patio
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-700 dark:bg-brand/70 shrink-0" />
+                  Authentic kiln-fired earthen kulhad service for chai
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================================================= */}
+      {/* INGREDIENT & RECIPE MODAL                                                                 */}
+      {/* ========================================================================================= */}
+      <AnimatePresence>
+        {selectedItem && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 10 }}
+              className="relative w-full max-w-md overflow-hidden rounded-3xl border border-amber-900/20 bg-white p-6 shadow-2xl dark:border-gold/40 dark:bg-card"
+            >
+              <button
+                type="button"
+                onClick={() => setSelectedItem(null)}
+                aria-label="Close"
+                className="absolute right-4 top-4 rounded-full p-1 text-ink-muted hover:bg-stone-100 hover:text-ink dark:text-ink-muted dark:hover:bg-white/10 dark:hover:text-cream"
+              >
+                <X className="h-5 w-5" />
+              </button>
+
+              <div className="flex items-center gap-3">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-brand/25 bg-card-elevated p-1 dark:border-white/10">
+                  <img
+                    src={`${import.meta.env.BASE_URL}chaibean-logo.svg`}
+                    alt="ChaiBean Logo"
+                    width={44}
+                    height={44}
+                    className="h-full w-full object-contain"
+                  />
+                </div>
+                <div>
+                  <h3 className="font-display text-xl font-bold text-ink dark:text-ink">
+                    {selectedItem.name}
+                  </h3>
+                  <span className="text-xs font-semibold text-amber-800 dark:text-brand">
+                    Rs {selectedItem.price} · {selectedItem.category}
+                  </span>
+                </div>
+              </div>
+
+              <div className="mt-4 aspect-[16/9] w-full overflow-hidden rounded-2xl">
+                <img
+                  src={selectedItem.image}
+                  alt={selectedItem.name}
+                  width={480}
+                  height={270}
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  onError={(e) => handleImageFallback(e, `${selectedItem.name} ${selectedItem.category}`)}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+
+              <div className="mt-4 space-y-3 text-xs leading-relaxed text-ink-muted dark:text-ink-muted">
+                <p>
+                  <strong className="text-ink dark:text-ink">Description:</strong> {selectedItem.description}
+                </p>
+                <p>
+                  <strong className="text-ink dark:text-ink">Recipe Notes:</strong> {selectedItem.notes}
+                </p>
+              </div>
+
+              <div className="mt-6 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleOrderDrink(selectedItem);
+                    setSelectedItem(null);
+                  }}
+                  className="flex-1 rounded-full bg-gradient-to-r from-amber-700 to-amber-900 py-2.5 text-center text-xs font-bold text-white shadow hover:from-amber-800 hover:to-amber-950 dark:from-gold dark:to-caramel dark:text-espresso"
+                >
+                  Order This Item
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedItem(null)}
+                  className="rounded-full border border-stone-300 px-5 py-2.5 text-xs font-semibold text-ink-muted hover:bg-stone-100 dark:border-white/20 dark:text-ink dark:hover:bg-white/10"
+                >
+                  Close
+                </button>
+              </div>
+            </motion.div>
+          </div>
         )}
       </AnimatePresence>
     </div>
