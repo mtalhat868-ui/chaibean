@@ -97,7 +97,7 @@ export default function Track() {
   }
 
   return (
-    <article className="relative min-h-screen overflow-x-hidden bg-base text-ink transition-colors duration-300">
+    <article className="relative min-h-screen overflow-x-hidden bg-canvas text-ink transition-colors duration-300">
       {/* Atmospheric Background */}
       <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
         <img

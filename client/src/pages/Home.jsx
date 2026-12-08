@@ -1009,19 +1009,19 @@ export default function Home() {
 
                   {/* Micro-specs Exhibition Grid */}
                   <div className="mt-5 grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2">
-                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-base/60">
+                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-canvas/60">
                       <span className="block text-[11px] font-bold uppercase text-stone-600 dark:text-ink-muted">Boiling Method</span>
                       <span className="font-semibold text-stone-900 dark:text-ink">100°C Brass Kettle</span>
                     </div>
-                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-base/60">
+                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-canvas/60">
                       <span className="block text-[11px] font-bold uppercase text-stone-600 dark:text-ink-muted">Vessel Style</span>
                       <span className="font-semibold text-stone-900 dark:text-ink">Kiln-Fired Clay Kulhad</span>
                     </div>
-                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-base/60">
+                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-canvas/60">
                       <span className="block text-[11px] font-bold uppercase text-stone-600 dark:text-ink-muted">Tea Origin</span>
                       <span className="font-semibold text-stone-900 dark:text-ink">Upper Assam Biodynamic</span>
                     </div>
-                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-base/60">
+                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-canvas/60">
                       <span className="block text-[11px] font-bold uppercase text-stone-600 dark:text-ink-muted">Spices</span>
                       <span className="font-semibold text-stone-900 dark:text-ink">Wild Saffron &amp; Cardamom</span>
                     </div>
@@ -1069,19 +1069,19 @@ export default function Home() {
 
                   {/* Micro-specs Exhibition Grid */}
                   <div className="mt-5 grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2">
-                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-base/60">
+                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-canvas/60">
                       <span className="block text-[11px] font-bold uppercase text-stone-600 dark:text-ink-muted">Pump Pressure</span>
                       <span className="font-semibold text-stone-900 dark:text-ink">9.0 Bars Calibrated</span>
                     </div>
-                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-base/60">
+                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-canvas/60">
                       <span className="block text-[11px] font-bold uppercase text-stone-600 dark:text-ink-muted">Water Temp</span>
                       <span className="font-semibold text-stone-900 dark:text-ink">93.5°C Dual Boiler PID</span>
                     </div>
-                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-base/60">
+                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-canvas/60">
                       <span className="block text-[11px] font-bold uppercase text-stone-600 dark:text-ink-muted">Bean Origin</span>
                       <span className="font-semibold text-stone-900 dark:text-ink">Colombian Huila 100%</span>
                     </div>
-                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-base/60">
+                    <div className="rounded-2xl border border-amber-900/10 bg-amber-50/70 p-3 dark:border-white/[0.05] dark:bg-canvas/60">
                       <span className="block text-[11px] font-bold uppercase text-stone-600 dark:text-ink-muted">Shot Yield</span>
                       <span className="font-semibold text-stone-900 dark:text-ink">36g Silk in 27 Seconds</span>
                     </div>

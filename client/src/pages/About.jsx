@@ -133,7 +133,7 @@ export default function About() {
             decoding="async"
             referrerPolicy="no-referrer"
             onError={(e) => handleImageFallback(e, "espresso pour")}
-            className="absolute bottom-4 right-0 h-32 w-28 rounded-2xl border-4 border-base object-cover shadow-xl sm:bottom-6 sm:h-48 sm:w-40"
+            className="absolute bottom-4 right-0 h-32 w-28 rounded-2xl border-4 border-canvas object-cover shadow-xl sm:bottom-6 sm:h-48 sm:w-40"
           />
         </motion.div>
 

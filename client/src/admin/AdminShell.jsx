@@ -548,7 +548,7 @@ export default function AdminShell() {
     <AdminDataProvider active={authChecked}>
       <div
         className={`relative min-h-screen lg:h-screen lg:overflow-hidden transition-colors duration-300 flex flex-col ${
-        isDark ? "bg-[#120c08] text-ink" : "bg-base text-[#24140e]"
+        isDark ? "bg-[#120c08] text-ink" : "bg-canvas text-[#24140e]"
       }`}
     >
       {/* 
@@ -557,7 +557,7 @@ export default function AdminShell() {
       */}
       <div
         className={`pointer-events-none fixed inset-0 z-0 transition-colors duration-500 ${
-          isDark ? "bg-[#120c08]" : "bg-base"
+          isDark ? "bg-[#120c08]" : "bg-canvas"
         }`}
       />
 

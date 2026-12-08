@@ -36,7 +36,7 @@
 }
 
 @theme inline {
-  --color-base: var(--cb-base);
+  --color-canvas: var(--cb-base);
   --color-surface: var(--cb-surface);
   --color-surface-elevated: var(--cb-surface-elevated);
   --color-card: var(--cb-card);

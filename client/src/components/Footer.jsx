@@ -10,7 +10,7 @@ export default function Footer() {
   const [logoFailed, setLogoFailed] = useState(false);
 
   return (
-    <footer className="relative overflow-hidden border-t border-border-soft bg-linear-to-b from-card-elevated to-latte/50 text-ink transition-colors duration-300 dark:from-base dark:to-espresso-deep">
+    <footer className="relative overflow-hidden border-t border-border-soft bg-linear-to-b from-card-elevated to-latte/50 text-ink transition-colors duration-300 dark:from-canvas dark:to-espresso-deep">
       {/* Subtle Ambient Glow */}
       <div className="pointer-events-none absolute -top-24 left-1/2 h-48 w-[80%] max-w-3xl -translate-x-1/2 rounded-full bg-brand/10 blur-3xl" />
 
