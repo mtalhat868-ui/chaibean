@@ -1691,16 +1691,13 @@ export default function Booking() {
                         </Field>
 
                         <Field label="Pickup Time *" htmlFor="takeaway-time">
-                          <input
+                          <TimePicker
                             id="takeaway-time"
-                            type="time"
-                            required
                             value={takeawayForm.pickupTime}
                             onChange={(e) =>
-                              setTakeawayForm((p) => ({ ...p, pickupTime: e.target.value }))
-                            }
-                            className="w-full min-h-[52px] rounded-2xl border border-amber-900/15 bg-amber-50/50 px-4 py-3 text-xs font-semibold text-ink outline-none transition focus:border-amber-700 dark:border-white/10 dark:bg-black/30 dark:text-ink"
-                          />
+                             setTakeawayForm((p) => ({ ...p, pickupTime: e.target.value }))
+                               }
+                              />
                         </Field>
                       </div>
                     </div>
