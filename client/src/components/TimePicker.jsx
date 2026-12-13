@@ -106,7 +106,7 @@ export default function TimePicker({ value, onChange, id = "time-picker", error 
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
-            className="absolute left-0 right-0 z-50 mt-2 overflow-hidden rounded-2xl border border-amber-900/20 bg-white p-3 sm:p-3.5 shadow-2xl backdrop-blur-xl dark:border-gold/30 dark:bg-[#1a0c06]"
+            className="relative w-full mt-2 overflow-hidden rounded-2xl border border-amber-900/20 bg-white p-3 sm:p-3.5 shadow-2xl backdrop-blur-xl dark:border-gold/30 dark:bg-[#1a0c06]"
           >
             {/* Header */}
             <div className="mb-2.5 flex flex-wrap items-center justify-between gap-1.5 border-b border-amber-900/10 pb-2 dark:border-gold/15">
