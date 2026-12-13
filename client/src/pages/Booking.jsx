@@ -1684,8 +1684,8 @@ export default function Booking() {
                             id="takeaway-date"
                             min={minDate}
                             value={takeawayForm.pickupDate}
-                            onChange={(val) =>
-                              setTakeawayForm((p) => ({ ...p, pickupDate: val }))
+                            onChange={(e) =>
+                              setTakeawayForm((p) => ({ ...p, pickupDate: e.target.value }))
                             }
                           />
                         </Field>
