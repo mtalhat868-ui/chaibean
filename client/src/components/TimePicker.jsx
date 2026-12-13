@@ -18,10 +18,6 @@ const POPULAR_SLOTS = [
   { label: "10:30 PM", value: "22:30", period: "Night" },
 ];
 
-const MINUTES = Array.from({ length: 12 }, (_, i) =>
-  String(i * 5).padStart(2, "0")
-);
-
 function format12Hour(time24) {
   if (!time24) return "Select Time";
   const [hStr, mStr] = time24.split(":");
@@ -31,25 +27,6 @@ function format12Hour(time24) {
   const suffix = h >= 12 ? "PM" : "AM";
   h = h % 12 || 12;
   return `${h.toString().padStart(2, "0")}:${m} ${suffix}`;
-}
-
-// "19:30" -> { hour: 7, minute: "30", period: "PM" }
-function splitTime(time24) {
-  const [hStr, mStr] = (time24 || "19:00").split(":");
-  const h = parseInt(hStr, 10);
-  const safeH = Number.isNaN(h) ? 19 : h;
-  return {
-    hour: safeH % 12 || 12,
-    minute: mStr || "00",
-    period: safeH >= 12 ? "PM" : "AM",
-  };
-}
-
-// (7, "30", "PM") -> "19:30"
-function joinTime(hour, minute, period) {
-  let h = Number(hour) % 12;
-  if (period === "PM") h += 12;
-  return `${String(h).padStart(2, "0")}:${minute}`;
 }
 
 export default function TimePicker({ value, onChange, id = "time-picker", error }) {
@@ -82,18 +59,6 @@ export default function TimePicker({ value, onChange, id = "time-picker", error 
   };
 
   const currentDisplay = format12Hour(value);
-
-  // Custom time (hour, minute, AM/PM)
-  const custom = splitTime(value);
-  const minuteOptions = MINUTES.includes(custom.minute)
-    ? MINUTES
-    : [...MINUTES, custom.minute].sort();
-  const updateCustom = (hour, minute, period) =>
-    onChange({
-      target: { name: "time", value: joinTime(hour, minute, period) },
-    });
-  const selectClass =
-    "rounded-lg border border-amber-900/20 bg-white px-2 py-1 text-xs font-semibold text-ink outline-none focus:border-amber-700 dark:border-gold/30 dark:bg-[#120703] dark:text-cream";
 
   return (
     <div className="relative w-full" ref={containerRef}>
@@ -154,7 +119,7 @@ export default function TimePicker({ value, onChange, id = "time-picker", error 
               </span>
             </div>
 
-            {/* Curated Popular Slots Grid */}
+            {/* Popular Slots Grid */}
             <div className="space-y-2">
               {["Morning", "Afternoon", "Evening", "Night"].map((period) => {
                 const slots = availableSlots.filter((s) => s.period === period);
@@ -187,53 +152,6 @@ export default function TimePicker({ value, onChange, id = "time-picker", error 
                   </div>
                 );
               })}
-            </div>
-
-            {/* Custom time: hour, minute, AM/PM */}
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-amber-900/10 pt-2.5 text-xs dark:border-gold/15">
-              <span className="text-ink-muted dark:text-cream/60">Custom time:</span>
-              <div className="flex items-center gap-1.5">
-                <select
-                  aria-label="Hour"
-                  value={custom.hour}
-                  onChange={(e) =>
-                    updateCustom(e.target.value, custom.minute, custom.period)
-                  }
-                  className={selectClass}
-                >
-                  {Array.from({ length: 12 }, (_, i) => i + 1).map((h) => (
-                    <option key={h} value={h}>
-                      {String(h).padStart(2, "0")}
-                    </option>
-                  ))}
-                </select>
-                <span className="font-bold text-ink dark:text-cream">:</span>
-                <select
-                  aria-label="Minute"
-                  value={custom.minute}
-                  onChange={(e) =>
-                    updateCustom(custom.hour, e.target.value, custom.period)
-                  }
-                  className={selectClass}
-                >
-                  {minuteOptions.map((m) => (
-                    <option key={m} value={m}>
-                      {m}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  aria-label="AM or PM"
-                  value={custom.period}
-                  onChange={(e) =>
-                    updateCustom(custom.hour, custom.minute, e.target.value)
-                  }
-                  className={selectClass}
-                >
-                  <option value="AM">AM</option>
-                  <option value="PM">PM</option>
-                </select>
-              </div>
             </div>
           </motion.div>
         )}

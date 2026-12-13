@@ -1678,7 +1678,7 @@ export default function Booking() {
                     {/* Pickup Scheduling */}
                     <div className="space-y-3 sm:space-y-4 pt-1 sm:pt-2">
                       <p className={labelClass}>2. Preferred Pickup Slot</p>
-                      <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
                         <Field label="Pickup Date *" htmlFor="takeaway-date">
                           <DatePicker
                             id="takeaway-date"
