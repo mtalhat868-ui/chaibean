@@ -138,8 +138,7 @@ function NotificationBellPanel({ isDark, notifRef, notificationsOpen, setNotific
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.97 }}
             transition={{ duration: 0.16 }}
-            className={`absolute right-0 top-full mt-2 w-[calc(100vw-2rem)] sm:w-96 overflow-hidden rounded-3xl border shadow-2xl backdrop-blur-2xl z-50 ${
-              isDark
+className={`fixed left-4 right-4 top-20 sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 overflow-hidden rounded-3xl border shadow-2xl backdrop-blur-2xl z-50 ${              isDark
                 ? "border-white/10 bg-[#17100b]/95 text-ink"
                 : "border-stone-200 bg-white/95 text-ink shadow-xl"
             }`}
