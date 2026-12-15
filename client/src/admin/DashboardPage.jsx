@@ -64,6 +64,7 @@ function MiniSparkline({ data, color = "amber" }) {
  */
 function StatCard({
   label,
+  mobileLabel,
   value,
   trend,
   subtext,
@@ -124,8 +125,15 @@ function StatCard({
           {/* Top row: Full unwrapped label on left, Icon in soft rounded square on right */}
           <div className="flex items-start justify-between gap-2 sm:gap-3">
             <div className="min-w-0 flex-1">
-              <span className="block text-xs sm:text-xs font-bold uppercase tracking-[0.1em] sm:tracking-[0.12em] leading-snug text-stone-600 dark:text-[#b7a595]">
-                {label}
+              <span className="block text-xs font-bold uppercase tracking-[0.06em] sm:tracking-[0.12em] leading-snug text-stone-600 dark:text-[#b7a595]">
+                {mobileLabel ? (
+                  <>
+                    <span className="sm:hidden">{mobileLabel}</span>
+                    <span className="hidden sm:inline">{label}</span>
+                  </>
+                ) : (
+                  label
+                )}
               </span>
               {badge && (
                 <span
@@ -145,7 +153,7 @@ function StatCard({
 
           {/* Large Number Value */}
           <div className="mt-2.5 sm:mt-3">
-            <span className="font-display text-xl sm:text-3xl xl:text-4xl font-extrabold tracking-tight text-stone-900 dark:text-[#f7eedf] break-words">
+            <span className="font-display text-[21px] sm:text-3xl xl:text-4xl font-extrabold tracking-tight text-stone-900 dark:text-[#f7eedf] break-words">
               {value}
             </span>
           </div>
@@ -310,14 +318,14 @@ export default function DashboardPage() {
             <h1 className="mt-2 font-display text-2xl sm:text-4xl font-bold tracking-tight text-stone-900 dark:text-[#f5f0e8] break-words">
               Welcome back, {ownerName}
             </h1>
-            <p className="mt-1.5 text-xs sm:text-sm text-stone-600 dark:text-[#b7a595] max-w-xl leading-relaxed">
+            <p className="mt-1.5 text-xs sm:text-sm text-stone-600 dark:text-[#b7a595] max-w-xl leading-relaxed line-clamp-1 sm:line-clamp-none">
               Real-time café revenue, floor order stream, guest patronage, and boutique roastery inventory at a glance.
             </p>
           </div>
 
           {/* Live Data Telemetry Widget */}
           <div className="flex w-full sm:w-auto flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
-            <div className="flex w-full sm:w-auto items-center justify-between gap-3.5 rounded-2xl border border-amber-900/12 dark:border-white/10 bg-white/90 dark:bg-[#120c08]/90 px-4 py-3 shadow-sm backdrop-blur-xl">
+            <div className="flex w-full sm:w-auto items-center justify-between gap-3 rounded-2xl border border-amber-900/12 dark:border-white/10 bg-white/90 dark:bg-[#120c08]/90 px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-sm backdrop-blur-xl">
               <div className="flex flex-col">
                 <div className="flex items-center gap-1.5">
                   <Radio className="h-3.5 w-3.5 text-amber-700 dark:text-[#c4956a]" />
@@ -340,7 +348,8 @@ export default function DashboardPage() {
                 type="button"
                 onClick={loadData}
                 disabled={refreshing}
-                className="flex items-center gap-2 rounded-xl bg-linear-to-r from-amber-800 to-amber-950 px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:brightness-110 active:scale-95 disabled:opacity-50 transition dark:from-[#c4956a] dark:to-[#a8784d] dark:text-[#140b06]"
+                aria-label="Sync database telemetry"
+                className="flex min-h-[44px] sm:min-h-0 items-center gap-2 rounded-xl bg-linear-to-r from-amber-800 to-amber-950 px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:brightness-110 active:scale-95 disabled:opacity-50 transition dark:from-[#c4956a] dark:to-[#a8784d] dark:text-[#140b06]"
                 title="Synchronize database telemetry"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
@@ -421,8 +430,15 @@ export default function DashboardPage() {
         {/* 1. Lifetime Sales */}
         <StatCard
           label="Completed Orders Revenue"
+          mobileLabel="Completed Revenue"
           value={`Rs ${(sales.lifetimeSales || 0).toLocaleString()}`}
-          trend={{ text: "+14.2%", subtext: "vs last month", isPositive: true }}
+          trend={
+            (sales.lifetimeSales || 0) > 0
+              ? salesGrowthText
+                ? { text: salesGrowthText, subtext: "", isPositive: (sales.currentMonthSales || 0) >= (sales.previousMonthSales || 0) }
+                : { text: "Live total", subtext: "", isPositive: true }
+              : { text: "—", subtext: "no data yet", isPositive: true }
+          }
           subtext="Completed orders only (excl. refunded)"
           icon={TrendingUp}
           accentColor="amber"
@@ -434,6 +450,7 @@ export default function DashboardPage() {
         {/* 2. Current Month Sales */}
         <StatCard
           label="Current Month Sales"
+          mobileLabel="This Month"
           value={`Rs ${(sales.currentMonthSales || 0).toLocaleString()}`}
           trend={
             salesGrowthText
@@ -442,7 +459,7 @@ export default function DashboardPage() {
                   subtext: "vs last month",
                   isPositive: (sales.currentMonthSales || 0) >= (sales.previousMonthSales || 0),
                 }
-              : { text: "+8.4%", subtext: "vs last month", isPositive: true }
+              : { text: "—", subtext: "vs last month", isPositive: true }
           }
           subtext="Net sales for this active month"
           icon={Calendar}
@@ -456,6 +473,7 @@ export default function DashboardPage() {
         {/* 3. Active Orders Queue */}
         <StatCard
           label="Active Floor Orders"
+          mobileLabel="Floor Orders"
           value={orders.total || 0}
           trend={{
             text: `${orders.pending || 0} pending`,
@@ -474,6 +492,7 @@ export default function DashboardPage() {
         {/* 4. Total Patrons */}
         <StatCard
           label="Total Patrons & Guests"
+          mobileLabel="Total Patrons"
           value={customers.total || 0}
           trend={{
             text: `+${customers.currentMonthActive || 0}`,

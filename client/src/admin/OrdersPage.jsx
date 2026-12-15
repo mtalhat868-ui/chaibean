@@ -236,12 +236,13 @@ export default function OrdersPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={handleExportCsv}
             disabled={filteredOrders.length === 0}
-            className="flex items-center gap-2 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/80 dark:bg-[#16100b]/80 px-4 py-2.5 text-xs font-semibold backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:opacity-50 shadow-sm"
+            aria-label="Export orders to CSV"
+            className="flex min-h-[44px] sm:min-h-0 items-center gap-2 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/80 dark:bg-[#16100b]/80 px-4 py-2.5 text-xs font-semibold backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:cursor-not-allowed disabled:opacity-45 disabled:bg-stone-100 disabled:text-stone-400 dark:disabled:bg-white/5 dark:disabled:text-stone-500 shadow-sm"
             title="Export orders to CSV"
           >
             <Download className="h-3.5 w-3.5 text-amber-700 dark:text-[#c4956a]" />
@@ -252,7 +253,8 @@ export default function OrdersPage() {
             type="button"
             onClick={loadOrders}
             disabled={refreshing}
-            className="flex items-center gap-2 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/80 dark:bg-[#16100b]/80 px-4 py-2.5 text-xs font-semibold backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:opacity-50 shadow-sm"
+            aria-label="Refresh orders"
+            className="flex min-h-[44px] sm:min-h-0 items-center gap-2 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/80 dark:bg-[#16100b]/80 px-4 py-2.5 text-xs font-semibold backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:opacity-50 shadow-sm"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin text-amber-700 dark:text-[#c4956a]" : ""}`} />
             <span>{refreshing ? "Updating…" : "Refresh Orders"}</span>
@@ -262,31 +264,35 @@ export default function OrdersPage() {
 
       {/* Tabs & Search */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/88 dark:bg-[#16100b]/88 p-4 backdrop-blur-xl shadow-sm">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {STATUS_TABS.map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => setActiveTab(tab.key)}
-              className={`rounded-full px-3.5 sm:px-4 py-1.5 text-xs font-semibold transition ${
-                activeTab === tab.key
-                  ? "bg-linear-to-r from-amber-800 to-amber-950 text-white font-bold shadow-sm"
-                  : "opacity-65 hover:opacity-100 hover:bg-black/5 dark:hover:bg-white/5"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+        <div className="relative lg:static">
+          <div className="admin-scroll flex flex-nowrap sm:flex-wrap items-center gap-2 sm:gap-1.5 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pr-6 sm:pr-0">
+            {STATUS_TABS.map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setActiveTab(tab.key)}
+                className={`min-h-[44px] sm:min-h-0 shrink-0 snap-start whitespace-nowrap rounded-full px-3.5 sm:px-4 py-1.5 text-xs font-semibold transition ${
+                  activeTab === tab.key
+                    ? "bg-linear-to-r from-amber-800 to-amber-950 text-white font-bold shadow-sm"
+                    : "text-stone-700 dark:text-[#ede8df]/85 hover:bg-black/5 dark:hover:bg-white/5"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-linear-to-l from-white/95 dark:from-[#16100b]/95 to-transparent sm:hidden" />
         </div>
 
         <div className="relative lg:max-w-xs w-full">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 opacity-50" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 sm:h-3.5 sm:w-3.5 opacity-50" />
           <input
             type="text"
             placeholder="Search order #, customer, phone…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-full border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 py-1.5 pl-9 pr-3 text-xs outline-none focus:border-amber-700 dark:focus:border-[#c4956a]"
+            aria-label="Search orders"
+            className="min-h-[48px] sm:min-h-0 w-full rounded-full border border-black/15 dark:border-white/15 bg-white dark:bg-white/5 py-2 sm:py-1.5 pl-10 sm:pl-9 pr-3 text-base sm:text-xs outline-none focus:border-amber-700 dark:focus:border-[#c4956a]"
           />
         </div>
       </div>
@@ -294,9 +300,10 @@ export default function OrdersPage() {
       {/* Orders Table */}
       <section className="rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/88 dark:bg-[#16100b]/88 p-4 sm:p-8 backdrop-blur-xl shadow-sm">
         {filteredOrders.length === 0 ? (
-          <div className="py-12 text-center opacity-65 text-xs">
+          <div className="py-8 sm:py-12 text-center text-stone-700 dark:text-[#ede8df]/80 text-sm sm:text-xs">
             <ShoppingBag className="mx-auto h-8 w-8 text-amber-700 dark:text-[#c4956a] mb-2" />
-            No orders found under {activeTab} status.
+            <p className="font-semibold">No orders found under {activeTab} status.</p>
+            <p className="mt-1 text-xs opacity-75">New floor orders will appear here automatically.</p>
           </div>
         ) : (
           <>

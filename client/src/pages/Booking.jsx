@@ -152,7 +152,7 @@ function Chip({ active, onClick, disabled = false, className = "", children }) {
       onClick={onClick}
       disabled={disabled}
       aria-pressed={active}
-      className={`rounded-full text-xs font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-40 ${className} ${
+      className={`inline-flex min-h-[44px] md:min-h-0 items-center justify-center rounded-full text-xs font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-40 ${className} ${
         active
           ? "bg-amber-800 text-white shadow-md shadow-amber-900/20 dark:bg-brand dark:text-espresso-deep"
           : "border border-amber-900/20 bg-amber-50/70 text-ink-muted hover:border-amber-600 hover:bg-amber-100 dark:border-white/10 dark:bg-black/40 dark:text-ink-muted dark:hover:border-[#C8956A]/50"
@@ -236,6 +236,8 @@ export default function Booking() {
   const [submitError, setSubmitError] = useState("");
   const [bookingFeedback, setBookingFeedback] = useState(null);
   const [photoFailed, setPhotoFailed] = useState(false);
+  const [showCustomDate, setShowCustomDate] = useState(false);
+  const [showCustomTime, setShowCustomTime] = useState(false);
 
   // Takeaway state
   const [takeawayForm, setTakeawayForm] = useState({
@@ -722,14 +724,14 @@ export default function Booking() {
         </motion.div>
 
         {/* Navigation Selector: Reserve a Table / Order Takeaway / Check Status */}
-        <div className="mx-auto mt-8 flex w-full max-w-md items-center justify-center rounded-full border border-amber-900/20 bg-white/80 p-1 sm:p-1.5 shadow-md backdrop-blur-xl dark:border-white/10 dark:bg-card/80">
+        <div className="mx-auto mt-8 grid w-full max-w-md grid-cols-3 gap-1 rounded-full border border-amber-900/20 bg-white/90 md:bg-white/80 p-1 sm:p-1.5 shadow-md backdrop-blur-xl dark:border-white/10 dark:bg-card/90 md:dark:bg-card/80">
           <button
             type="button"
             onClick={() => { setActiveTab("reserve"); setSubmitError(""); }}
-            className={`flex-1 whitespace-nowrap rounded-full py-2 px-2 sm:py-2.5 sm:px-4 text-xs sm:text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
+            className={`min-h-[44px] flex items-center justify-center whitespace-nowrap rounded-full py-2 px-2 sm:py-2.5 sm:px-4 text-[13px] md:text-xs font-bold uppercase tracking-[0.04em] sm:tracking-wider transition-all duration-200 ${
               activeTab === "reserve"
                 ? "bg-amber-800 text-white shadow-md dark:bg-brand dark:text-espresso-deep"
-                : "text-ink-muted hover:text-ink dark:text-ink/70 dark:hover:text-ink"
+                : "text-stone-700 hover:text-ink dark:text-ink/85 dark:hover:text-ink"
             }`}
           >
             Reserve Table
@@ -737,10 +739,10 @@ export default function Booking() {
           <button
             type="button"
             onClick={() => { setActiveTab("takeaway"); setTakeawayError(""); }}
-            className={`flex-1 whitespace-nowrap rounded-full py-2 px-2 sm:py-2.5 sm:px-4 text-xs sm:text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
+            className={`min-h-[44px] flex items-center justify-center whitespace-nowrap rounded-full py-2 px-2 sm:py-2.5 sm:px-4 text-[13px] md:text-xs font-bold uppercase tracking-[0.04em] sm:tracking-wider transition-all duration-200 ${
               activeTab === "takeaway"
                 ? "bg-amber-800 text-white shadow-md dark:bg-brand dark:text-espresso-deep"
-                : "text-ink-muted hover:text-ink dark:text-ink/70 dark:hover:text-ink"
+                : "text-stone-700 hover:text-ink dark:text-ink/85 dark:hover:text-ink"
             }`}
           >
             Takeaway
@@ -748,10 +750,10 @@ export default function Booking() {
           <button
             type="button"
             onClick={() => { setActiveTab("status"); setLookupError(""); }}
-            className={`flex-1 whitespace-nowrap rounded-full py-2 px-2 sm:py-2.5 sm:px-4 text-xs sm:text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
+            className={`min-h-[44px] flex items-center justify-center whitespace-nowrap rounded-full py-2 px-2 sm:py-2.5 sm:px-4 text-[13px] md:text-xs font-bold uppercase tracking-[0.04em] sm:tracking-wider transition-all duration-200 ${
               activeTab === "status"
                 ? "bg-amber-800 text-white shadow-md dark:bg-brand dark:text-espresso-deep"
-                : "text-ink-muted hover:text-ink dark:text-ink/70 dark:hover:text-ink"
+                : "text-stone-700 hover:text-ink dark:text-ink/85 dark:hover:text-ink"
             }`}
           >
             Check Status
@@ -920,6 +922,17 @@ export default function Booking() {
                 className={`${cardClass} min-w-0 scroll-mt-28 p-5 sm:p-7 lg:col-span-7`}
               >
                 {/* Progress */}
+                <div className="flex items-center justify-between gap-2 mb-2 md:hidden">
+                  <span className="text-xs font-bold uppercase tracking-[0.06em] text-amber-800 dark:text-brand">
+                    Step {step} of {STEPS.length}
+                  </span>
+                  {(form.date || form.time) && (
+                    <span className="text-xs font-semibold text-ink-muted truncate">
+                      {form.date ? formatDate(form.date) : "Pick a date"}
+                      {form.time ? ` · ${formatTime(form.time)}` : ""}
+                    </span>
+                  )}
+                </div>
                 <ol className="flex items-center" aria-label="Booking progress">
                   {STEPS.map((s, index) => {
                     const done = step > s.id;
@@ -932,7 +945,7 @@ export default function Booking() {
                           disabled={!done}
                           onClick={() => showStep(s.id, -1)}
                           aria-current={current ? "step" : undefined}
-                          className="group flex items-center gap-2.5 disabled:cursor-default"
+                          className="group flex flex-col sm:flex-row items-center gap-1 sm:gap-2.5 disabled:cursor-default"
                         >
                           <span
                             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 transition-all ${
@@ -940,16 +953,16 @@ export default function Booking() {
                                 ? "border-amber-800 bg-amber-800 text-white dark:border-brand dark:bg-brand dark:text-espresso-deep"
                                 : current
                                   ? "border-amber-800 bg-amber-100 text-amber-900 shadow-md shadow-amber-900/15 dark:border-brand dark:bg-card-elevated dark:text-brand"
-                                  : "border-amber-900/20 bg-transparent text-stone-400 dark:border-white/15 dark:text-ink-muted"
+                                  : "border-amber-900/20 bg-transparent text-stone-500 dark:border-white/15 dark:text-ink-muted"
                             }`}
                           >
                             {done ? <Check className="h-5 w-5" /> : <Icon className="h-5 w-5" />}
                           </span>
                           <span
-                            className={`hidden text-xs font-bold uppercase tracking-wider sm:block ${
+                            className={`text-[11px] sm:text-xs font-bold uppercase tracking-[0.06em] sm:tracking-wider ${
                               current || done
                                 ? "text-ink dark:text-ink"
-                                : "text-stone-400 dark:text-ink-muted"
+                                : "text-stone-500 dark:text-ink-muted"
                             }`}
                           >
                             {s.label}
@@ -957,7 +970,7 @@ export default function Booking() {
                         </button>
                         {index < STEPS.length - 1 && (
                           <span
-                            className={`mx-3 h-0.5 flex-1 rounded-full transition-colors ${
+                            className={`mx-2 sm:mx-3 h-0.5 flex-1 rounded-full transition-colors ${
                               done
                                 ? "bg-amber-800 dark:bg-brand"
                                 : "bg-amber-900/15 dark:bg-white/10"
@@ -1026,20 +1039,32 @@ export default function Booking() {
                                 <Chip
                                   key={item.value}
                                   active={form.date === item.value}
-                                  onClick={() => setField("date", item.value)}
-                                  className="px-3.5 py-1.5"
+                                  onClick={() => {
+                                    setField("date", item.value);
+                                    setShowCustomDate(false);
+                                  }}
+                                  className="px-3.5 py-2"
                                 >
                                   {item.label}
                                 </Chip>
                               ))}
+                              <Chip
+                                active={showCustomDate || (Boolean(form.date) && !dateShortcuts.some((d) => d.value === form.date))}
+                                onClick={() => setShowCustomDate((prev) => !prev)}
+                                className="px-3.5 py-2 md:hidden"
+                              >
+                                Pick another date
+                              </Chip>
                             </div>
-                            <DatePicker
-                              id="booking-date"
-                              value={form.date}
-                              onChange={handleFormChange}
-                              min={minDate}
-                              error={errors.date}
-                            />
+                            <div className={showCustomDate || (Boolean(form.date) && !dateShortcuts.some((d) => d.value === form.date)) ? "block" : "hidden md:block"}>
+                              <DatePicker
+                                id="booking-date"
+                                value={form.date}
+                                onChange={handleFormChange}
+                                min={minDate}
+                                error={errors.date}
+                              />
+                            </div>
                           </Field>
 
                           <Field label="Reservation time *" htmlFor="booking-time" error={errors.time}>
@@ -1049,20 +1074,41 @@ export default function Booking() {
                                   key={slot}
                                   active={form.time === slot}
                                   disabled={isSlotPast(slot)}
-                                  onClick={() => setField("time", slot)}
-                                  className="px-3 py-1.5"
+                                  onClick={() => {
+                                    setField("time", slot);
+                                    setShowCustomTime(false);
+                                  }}
+                                  className="px-3.5 py-2"
                                 >
                                   {formatTime(slot)}
                                 </Chip>
                               ))}
+                              <Chip
+                                active={showCustomTime || (Boolean(form.time) && !TIME_SLOTS.includes(form.time))}
+                                onClick={() => setShowCustomTime((prev) => !prev)}
+                                className="px-3.5 py-2 md:hidden"
+                              >
+                                More times
+                              </Chip>
                             </div>
-                            <TimePicker
-                              id="booking-time"
-                              value={form.time}
-                              onChange={handleFormChange}
-                              error={errors.time}
-                            />
+                            <div className={showCustomTime || (Boolean(form.time) && !TIME_SLOTS.includes(form.time)) ? "block" : "hidden md:block"}>
+                              <TimePicker
+                                id="booking-time"
+                                value={form.time}
+                                onChange={handleFormChange}
+                                error={errors.time}
+                              />
+                            </div>
                           </Field>
+
+                          {(form.date || form.time) && (
+                            <div className="sm:col-span-2 rounded-2xl border border-amber-900/15 bg-amber-50/80 px-4 py-2.5 text-sm font-semibold text-ink dark:border-white/10 dark:bg-white/5">
+                              Selected:{" "}
+                              <span className="text-amber-800 dark:text-brand">
+                                {form.date ? formatDate(form.date) : "Select a date"} · {form.time ? formatTime(form.time) : "Select a time"}
+                              </span>
+                            </div>
+                          )}
                         </div>
                       )}
 
@@ -1117,7 +1163,7 @@ export default function Booking() {
                                     key={size}
                                     active={guests === size}
                                     onClick={() => setPartySize(size)}
-                                    className="flex h-10 w-10 items-center justify-center"
+                                    className="flex h-11 w-11 items-center justify-center"
                                   >
                                     {size}
                                   </Chip>
@@ -1208,6 +1254,7 @@ export default function Booking() {
                                   id="booking-phone"
                                   name="phone"
                                   type="tel"
+                                  inputMode="tel"
                                   required
                                   maxLength={20}
                                   autoComplete="tel"
@@ -1228,6 +1275,7 @@ export default function Booking() {
                                 id="booking-email"
                                 name="email"
                                 type="email"
+                                inputMode="email"
                                 maxLength={120}
                                 autoComplete="email"
                                 value={form.email || ""}
@@ -1281,13 +1329,13 @@ export default function Booking() {
                     </motion.div>
                   </AnimatePresence>
                   {/* Navigation */}
-                  <div className="mt-8 flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="sticky bottom-0 z-20 -mx-5 mt-8 flex flex-col-reverse items-stretch gap-3 border-t border-amber-900/10 bg-white/95 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:mx-0 sm:flex-row sm:items-center sm:justify-between sm:border-t-0 sm:bg-transparent sm:px-0 sm:pt-0 sm:pb-0 sm:backdrop-blur-none md:static dark:border-white/10 dark:bg-card/95 sm:dark:bg-transparent">
                     {step > 1 ? (
                       <button
                         type="button"
                         onClick={() => showStep(step - 1, -1)}
                         disabled={isLoading}
-                        className="inline-flex items-center justify-center gap-2 rounded-2xl border border-amber-900/20 bg-amber-50/70 px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-ink transition hover:bg-amber-100 disabled:opacity-50 dark:border-white/15 dark:bg-white/5 dark:text-ink dark:hover:bg-white/10"
+                        className="inline-flex min-h-[48px] sm:min-h-[44px] items-center justify-center gap-2 rounded-2xl border border-amber-900/20 bg-amber-50/70 px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-ink transition hover:bg-amber-100 disabled:opacity-50 dark:border-white/15 dark:bg-white/5 dark:text-ink dark:hover:bg-white/10"
                       >
                         <ArrowLeft className="h-4 w-4" />
                         Back
@@ -1302,7 +1350,7 @@ export default function Booking() {
                       type="submit"
                       disabled={isLoading}
                       aria-busy={isLoading}
-                      className="group inline-flex items-center justify-center gap-2 rounded-2xl bg-linear-to-r from-amber-700 via-amber-800 to-amber-900 px-8 py-3.5 text-xs font-bold uppercase tracking-widest text-white shadow-xl shadow-amber-950/20 transition-all duration-200 hover:scale-[1.02] hover:shadow-2xl disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100 sm:text-sm dark:from-[#C8956A] dark:via-[#B9855A] dark:to-[#A9774C] dark:text-espresso-deep"
+                      className="group inline-flex min-h-[48px] sm:min-h-[44px] items-center justify-center gap-2 rounded-2xl bg-linear-to-r from-amber-700 via-amber-800 to-amber-900 px-8 py-3.5 text-sm sm:text-sm font-bold uppercase tracking-widest text-white shadow-xl shadow-amber-950/20 transition-all duration-200 hover:scale-[1.02] hover:shadow-2xl disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100 dark:from-[#C8956A] dark:via-[#B9855A] dark:to-[#A9774C] dark:text-espresso-deep"
                     >
                       {isLoading ? (
                         <>
@@ -1629,6 +1677,7 @@ export default function Booking() {
                             <input
                               id="takeaway-name"
                               type="text"
+                              autoComplete="name"
                               required
                               value={takeawayForm.name}
                               onChange={(e) =>
@@ -1646,6 +1695,8 @@ export default function Booking() {
                             <input
                               id="takeaway-phone"
                               type="tel"
+                              inputMode="tel"
+                              autoComplete="tel"
                               required
                               value={takeawayForm.phone}
                               onChange={(e) =>
@@ -1664,6 +1715,8 @@ export default function Booking() {
                           <input
                             id="takeaway-email"
                             type="email"
+                            inputMode="email"
+                            autoComplete="email"
                             value={takeawayForm.email}
                             onChange={(e) =>
                               setTakeawayForm((p) => ({ ...p, email: e.target.value }))
@@ -1714,7 +1767,7 @@ export default function Booking() {
                             setTakeawayForm((p) => ({ ...p, specialInstructions: e.target.value }))
                           }
                           placeholder="e.g. Extra hot milk, sugar on the side, pack separately…"
-                          className="w-full rounded-2xl border border-amber-900/15 bg-amber-50/50 p-3.5 text-xs text-ink outline-none transition focus:border-amber-700 dark:border-white/10 dark:bg-black/30 dark:text-ink resize-none"
+                          className="min-h-[48px] w-full rounded-2xl border border-amber-900/25 bg-white p-3.5 text-base sm:text-xs text-ink outline-none transition focus:border-amber-700 dark:border-white/15 dark:bg-black/30 dark:text-ink resize-none"
                         />
                       </Field>
                     </div>
@@ -1804,7 +1857,8 @@ export default function Booking() {
                                       })
                                     }
                                     disabled={currentQty === 0}
-                                    className="flex h-7 w-7 items-center justify-center rounded-xl border border-amber-900/20 bg-white/80 text-ink transition hover:bg-amber-200/60 disabled:opacity-30 dark:border-white/10 dark:bg-black/40 dark:text-ink"
+                                    aria-label={`Decrease quantity of ${item.name}`}
+                                    className="flex h-11 w-11 sm:h-7 sm:w-7 items-center justify-center rounded-xl border border-amber-900/20 bg-white/80 text-ink transition hover:bg-amber-200/60 disabled:opacity-30 dark:border-white/10 dark:bg-black/40 dark:text-ink"
                                   >
                                     <Minus className="h-3.5 w-3.5" />
                                   </button>
@@ -1816,13 +1870,14 @@ export default function Booking() {
                                   <button
                                     type="button"
                                     disabled={item.isAvailable === false}
+                                    aria-label={`Increase quantity of ${item.name}`}
                                     onClick={() =>
                                       setTakeawayCart((prev) => ({
                                         ...prev,
                                         [itemId]: (prev[itemId] || 0) + 1,
                                       }))
                                     }
-                                    className="flex h-7 w-7 items-center justify-center rounded-xl border border-amber-900/20 bg-amber-800 text-white transition hover:bg-amber-900 disabled:opacity-30 disabled:cursor-not-allowed dark:border-brand dark:bg-brand dark:text-espresso-deep"
+                                    className="flex h-11 w-11 sm:h-7 sm:w-7 items-center justify-center rounded-xl border border-amber-900/20 bg-amber-800 text-white transition hover:bg-amber-900 disabled:opacity-30 disabled:cursor-not-allowed dark:border-brand dark:bg-brand dark:text-espresso-deep"
                                   >
                                     {item.isAvailable === false ? (
                                       <span className="text-xs font-bold">Out</span>
@@ -2014,37 +2069,39 @@ export default function Booking() {
 
             <form onSubmit={handleLookupSubmit} className="mt-5 space-y-4">
               <div>
-                <label className={labelClass}>
+                <label htmlFor="lookup-ref" className={labelClass}>
                   {lookupKind === "booking" ? "Booking Reference *" : "Order Reference *"}
                 </label>
                 <input
+                  id="lookup-ref"
                   type="text"
                   required
                   value={lookupRef}
                   onChange={(e) => setLookupRef(e.target.value)}
                   placeholder={lookupKind === "booking" ? "e.g. BK-2026-123456" : "e.g. CB-2026-123456"}
-                  className="mt-2 w-full rounded-2xl border border-amber-900/15 bg-amber-50/50 p-3 text-xs font-mono font-semibold text-ink outline-none transition focus:border-amber-700 dark:border-white/10 dark:bg-black/30 dark:text-ink"
+                  className="mt-2 min-h-[48px] w-full rounded-2xl border border-amber-900/25 bg-white p-3 text-base sm:text-xs font-mono font-semibold text-ink outline-none transition focus:border-amber-700 dark:border-white/15 dark:bg-black/30 dark:text-ink"
                 />
               </div>
 
               <div>
-                <label className={labelClass}>
+                <label htmlFor="lookup-contact" className={labelClass}>
                   Verification Contact (Phone or Email) *
                 </label>
                 <input
+                  id="lookup-contact"
                   type="text"
                   required
                   value={lookupContact}
                   onChange={(e) => setLookupContact(e.target.value)}
                   placeholder={`e.g. ${CAFE_CONFIG.phone} or customer@email.com`}
-                  className="mt-2 w-full rounded-2xl border border-amber-900/15 bg-amber-50/50 p-3 text-xs text-ink outline-none transition focus:border-amber-700 dark:border-white/10 dark:bg-black/30 dark:text-ink"
+                  className="mt-2 min-h-[48px] w-full rounded-2xl border border-amber-900/25 bg-white p-3 text-base sm:text-xs text-ink outline-none transition focus:border-amber-700 dark:border-white/15 dark:bg-black/30 dark:text-ink"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={lookupLoading}
-                className="mt-4 w-full rounded-2xl bg-amber-800 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-lg transition hover:bg-amber-900 disabled:opacity-50 dark:bg-brand dark:text-espresso-deep"
+                className="mt-4 min-h-[48px] w-full rounded-2xl bg-amber-800 py-3 text-sm sm:text-xs font-bold uppercase tracking-wider text-white shadow-lg transition hover:bg-amber-900 disabled:opacity-50 dark:bg-brand dark:text-espresso-deep"
               >
                 {lookupLoading ? "Searching Records…" : "Check Status"}
               </button>

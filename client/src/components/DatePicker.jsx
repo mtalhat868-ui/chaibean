@@ -145,7 +145,7 @@ export default function DatePicker({
         onClick={toggleOpen}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
-        className={`group flex w-full items-center justify-between rounded-2xl border px-4 py-3.5 text-left text-sm font-medium transition-all duration-200 outline-none ${
+        className={`group flex min-h-[48px] w-full items-center justify-between rounded-2xl border px-4 py-3 text-left text-sm font-medium transition-all duration-200 outline-none ${
           error
             ? "border-rose-500 ring-1 ring-rose-500/30"
             : isOpen

@@ -276,7 +276,7 @@ export default function LoginPage() {
             type="button"
             onClick={() => setHelpOpen((prev) => !prev)}
             aria-label="Admin Help"
-            className={`flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-md transition-all duration-300 shadow-sm ${
+            className={`flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-full border backdrop-blur-md transition-all duration-300 shadow-sm ${
               isDark
                 ? "border-white/10 bg-[#16100b]/85 text-[#c4956a] hover:bg-white/10"
                 : "border-amber-900/15 bg-white/90 text-amber-900 hover:bg-white"
@@ -289,7 +289,7 @@ export default function LoginPage() {
             type="button"
             onClick={toggleTheme}
             aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-            className={`flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-md transition-all duration-300 shadow-sm ${
+            className={`flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-full border backdrop-blur-md transition-all duration-300 shadow-sm ${
               isDark
                 ? "border-white/10 bg-[#16100b]/85 text-[#c4956a] hover:bg-white/10"
                 : "border-amber-900/15 bg-white/90 text-amber-900 hover:bg-white"
@@ -440,10 +440,10 @@ export default function LoginPage() {
                       disabled={busy || (lockoutTimer !== null && lockoutTimer > 0)}
                       onChange={(e) => setUsername(e.target.value)}
                       placeholder="Enter administrator username"
-                      className={`w-full min-h-[44px] rounded-2xl py-2.5 pl-10 pr-11 text-sm font-medium outline-none transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 ${
+                      className={`w-full min-h-[48px] rounded-2xl py-2.5 pl-10 pr-11 text-base sm:text-sm font-medium outline-none transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 ${
                         isDark
-                          ? "border border-white/10 bg-[#0f0b08]/85 text-[#f5f0e8] placeholder-[#ede8df]/30 focus:border-[#c4956a] focus:bg-[#18110b] focus:ring-3 focus:ring-[#c4956a]/15"
-                          : "border border-amber-900/15 bg-white/95 text-stone-900 placeholder-stone-400 focus:border-amber-700 focus:bg-white focus:ring-3 focus:ring-amber-700/15 shadow-sm"
+                          ? "border border-white/15 bg-[#0f0b08]/85 text-[#f5f0e8] placeholder-[#ede8df]/50 focus:border-[#c4956a] focus:bg-[#18110b] focus:ring-3 focus:ring-[#c4956a]/15"
+                          : "border border-amber-900/25 bg-white/95 text-stone-900 placeholder-stone-500 focus:border-amber-700 focus:bg-white focus:ring-3 focus:ring-amber-700/15 shadow-sm"
                       }`}
                     />
                     <button
@@ -491,10 +491,10 @@ export default function LoginPage() {
                       onKeyDown={handleKeyEvent}
                       onKeyUp={handleKeyEvent}
                       placeholder="Enter administrator password"
-                      className={`w-full min-h-[44px] rounded-2xl py-2.5 pl-10 pr-11 text-sm font-medium outline-none transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 ${
+                      className={`w-full min-h-[48px] rounded-2xl py-2.5 pl-10 pr-11 text-base sm:text-sm font-medium outline-none transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 ${
                         isDark
-                          ? "border border-white/10 bg-[#0f0b08]/85 text-[#f5f0e8] placeholder-[#ede8df]/30 focus:border-[#c4956a] focus:bg-[#18110b] focus:ring-3 focus:ring-[#c4956a]/15"
-                          : "border border-amber-900/15 bg-white/95 text-stone-900 placeholder-stone-400 focus:border-amber-700 focus:bg-white focus:ring-3 focus:ring-amber-700/15 shadow-sm"
+                          ? "border border-white/15 bg-[#0f0b08]/85 text-[#f5f0e8] placeholder-[#ede8df]/50 focus:border-[#c4956a] focus:bg-[#18110b] focus:ring-3 focus:ring-[#c4956a]/15"
+                          : "border border-amber-900/25 bg-white/95 text-stone-900 placeholder-stone-500 focus:border-amber-700 focus:bg-white focus:ring-3 focus:ring-amber-700/15 shadow-sm"
                       }`}
                     />
 
@@ -525,7 +525,7 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setHelpOpen(true)}
-                    className="text-amber-800 dark:text-[#C4956A] hover:underline"
+                    className="min-h-[44px] sm:min-h-0 px-1 font-semibold text-amber-900 dark:text-[#d8ab7e] hover:underline"
                   >
                     Need Help?
                   </button>
@@ -595,8 +595,8 @@ export default function LoginPage() {
               </form>
 
               {/* Security Footnote */}
-              <div className="mt-6 border-t border-black/5 dark:border-white/10 pt-4 flex flex-wrap items-center justify-center gap-1.5 text-center text-xs opacity-60">
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+              <div className="mt-6 border-t border-black/5 dark:border-white/10 pt-4 flex flex-wrap items-center justify-center gap-1.5 text-center text-xs text-stone-700 dark:text-[#c4b5a6]">
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>ChaiBean Protection · 30-min auto-timeout &amp; rate limit active</span>
               </div>
             </motion.div>

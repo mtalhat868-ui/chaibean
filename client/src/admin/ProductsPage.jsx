@@ -44,19 +44,28 @@ const CURATED_SAMPLE_IMAGES = [
   { name: "Masala Chai", url: "https://images.unsplash.com/photo-1597481499750-3e6b22637e12?auto=format&fit=crop&w=800&q=80" },
   { name: "Mint Mojito", url: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80" },
   { name: "Cold Coffee", url: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=800&q=80" },
-  { name: "Chicken Sandwich", url: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=80" },
-  { name: "Samosa Plate", url: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80" },
+  { name: "Chicken Sandwich", url: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=800&q=80" },
+  { name: "Samosa Plate", url: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80" },
 ];
 
 const PRODUCT_IMAGE_FALLBACKS = Object.fromEntries(
   CURATED_SAMPLE_IMAGES.map((item) => [item.name.toLowerCase(), item.url])
 );
 
+const SWAPPED_IMAGE_URLS = new Set([
+  "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=80",
+  "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80",
+]);
+
 function getDisplayProductImage(prod) {
-  if (prod?.image && typeof prod.image === "string" && prod.image.trim()) {
-    return resolveMediaUrl(prod.image);
-  }
   const byName = PRODUCT_IMAGE_FALLBACKS[(prod?.name || "").toLowerCase().trim()];
+  if (prod?.image && typeof prod.image === "string" && prod.image.trim()) {
+    const trimmed = prod.image.trim();
+    if (byName && SWAPPED_IMAGE_URLS.has(trimmed)) {
+      return byName;
+    }
+    return resolveMediaUrl(trimmed);
+  }
   if (byName) return byName;
   return getFallbackImage(`${prod?.name || ""} ${prod?.category || ""}`);
 }
@@ -302,12 +311,13 @@ export default function ProductsPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={handleExportCsv}
             disabled={filteredProducts.length === 0}
-            className="flex min-h-[40px] items-center gap-1.5 rounded-full border border-amber-900/15 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 px-4 py-2 text-xs font-semibold text-stone-800 dark:text-[#ede8df] hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:opacity-50 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+            aria-label="Export products to CSV"
+            className="flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 rounded-full border border-amber-900/15 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 px-4 py-2 text-xs font-semibold text-stone-800 dark:text-[#ede8df] hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:cursor-not-allowed disabled:opacity-45 disabled:bg-stone-100 disabled:text-stone-400 dark:disabled:bg-white/5 dark:disabled:text-stone-500 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
             title="Export products to CSV"
           >
             <Download className="h-4 w-4 text-amber-700 dark:text-[#c4956a]" />
@@ -317,7 +327,7 @@ export default function ProductsPage() {
           <button
             type="button"
             onClick={openAddModal}
-            className="flex min-h-[40px] items-center gap-2 rounded-full bg-linear-to-r from-amber-800 to-amber-950 dark:from-[#c4956a] dark:to-[#b88655] text-white dark:text-[#0d0906] px-5 py-2 text-xs font-bold shadow-lg hover:brightness-110 transition active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+            className="flex min-h-[44px] sm:min-h-[40px] items-center gap-2 rounded-full bg-linear-to-r from-amber-800 to-amber-950 dark:from-[#c4956a] dark:to-[#b88655] text-white dark:text-[#0d0906] px-5 py-2 text-xs font-bold shadow-lg hover:brightness-110 transition active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
           >
             <Plus className="h-4 w-4" />
             <span>Add New Product</span>
@@ -328,10 +338,11 @@ export default function ProductsPage() {
             onClick={loadProducts}
             disabled={refreshing}
             aria-label="Refresh Products"
-            className="flex h-10 w-10 items-center justify-center rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 text-stone-800 dark:text-[#ede8df] backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:opacity-50 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+            className="flex min-h-[44px] sm:min-h-0 sm:h-10 sm:w-10 items-center justify-center gap-1.5 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 px-3.5 sm:px-0 text-xs font-semibold text-stone-800 dark:text-[#ede8df] backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:opacity-50 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
             title="Refresh Products"
           >
             <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin text-amber-800 dark:text-[#c4956a]" : ""}`} />
+            <span className="sm:hidden">Refresh</span>
           </button>
         </div>
       </div>
@@ -339,58 +350,127 @@ export default function ProductsPage() {
       {/* Filter & Search Bar */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 p-4 backdrop-blur-xl shadow-sm">
         {/* Category Tabs */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          {["All", ...CATEGORIES].map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setCategoryFilter(cat)}
-              className={`min-h-[36px] rounded-full px-4 py-1.5 text-xs font-semibold transition outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a] ${
-                categoryFilter === cat
-                  ? "bg-linear-to-r from-amber-800 to-amber-950 text-white font-bold shadow-sm dark:from-[#c4956a] dark:to-[#b88655] dark:text-[#0d0906]"
-                  : "text-stone-600 dark:text-[#ede8df]/70 hover:bg-amber-900/5 dark:hover:bg-white/5 hover:text-stone-900 dark:hover:text-[#f5f0e8]"
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
+        <div className="relative sm:static">
+          <div className="admin-scroll flex flex-nowrap sm:flex-wrap items-center gap-2 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pr-6 sm:pr-0">
+            {["All", ...CATEGORIES].map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategoryFilter(cat)}
+                className={`min-h-[44px] sm:min-h-[36px] shrink-0 snap-start whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-semibold transition outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a] ${
+                  categoryFilter === cat
+                    ? "bg-linear-to-r from-amber-800 to-amber-950 text-white font-bold shadow-sm dark:from-[#c4956a] dark:to-[#b88655] dark:text-[#0d0906]"
+                    : "text-stone-600 dark:text-[#ede8df]/80 hover:bg-amber-900/5 dark:hover:bg-white/5 hover:text-stone-900 dark:hover:text-[#f5f0e8]"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-linear-to-l from-white/95 dark:from-[#16100b]/95 to-transparent sm:hidden" />
         </div>
 
         {/* Search Input */}
         <div className="relative max-w-xs w-full">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-stone-400 dark:text-[#ede8df]/60" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 sm:h-3.5 sm:w-3.5 text-stone-400 dark:text-[#ede8df]/60" />
           <input
             type="text"
             placeholder="Search products…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             aria-label="Search products"
-            className="w-full rounded-full border border-black/10 dark:border-white/10 bg-white dark:bg-[#0e0a07] py-2 pl-9 pr-3 text-xs text-stone-900 dark:text-[#fcf9f5] placeholder:text-stone-400 dark:placeholder:text-[#ede8df]/60 outline-none focus:border-amber-700 dark:focus:border-[#c4956a] focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+            className="min-h-[48px] sm:min-h-0 w-full rounded-full border border-black/15 dark:border-white/15 bg-white dark:bg-[#0e0a07] py-2 pl-10 sm:pl-9 pr-3 text-base sm:text-xs text-stone-900 dark:text-[#fcf9f5] placeholder:text-stone-500 dark:placeholder:text-[#ede8df]/60 outline-none focus:border-amber-700 dark:focus:border-[#c4956a] focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
           />
         </div>
       </div>
 
       {/* Product Cards Grid */}
       {filteredProducts.length === 0 ? (
-        <div className="rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 p-12 text-center text-stone-600 dark:text-[#ede8df]/65 text-xs shadow-sm">
+        <div className="rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 px-6 py-8 sm:p-12 text-center text-stone-600 dark:text-[#ede8df]/80 text-sm sm:text-xs shadow-sm">
           <Package className="mx-auto h-8 w-8 text-amber-700 dark:text-[#c4956a] mb-2" />
-          No products found matching your search.
+          <p className="font-semibold text-stone-800 dark:text-[#f5f0e8]">No products found matching your search.</p>
+          <p className="mt-1 text-xs opacity-80">Try another category or clear your search filter.</p>
         </div>
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid gap-3.5 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filteredProducts.map((prod) => {
             const isAvailable = prod.isAvailable !== false;
+            const imgAlt = `${prod.name} (${prod.category})`;
             return (
             <div
               key={prod._id}
-              className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 backdrop-blur-xl shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+              className="group relative flex flex-col justify-between overflow-hidden rounded-2xl sm:rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 backdrop-blur-xl shadow-sm transition-all duration-300 sm:hover:-translate-y-1 sm:hover:shadow-xl"
             >
-              <div>
+              {/* Mobile Compact Horizontal Card (< 640px) */}
+              <div className="flex sm:hidden items-center gap-3.5 p-3.5">
+                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-black/10">
+                  <img
+                    src={getDisplayProductImage(prod)}
+                    alt={imgAlt}
+                    width={80}
+                    height={80}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    onError={(e) => handleImageFallback(e, `${prod.name} ${prod.category}`)}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="font-display text-base font-bold text-stone-900 dark:text-[#f5f0e8] truncate">
+                      {prod.name}
+                    </h3>
+                    <span className="shrink-0 font-bold text-xs text-amber-800 dark:text-[#c4956a]">
+                      Rs {prod.price}
+                    </span>
+                  </div>
+
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleAvailability(prod)}
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold border ${
+                        isAvailable
+                          ? "bg-emerald-600/15 text-emerald-800 border-emerald-600/25 dark:text-emerald-300"
+                          : "bg-red-600/15 text-red-800 border-red-600/25 dark:text-red-300"
+                      }`}
+                    >
+                      {isAvailable ? "Available" : "Sold Out"}
+                    </button>
+                    <span className="text-[11px] font-medium text-stone-600 dark:text-[#ede8df]/70">
+                      {prod.category}
+                    </span>
+                  </div>
+
+                  <div className="mt-2.5 flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(prod)}
+                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-amber-800/10 px-3 text-xs font-bold text-amber-900 dark:bg-[#c4956a]/15 dark:text-[#c4956a]"
+                    >
+                      <Edit2 className="h-3.5 w-3.5" />
+                      <span>Edit</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeletingId(prod._id)}
+                      aria-label={`Delete ${prod.name}`}
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-red-500/25 bg-red-500/10 text-red-700 dark:text-red-400"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Desktop / Tablet Vertical Card (>= 640px) */}
+              <div className="hidden sm:block">
                 {/* Product Image Container */}
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-black/10">
                   <img
                     src={getDisplayProductImage(prod)}
-                    alt={prod.name}
+                    alt={imgAlt}
                     loading="lazy"
                     referrerPolicy="no-referrer"
                     onError={(e) => handleImageFallback(e, `${prod.name} ${prod.category}`)}
@@ -452,8 +532,8 @@ export default function ProductsPage() {
                 </div>
               </div>
 
-              {/* Actions Footer */}
-              <div className="px-5 pb-5 pt-2">
+              {/* Actions Footer (Desktop) */}
+              <div className="hidden sm:block px-5 pb-5 pt-2">
                 <div className="flex items-center justify-between border-t border-amber-900/10 dark:border-white/10 pt-3">
                   <button
                     type="button"

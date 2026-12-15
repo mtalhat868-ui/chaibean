@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
-import { Search, Sparkles, Coffee, Leaf, X, RefreshCw, AlertCircle } from "lucide-react";
+import { Search, Sparkles, Coffee, Leaf, X, RefreshCw, AlertCircle, Calendar } from "lucide-react";
 import MenuCard from "../components/MenuCard";
 import Container from "../components/ui/Container";
 import Card from "../components/ui/Card";
@@ -33,6 +33,19 @@ export default function Menu() {
   const [status, setStatus] = useState("loading");
   const [errorMessage, setErrorMessage] = useState("");
   const [selectedItem, setSelectedItem] = useState(null);
+  const [bookingBannerVisible, setBookingBannerVisible] = useState(false);
+  const bookingBannerRef = useRef(null);
+
+  useEffect(() => {
+    const el = bookingBannerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return undefined;
+    const obs = new IntersectionObserver(
+      ([entry]) => setBookingBannerVisible(entry.isIntersecting),
+      { threshold: 0.15 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   const loadMenu = useCallback(async () => {
     setStatus("loading");
@@ -128,7 +141,7 @@ export default function Menu() {
                   key={name}
                   type="button"
                   onClick={() => setCategory(name)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
+                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-[0.07em] sm:tracking-wider transition-all duration-200 ${
                     isSelected
                       ? "bg-linear-to-r from-amber-700 to-amber-900 text-white shadow-md shadow-amber-950/20 dark:from-gold dark:to-caramel dark:text-espresso"
                       : "border border-border-soft bg-card text-ink-muted hover:bg-card-elevated hover:border-brand/40"
@@ -160,16 +173,16 @@ export default function Menu() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search brews, chai, snacks..."
-              className="min-h-[44px] w-full rounded-full border border-border-soft bg-card py-2.5 pl-10 pr-10 text-sm font-medium text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/20"
+              className="min-h-[48px] sm:min-h-[44px] w-full rounded-full border border-amber-900/20 dark:border-white/15 bg-card py-2.5 pl-10 pr-11 text-base sm:text-sm font-medium text-ink outline-none transition placeholder:text-ink-muted/80 focus:border-brand focus:ring-2 focus:ring-brand/20"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink"
+                className="absolute right-1 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full text-ink-muted hover:text-ink"
                 aria-label="Clear search"
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-4 w-4" />
               </button>
             )}
           </div>
@@ -244,7 +257,10 @@ export default function Menu() {
         )}
 
         {/* Booking banner */}
-        <div className="mt-16 sm:mt-20 overflow-hidden rounded-2xl border border-border-soft bg-linear-to-r from-card-elevated to-cream shadow-lg dark:from-[#24120a] dark:to-[#120804]">
+        <div
+          ref={bookingBannerRef}
+          className="mt-16 sm:mt-20 overflow-hidden rounded-2xl border border-border-soft bg-linear-to-r from-card-elevated to-cream shadow-lg dark:from-[#24120a] dark:to-[#120804]"
+        >
           <div className="grid items-center md:grid-cols-5">
             <div className="relative h-56 w-full md:col-span-2 md:h-full md:min-h-[280px]">
               <img
@@ -296,7 +312,7 @@ export default function Menu() {
                 type="button"
                 onClick={() => setSelectedItem(null)}
                 aria-label="Close"
-                className="absolute right-4 top-4 rounded-full p-1 text-ink-muted hover:bg-stone-100 hover:text-ink dark:hover:bg-white/10 dark:hover:text-cream"
+                className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full text-ink-muted hover:bg-stone-100 hover:text-ink dark:hover:bg-white/10 dark:hover:text-cream"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -367,6 +383,19 @@ export default function Menu() {
           </div>
         )}
       </AnimatePresence>
+
+      {/* Mobile-only slim sticky bottom CTA */}
+      {!bookingBannerVisible && (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border-soft bg-white/95 px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(36,20,14,0.08)] backdrop-blur-md md:hidden dark:bg-card/95">
+          <Link
+            to="/booking"
+            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-linear-to-r from-amber-800 to-amber-950 px-5 py-2.5 text-sm font-bold text-white shadow-md dark:from-gold dark:to-caramel dark:text-espresso"
+          >
+            <Calendar className="h-4 w-4" />
+            <span>Reserve a Table</span>
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

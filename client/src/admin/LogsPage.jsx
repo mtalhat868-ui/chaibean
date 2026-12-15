@@ -138,23 +138,25 @@ export default function LogsPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={handleExportCsv}
             disabled={filteredLogs.length === 0}
-            className="flex items-center gap-1.5 rounded-full border border-amber-900/15 dark:border-white/10 bg-white/80 dark:bg-[#16100b] px-4 py-2 text-xs font-medium text-stone-800 dark:text-[#ede8df] transition hover:border-amber-600 dark:hover:border-[#d4a24a]/40 hover:text-amber-700 dark:hover:text-[#d4a24a] disabled:opacity-50 shadow-sm"
+            aria-label="Export audit logs to CSV"
+            className="flex min-h-[44px] sm:min-h-0 items-center gap-1.5 rounded-full border border-amber-900/15 dark:border-white/10 bg-white/80 dark:bg-[#16100b] px-4 py-2 text-xs font-medium text-stone-800 dark:text-[#ede8df] transition hover:border-amber-600 dark:hover:border-[#d4a24a]/40 hover:text-amber-700 dark:hover:text-[#d4a24a] disabled:cursor-not-allowed disabled:opacity-45 disabled:bg-stone-100 disabled:text-stone-400 dark:disabled:bg-white/5 dark:disabled:text-stone-500 shadow-sm"
             title="Export audit logs to CSV"
           >
             <Download className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Export CSV</span>
+            <span>Export CSV</span>
           </button>
 
           <button
             type="button"
             onClick={handleRefresh}
             disabled={refreshing}
-            className="flex items-center gap-2 rounded-full border border-amber-900/15 dark:border-white/10 bg-white/80 dark:bg-[#16100b] px-4 py-2 text-xs font-medium text-stone-800 dark:text-[#ede8df] transition hover:border-amber-600 dark:hover:border-[#d4a24a]/40 hover:text-amber-700 dark:hover:text-[#d4a24a] disabled:opacity-50 shadow-sm"
+            aria-label="Refresh audit log stream"
+            className="flex min-h-[44px] sm:min-h-0 items-center gap-2 rounded-full border border-amber-900/15 dark:border-white/10 bg-white/80 dark:bg-[#16100b] px-4 py-2 text-xs font-medium text-stone-800 dark:text-[#ede8df] transition hover:border-amber-600 dark:hover:border-[#d4a24a]/40 hover:text-amber-700 dark:hover:text-[#d4a24a] disabled:opacity-50 shadow-sm"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin text-amber-600 dark:text-[#d4a24a]" : ""}`} />
             <span>{refreshing ? "Refreshing Stream…" : "Refresh Stream"}</span>
@@ -210,39 +212,43 @@ export default function LogsPage() {
       {/* Filter and Search Bar */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between rounded-3xl border border-amber-900/10 dark:border-[#d4a24a]/20 bg-white/85 dark:bg-[#150f0b] p-4 shadow-sm backdrop-blur-xl">
         {/* Category Pills */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setSelectedCategory(cat)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold capitalize transition ${
-                selectedCategory === cat
-                  ? "bg-gradient-to-r from-amber-700 to-amber-900 dark:bg-[#d4a24a] text-white dark:text-[#180f08]"
-                  : "text-stone-600 dark:text-[#ede8df]/70 hover:bg-black/5 dark:hover:bg-white/5 hover:text-stone-900 dark:hover:text-white"
-              }`}
-            >
-              {cat === "all" ? "All Telemetry" : cat}
-            </button>
-          ))}
+        <div className="relative lg:static">
+          <div className="admin-scroll flex flex-nowrap sm:flex-wrap items-center gap-2 sm:gap-1.5 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pr-6 sm:pr-0">
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSelectedCategory(cat)}
+                className={`min-h-[44px] sm:min-h-0 shrink-0 snap-start whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold capitalize transition ${
+                  selectedCategory === cat
+                    ? "bg-gradient-to-r from-amber-700 to-amber-900 dark:bg-[#d4a24a] text-white dark:text-[#180f08]"
+                    : "text-stone-700 dark:text-[#ede8df]/85 hover:bg-black/5 dark:hover:bg-white/5 hover:text-stone-900 dark:hover:text-white"
+                }`}
+              >
+                {cat === "all" ? "All Telemetry" : cat}
+              </button>
+            ))}
+          </div>
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-linear-to-l from-white/95 dark:from-[#150f0b]/95 to-transparent sm:hidden" />
         </div>
 
         {/* Search Input */}
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-stone-400 dark:text-[#ede8df]/40" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 sm:h-3.5 sm:w-3.5 -translate-y-1/2 text-stone-400 dark:text-[#ede8df]/40" />
           <input
             type="text"
             placeholder="Search log message, IP, or type…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full sm:w-64 rounded-full border border-amber-900/15 dark:border-white/10 bg-white dark:bg-[#0e0a07] py-2 pl-9 pr-4 text-xs text-stone-900 dark:text-[#fcf9f5] placeholder-stone-400 dark:placeholder-[#ede8df]/30 outline-none transition focus:border-amber-700 dark:focus:border-[#d4a24a] shadow-sm"
+            aria-label="Search audit logs"
+            className="min-h-[48px] sm:min-h-0 w-full sm:w-64 rounded-full border border-amber-900/20 dark:border-white/15 bg-white dark:bg-[#0e0a07] py-2 pl-10 sm:pl-9 pr-4 text-base sm:text-xs text-stone-900 dark:text-[#fcf9f5] placeholder-stone-500 dark:placeholder-[#ede8df]/50 outline-none transition focus:border-amber-700 dark:focus:border-[#d4a24a] shadow-sm"
           />
         </div>
       </div>
 
       {/* Logs Stream */}
       {filteredLogs.length === 0 ? (
-        <div className="rounded-3xl border border-black/5 dark:border-white/5 bg-white/80 dark:bg-[#140e09] py-16 text-center">
+        <div className="rounded-3xl border border-black/5 dark:border-white/5 bg-white/80 dark:bg-[#140e09] px-4 py-8 sm:py-16 text-center">
           <Terminal className="mx-auto h-12 w-12 text-amber-600/30 dark:text-[#d4a24a]/30" />
           <h3 className="mt-3 font-display text-lg font-semibold text-stone-900 dark:text-[#fcf9f5]">
             No Telemetry Events Found

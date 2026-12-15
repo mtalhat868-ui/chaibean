@@ -139,12 +139,13 @@ export default function CustomersPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={handleExportCsv}
             disabled={filtered.length === 0}
-            className="flex items-center gap-2 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/80 dark:bg-[#16100b]/80 px-4 py-2.5 text-xs font-semibold backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:opacity-50 shadow-sm"
+            aria-label="Export patrons to CSV"
+            className="flex min-h-[44px] sm:min-h-0 items-center gap-2 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/80 dark:bg-[#16100b]/80 px-4 py-2.5 text-xs font-semibold backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:cursor-not-allowed disabled:opacity-45 disabled:bg-stone-100 disabled:text-stone-400 dark:disabled:bg-white/5 dark:disabled:text-stone-500 shadow-sm"
             title="Export patrons to CSV"
           >
             <Download className="h-3.5 w-3.5 text-amber-700 dark:text-[#c4956a]" />
@@ -155,7 +156,8 @@ export default function CustomersPage() {
             type="button"
             onClick={loadCustomers}
             disabled={refreshing}
-            className="flex items-center gap-2 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/80 dark:bg-[#16100b]/80 px-4 py-2.5 text-xs font-semibold backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:opacity-50 shadow-sm"
+            aria-label="Refresh patrons"
+            className="flex min-h-[44px] sm:min-h-0 items-center gap-2 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/80 dark:bg-[#16100b]/80 px-4 py-2.5 text-xs font-semibold backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:opacity-50 shadow-sm"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin text-amber-700 dark:text-[#c4956a]" : ""}`} />
             <span>{refreshing ? "Syncing…" : "Refresh Patrons"}</span>
@@ -199,51 +201,55 @@ export default function CustomersPage() {
       {/* Tabs & Search Controls */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/88 dark:bg-[#16100b]/88 p-4 backdrop-blur-xl shadow-sm">
         {/* Tabs */}
-        <div className="flex flex-wrap rounded-2xl sm:rounded-full border border-black/10 dark:border-white/10 p-1 text-xs font-semibold bg-black/2 dark:bg-white/2 gap-1">
-          <button
-            type="button"
-            onClick={() => setActiveTab("current")}
-            className={`rounded-full px-3 sm:px-4 py-1.5 text-xs sm:text-xs transition ${
-              activeTab === "current"
-                ? "bg-linear-to-r from-amber-800 to-amber-950 text-white font-bold shadow-sm"
-                : "opacity-65 hover:opacity-100"
-            }`}
-          >
-            Current Month ({currentMonthCustomers.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("historical")}
-            className={`rounded-full px-3 sm:px-4 py-1.5 text-xs sm:text-xs transition ${
-              activeTab === "historical"
-                ? "bg-linear-to-r from-amber-800 to-amber-950 text-white font-bold shadow-sm"
-                : "opacity-65 hover:opacity-100"
-            }`}
-          >
-            Archived ({historicalCustomers.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("all")}
-            className={`rounded-full px-3 sm:px-4 py-1.5 text-xs sm:text-xs transition ${
-              activeTab === "all"
-                ? "bg-linear-to-r from-amber-800 to-amber-950 text-white font-bold shadow-sm"
-                : "opacity-65 hover:opacity-100"
-            }`}
-          >
-            All ({allCustomers.length})
-          </button>
+        <div className="relative lg:static">
+          <div className="admin-scroll flex flex-nowrap sm:flex-wrap rounded-full border border-black/10 dark:border-white/10 p-1 text-xs font-semibold bg-black/2 dark:bg-white/2 gap-1.5 sm:gap-1 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pr-6 sm:pr-1">
+            <button
+              type="button"
+              onClick={() => setActiveTab("current")}
+              className={`min-h-[44px] sm:min-h-0 shrink-0 snap-start whitespace-nowrap rounded-full px-3.5 sm:px-4 py-1.5 text-xs transition ${
+                activeTab === "current"
+                  ? "bg-linear-to-r from-amber-800 to-amber-950 text-white font-bold shadow-sm"
+                  : "text-stone-700 dark:text-[#ede8df]/85 hover:bg-black/5 dark:hover:bg-white/5"
+              }`}
+            >
+              Current Month ({currentMonthCustomers.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("historical")}
+              className={`min-h-[44px] sm:min-h-0 shrink-0 snap-start whitespace-nowrap rounded-full px-3.5 sm:px-4 py-1.5 text-xs transition ${
+                activeTab === "historical"
+                  ? "bg-linear-to-r from-amber-800 to-amber-950 text-white font-bold shadow-sm"
+                  : "text-stone-700 dark:text-[#ede8df]/85 hover:bg-black/5 dark:hover:bg-white/5"
+              }`}
+            >
+              Archived ({historicalCustomers.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("all")}
+              className={`min-h-[44px] sm:min-h-0 shrink-0 snap-start whitespace-nowrap rounded-full px-3.5 sm:px-4 py-1.5 text-xs transition ${
+                activeTab === "all"
+                  ? "bg-linear-to-r from-amber-800 to-amber-950 text-white font-bold shadow-sm"
+                  : "text-stone-700 dark:text-[#ede8df]/85 hover:bg-black/5 dark:hover:bg-white/5"
+              }`}
+            >
+              All ({allCustomers.length})
+            </button>
+          </div>
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-linear-to-l from-white/95 dark:from-[#16100b]/95 to-transparent sm:hidden" />
         </div>
 
         {/* Search */}
         <div className="relative lg:max-w-xs w-full">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 opacity-50" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 sm:h-3.5 sm:w-3.5 opacity-50" />
           <input
             type="text"
             placeholder="Search by patron name or phone…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-full border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 py-1.5 pl-9 pr-3 text-xs outline-none focus:border-amber-700 dark:focus:border-[#c4956a]"
+            aria-label="Search patrons"
+            className="min-h-[48px] sm:min-h-0 w-full rounded-full border border-black/15 dark:border-white/15 bg-white dark:bg-white/5 py-2 sm:py-1.5 pl-10 sm:pl-9 pr-3 text-base sm:text-xs outline-none focus:border-amber-700 dark:focus:border-[#c4956a]"
           />
         </div>
       </div>
@@ -251,9 +257,10 @@ export default function CustomersPage() {
       {/* Customer Table */}
       <section className="rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/88 dark:bg-[#16100b]/88 p-4 sm:p-8 backdrop-blur-xl shadow-sm">
         {filtered.length === 0 ? (
-          <div className="py-12 text-center opacity-65 text-xs">
+          <div className="py-8 sm:py-12 text-center text-stone-700 dark:text-[#ede8df]/80 text-sm sm:text-xs">
             <Users className="mx-auto h-8 w-8 text-amber-700 dark:text-[#c4956a] mb-2" />
-            No customer records found matching current view.
+            <p className="font-semibold">No customer records found matching current view.</p>
+            <p className="mt-1 text-xs opacity-75">Try switching tabs or clearing your search.</p>
           </div>
         ) : (
           <>

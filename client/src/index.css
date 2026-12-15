@@ -29,8 +29,8 @@
   --dk-border-soft: rgba(255,255,255,0.08);   /* subtle borders */
   --dk-border-mid: rgba(196,149,106,0.18);    /* bronze-tinted borders */
   --dk-text-primary: #f5f0e8;   /* primary text — warm ivory */
-  --dk-text-secondary: #a69587; /* secondary / muted text */
-  --dk-text-muted: #8c7b70;     /* disabled / placeholder (accessible contrast) */
+  --dk-text-secondary: #c4b5a6; /* secondary / muted text (WCAG AA >= 4.5:1 on dark) */
+  --dk-text-muted: #a69587;     /* disabled / placeholder (accessible contrast) */
   --dk-accent: #c4956a;         /* single warm bronze roast accent */
   --dk-gold: #c4956a;           /* aliased to single bronze accent */
 }
@@ -69,8 +69,8 @@
   --cb-card-elevated: #f4ede2;
   --cb-border-soft: rgba(120, 53, 15, 0.12);
   --cb-ink: #24140e;
-  --cb-ink-muted: #5c504a;
-  --cb-ink-subtle: #6e5e54;
+  --cb-ink-muted: #52463f;
+  --cb-ink-subtle: #5c4e46;
   --cb-brand: #b45309;
   --cb-brand-deep: #92400e;
   --cb-text-primary: #24140e;
@@ -85,8 +85,15 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
   color-scheme: light;
   overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 
 html.dark {
@@ -99,8 +106,8 @@ html.dark {
   --cb-card-elevated: #2a201a;
   --cb-border-soft: rgba(255, 255, 255, 0.1);
   --cb-ink: #ede8df;
-  --cb-ink-muted: #a69587;
-  --cb-ink-subtle: #9a8878;
+  --cb-ink-muted: #c2b2a3;
+  --cb-ink-subtle: #b09f90;
   --cb-brand: #c8956a;
   --cb-brand-deep: #a77545;
   --cb-text-primary: #f5f0e8;
@@ -188,7 +195,7 @@ html.dark body,
 }
 
 .field::placeholder {
-  color: #a8a29e;
+  color: #6b635d;
 }
 
 .field:focus {
@@ -233,7 +240,7 @@ html.dark .field:focus {
 }
 
 .field-icon-input::placeholder {
-  color: #a8a29e;
+  color: #6b635d;
 }
 
 .field-icon-input:focus {
@@ -356,7 +363,52 @@ html.dark .field-icon-input:focus {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-craft-marquee {
-    animation: none;
+  .animate-craft-marquee,
+  .animate-float-gentle,
+  .animate-float-slow,
+  .animate-float-reverse,
+  .animate-pulse-glow,
+  .animate-slow-spin,
+  .animate-reverse-spin {
+    animation: none !important;
   }
+}
+
+/* Mobile-only (< 768px) global refinements */
+@media (max-width: 767px) {
+  body {
+    font-size: 14px;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .min-h-screen {
+    min-height: 100dvh;
+  }
+
+  .field,
+  .field-icon-input {
+    min-height: 48px;
+    font-size: 16px;
+    border-color: rgba(120, 53, 15, 0.28);
+  }
+
+  .dark .field,
+  html.dark .field,
+  .dark .field-icon-input,
+  html.dark .field-icon-input {
+    border-color: rgba(196, 149, 106, 0.32);
+  }
+
+  /* Reduce expensive backdrop-blur radius on mobile for smoother scrolling */
+  .backdrop-blur-md,
+  .backdrop-blur-xl,
+  .backdrop-blur-2xl {
+    --tw-backdrop-blur: blur(8px);
+  }
+}
+
+/* Consistent accessible focus-visible rings */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--cb-brand);
+  outline-offset: 2px;
 }

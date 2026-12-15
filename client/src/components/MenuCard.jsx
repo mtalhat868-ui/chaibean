@@ -22,7 +22,7 @@ export default function MenuCard({ item, index = 0, onOrder, onShowNotes }) {
       }`}
     >
       {/* High-Resolution Product Image with Consistent Aspect Ratio */}
-      <div className="relative aspect-16/10 w-full overflow-hidden bg-black/10">
+      <div className="relative aspect-[4/3] sm:aspect-16/10 w-full overflow-hidden bg-black/10">
         <img
           src={imageUrl}
           alt={item.name}
@@ -38,7 +38,7 @@ export default function MenuCard({ item, index = 0, onOrder, onShowNotes }) {
         />
 
         {/* Live Price Badge */}
-        <div className="absolute right-3.5 top-3.5 flex items-center gap-1.5 rounded-full bg-linear-to-r from-amber-700 to-amber-900 px-3.5 py-1 text-xs font-bold text-white shadow-md dark:from-gold dark:to-caramel dark:text-espresso">
+        <div className="absolute right-3.5 top-3.5 flex items-center gap-1.5 rounded-full bg-amber-900 px-3.5 py-1 text-xs font-bold text-white shadow-md dark:bg-gold dark:text-espresso">
           {hasDiscount && (
             <span className="line-through opacity-75 text-xs">
               Rs {Number(item.price)}
@@ -115,7 +115,7 @@ export default function MenuCard({ item, index = 0, onOrder, onShowNotes }) {
             <button
               type="button"
               onClick={() => onShowNotes?.(item)}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-amber-800 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:text-brand"
+              className="inline-flex min-h-[44px] md:min-h-0 items-center gap-1.5 rounded-xl px-2 -ml-2 md:px-0 md:ml-0 text-[13px] md:text-xs font-semibold text-amber-800 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:text-brand"
             >
               <Info className="h-3.5 w-3.5" />
               <span>Recipe &amp; notes</span>

@@ -117,7 +117,7 @@ function NotificationBellPanel({ isDark, notifRef, notificationsOpen, setNotific
         type="button"
         onClick={() => setNotificationsOpen((prev) => !prev)}
         aria-label="View Activity Notifications"
-        className={`relative flex h-10 w-10 items-center justify-center rounded-2xl border transition-all duration-200 ${
+        className={`relative flex h-11 w-11 md:h-10 md:w-10 items-center justify-center rounded-2xl border transition-all duration-200 ${
           isDark
             ? "border-white/10 bg-[#16100b]/80 hover:bg-white/10 text-ink"
             : "border-stone-300/80 bg-white/80 hover:bg-white text-ink shadow-sm"
@@ -499,7 +499,7 @@ export default function AdminShell() {
                     ? "bg-linear-to-r from-[#281b12] to-[#1d140d] text-ink border border-[#c4956a]/30 shadow-[0_4px_14px_rgba(0,0,0,0.35)] font-bold"
                     : "bg-linear-to-r from-amber-800 to-amber-950 text-white shadow-md font-bold"
                   : isDark
-                  ? "text-ink/75 hover:bg-white/[0.06] hover:text-ink border border-transparent"
+                  ? "text-ink/75 hover:bg-white/6 hover:text-ink border border-transparent"
                   : "text-ink-muted hover:bg-amber-900/5 hover:text-ink border border-transparent"
               }`
             }
@@ -547,7 +547,7 @@ export default function AdminShell() {
     <AdminDataProvider active={authChecked}>
       <div
         className={`relative min-h-screen lg:h-screen lg:overflow-hidden transition-colors duration-300 flex flex-col ${
-        isDark ? "bg-[#120c08] text-ink" : "bg-canvas text-[#24140e]"
+        isDark ? "bg-[#120c08] text-ink" : "bg-canvas text-espresso"
       }`}
     >
       {/* 
@@ -561,14 +561,14 @@ export default function AdminShell() {
       />
 
       {/* Naturally floating and moving coffee beans in background */}
-      <CoffeeBeansCanvas mode={theme} count={18} className="z-[1]" />
+      <CoffeeBeansCanvas mode={theme} count={18} className="z-0 opacity-80 md:opacity-100" />
 
       {/* TOP HEADER BAR */}
       <header
         className={`sticky top-0 z-40 flex h-20 shrink-0 items-center justify-between border-b px-4 sm:px-8 backdrop-blur-xl transition-colors duration-300 ${
           isDark
             ? "border-white/10 bg-[#120d09]/90 text-ink"
-            : "border-amber-900/10 bg-white/90 text-[#24140e] shadow-sm"
+            : "border-amber-900/10 bg-white/90 text-espresso shadow-sm"
         }`}
       >
         {/* Left: Brand Identity with exact ChaiBean Logo */}
@@ -576,7 +576,7 @@ export default function AdminShell() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
-            className="flex h-10 w-10 items-center justify-center rounded-2xl border border-black/10 dark:border-white/10 lg:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-2xl border border-black/10 dark:border-white/10 lg:hidden"
             aria-label="Open sidebar"
           >
             <MenuIcon className="h-5 w-5" />
@@ -603,7 +603,7 @@ export default function AdminShell() {
                 <span
                   className={`hidden sm:inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-bold uppercase tracking-wider ${
                     isDark
-                      ? "bg-white/[0.08] text-[#c4956a] border border-white/10"
+                      ? "bg-white/8 text-[#c4956a] border border-white/10"
                       : "bg-amber-100 text-amber-900 border border-amber-900/15"
                   }`}
                 >
@@ -630,7 +630,7 @@ export default function AdminShell() {
                   {isDbOnline ? "Atlas Live" : "DB Offline"}
                 </span>
               </div>
-              <p className="text-xs opacity-60">Café Management Suite</p>
+              <p className="hidden sm:block text-xs opacity-75">Café Management Suite</p>
             </div>
           </Link>
         </div>
@@ -776,7 +776,7 @@ export default function AdminShell() {
             type="button"
             onClick={toggleTheme}
             aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-            className={`flex h-10 w-10 items-center justify-center rounded-2xl border transition-all duration-200 ${
+            className={`flex h-11 w-11 md:h-10 md:w-10 items-center justify-center rounded-2xl border transition-all duration-200 ${
               isDark
                 ? "border-white/10 bg-[#16100b]/80 hover:bg-white/10 text-[#c4956a]"
                 : "border-stone-300/80 bg-white/80 hover:bg-white text-amber-900 shadow-sm"
@@ -805,7 +805,7 @@ export default function AdminShell() {
             onClick={() => setProfileModalOpen(true)}
             aria-label="Open owner profile"
             title={`${profile.ownerName} — Edit Profile`}
-            className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand transition hover:scale-105"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand transition hover:scale-105"
           >
             <OwnerAvatar name={profile.ownerName} avatarUrl={profile.avatarUrl} size="sm" />
           </button>
@@ -819,7 +819,7 @@ export default function AdminShell() {
           className={`hidden lg:flex h-full w-72 shrink-0 flex-col border-r px-4 py-4 backdrop-blur-xl transition-colors duration-300 ${
             isDark
               ? "border-white/10 bg-linear-to-b from-[#130d09]/95 to-[#0e0906]/95 text-ink"
-              : "border-amber-900/10 bg-linear-to-b from-white/95 to-[#fbf7f1]/95 text-[#24140e] shadow-sm"
+              : "border-amber-900/10 bg-linear-to-b from-white/95 to-[#fbf7f1]/95 text-espresso shadow-sm"
           }`}
         >
           <div className="admin-scroll flex-1 min-h-0 overflow-y-auto space-y-4 pb-2">
@@ -1161,7 +1161,7 @@ export default function AdminShell() {
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className={`relative w-full max-w-sm rounded-[2rem] p-6 shadow-2xl border backdrop-blur-2xl ${
+              className={`relative w-full max-w-sm rounded-4xl p-6 shadow-2xl border backdrop-blur-2xl ${
                 isDark
                   ? "border-white/10 bg-[#16100b] text-ink"
                   : "border-stone-200 bg-white text-ink"
@@ -1225,7 +1225,7 @@ export default function AdminShell() {
                 setRenewingSession(false);
               }
             }}
-            className="shrink-0 rounded-full bg-amber-500 px-3.5 py-1.5 text-xs font-bold text-[#140b06] transition hover:bg-amber-400 disabled:opacity-50"
+            className="shrink-0 rounded-full bg-amber-500 px-3.5 py-1.5 text-xs font-bold text-espresso-deep transition hover:bg-amber-400 disabled:opacity-50"
           >
             {renewingSession ? "Extending..." : "Stay signed in"}
           </button>

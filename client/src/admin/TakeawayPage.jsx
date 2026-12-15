@@ -163,12 +163,13 @@ export default function TakeawayPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={handleExportCsv}
             disabled={filteredOrders.length === 0}
-            className="flex min-h-[40px] items-center gap-2 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-card/90 px-4 py-2 text-xs font-semibold text-ink dark:text-ink backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:opacity-50 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand"
+            aria-label="Export takeaway orders to CSV"
+            className="flex min-h-[44px] sm:min-h-[40px] items-center gap-2 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-card/90 px-4 py-2 text-xs font-semibold text-ink dark:text-ink backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:cursor-not-allowed disabled:opacity-45 disabled:bg-stone-100 disabled:text-stone-400 dark:disabled:bg-white/5 dark:disabled:text-stone-500 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand"
             title="Export takeaway orders to CSV"
           >
             <Download className="h-3.5 w-3.5 text-amber-700 dark:text-brand" />
@@ -177,63 +178,66 @@ export default function TakeawayPage() {
           <button
             type="button"
             onClick={fetchOrders}
-            aria-label="Reload takeaway orders"
-            className="flex min-h-[40px] items-center gap-2 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-card/90 px-4 py-2 text-xs font-semibold text-ink dark:text-ink backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand"
+            aria-label="Refresh takeaway orders"
+            className="flex min-h-[44px] sm:min-h-[40px] items-center gap-2 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-card/90 px-4 py-2 text-xs font-semibold text-ink dark:text-ink backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand"
             title="Reload orders"
           >
             <RefreshCw className="h-3.5 w-3.5 text-amber-700 dark:text-brand" />
-            <span className="hidden sm:inline">Refresh</span>
+            <span>Refresh Orders</span>
           </button>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-card/90 p-4 backdrop-blur-xl shadow-sm">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {STATUS_FILTERS.map((st) => {
-            const isActive = filter === st;
-            return (
-              <button
-                key={st}
-                type="button"
-                onClick={() => setFilter(st)}
-                className={`flex min-h-[36px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs capitalize transition outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand ${
-                  isActive
-                    ? "bg-linear-to-r from-amber-800 to-amber-950 text-white font-bold shadow-sm dark:from-[#c4956a] dark:to-[#b88655] dark:text-espresso-deep"
-                    : "font-semibold text-ink-muted dark:text-ink/70 hover:bg-amber-900/5 dark:hover:bg-white/5 hover:text-ink dark:hover:text-ink"
-                }`}
-              >
-                <span>{st}</span>
-                <span
-                  className={`rounded-full px-1.5 py-0.5 text-xs font-bold ${
+        <div className="relative lg:static">
+          <div className="admin-scroll flex flex-nowrap sm:flex-wrap items-center gap-2 sm:gap-1.5 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pr-6 sm:pr-0">
+            {STATUS_FILTERS.map((st) => {
+              const isActive = filter === st;
+              return (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => setFilter(st)}
+                  className={`flex min-h-[44px] sm:min-h-[36px] shrink-0 snap-start whitespace-nowrap items-center gap-1.5 rounded-full px-4 py-1.5 text-xs capitalize transition outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand ${
                     isActive
-                      ? "bg-white/20 text-white dark:bg-black/20 dark:text-espresso-deep"
-                      : "bg-amber-900/10 text-ink-muted dark:bg-white/10 dark:text-ink/80"
+                      ? "bg-linear-to-r from-amber-800 to-amber-950 text-white font-bold shadow-sm dark:from-[#c4956a] dark:to-[#b88655] dark:text-espresso-deep"
+                      : "font-semibold text-ink-muted dark:text-ink/85 hover:bg-amber-900/5 dark:hover:bg-white/5 hover:text-ink dark:hover:text-ink"
                   }`}
                 >
-                  {counts[st] || 0}
-                </span>
-              </button>
-            );
-          })}
+                  <span>{st}</span>
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-xs font-bold ${
+                      isActive
+                        ? "bg-white/20 text-white dark:bg-black/20 dark:text-espresso-deep"
+                        : "bg-amber-900/10 text-ink-muted dark:bg-white/10 dark:text-ink/80"
+                    }`}
+                  >
+                    {counts[st] || 0}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-linear-to-l from-white/95 dark:from-card/95 to-transparent sm:hidden" />
         </div>
 
         <div className="relative w-full lg:max-w-xs">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-stone-400 dark:text-ink/60" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 sm:h-3.5 sm:w-3.5 -translate-y-1/2 text-stone-400 dark:text-ink/60" />
           <input
             type="text"
             placeholder="Search order ref, customer, phone…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             aria-label="Search takeaway orders"
-            className="w-full rounded-full border border-black/10 dark:border-white/10 bg-white dark:bg-card py-2 pl-9 pr-4 text-xs text-ink dark:text-[#fcf9f5] placeholder:text-stone-400 dark:placeholder:text-ink/60 outline-none transition focus:border-amber-700 dark:focus:border-brand focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand"
+            className="min-h-[48px] sm:min-h-0 w-full rounded-full border border-black/15 dark:border-white/15 bg-white dark:bg-card py-2 pl-10 sm:pl-9 pr-4 text-base sm:text-xs text-ink dark:text-[#fcf9f5] placeholder:text-stone-500 dark:placeholder:text-ink/60 outline-none transition focus:border-amber-700 dark:focus:border-brand focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-brand"
           />
         </div>
       </div>
 
       {/* Orders Table */}
       {filteredOrders.length === 0 ? (
-        <div className="rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-card/90 py-16 text-center shadow-sm">
+        <div className="rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-card/90 px-4 py-8 sm:py-16 text-center shadow-sm">
           <ShoppingBag className="mx-auto h-10 w-10 text-amber-700/60 dark:text-brand/60" />
           <h3 className="mt-3 font-display text-lg font-semibold text-ink dark:text-[#fcf9f5]">
             No Takeaway Orders Found

@@ -12,7 +12,7 @@
 //   6. Invalid `scale-108` utilities in the menu and moodboard sections replaced with `scale-[1.08]`.
 // =================================================================================================
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiFetch } from "../lib/mediaUrl";
 import { CAFE_CONFIG } from "../lib/cafeConfig";
@@ -34,6 +34,7 @@ import {
   Flame,
   Gauge,
   Quote,
+  Calendar,
 } from "lucide-react";
 
 import { handleImageFallback, getProductImage } from "../lib/imagePlaceholders";
@@ -288,6 +289,36 @@ export default function Home() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [selectedItem, setSelectedItem] = useState(null);
   const [activePillar, setActivePillar] = useState(null);
+  const [reservationVisible, setReservationVisible] = useState(false);
+  const reservationRef = useRef(null);
+  const heroTouchStartX = useRef(null);
+
+  useEffect(() => {
+    const el = reservationRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return undefined;
+    const obs = new IntersectionObserver(
+      ([entry]) => setReservationVisible(entry.isIntersecting),
+      { threshold: 0.1 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  const handleHeroTouchStart = (e) => {
+    heroTouchStartX.current = e.touches?.[0]?.clientX ?? null;
+  };
+
+  const handleHeroTouchEnd = (e) => {
+    if (heroTouchStartX.current === null) return;
+    const endX = e.changedTouches?.[0]?.clientX;
+    if (typeof endX !== "number") return;
+    const diff = endX - heroTouchStartX.current;
+    heroTouchStartX.current = null;
+    if (Math.abs(diff) < 40) return;
+    setActiveDrinkIndex((prev) =>
+      diff < 0 ? (prev + 1) % GLACE_DRINKS.length : (prev - 1 + GLACE_DRINKS.length) % GLACE_DRINKS.length
+    );
+  };
 
   const activeDrink = GLACE_DRINKS[activeDrinkIndex];
 
@@ -352,7 +383,7 @@ export default function Home() {
       {/* ========================================================================================= */}
       {/* SECTION 1: HERO PRODUCT SHOWCASE (stacked on mobile/tablet, three columns on xl+)         */}
       {/* ========================================================================================= */}
-      <section className="relative flex min-h-[92vh] w-full items-center overflow-hidden px-4 pt-32 pb-14 sm:px-10 sm:pt-36 xl:px-16">
+      <section className="relative flex min-h-[92dvh] md:min-h-[92vh] w-full items-center overflow-hidden px-4 pt-28 pb-14 sm:px-10 sm:pt-36 xl:px-16">
         {/* Ambient Subtle Radial Glow */}
         <div
           className="pointer-events-none absolute inset-0 transition-all duration-700"
@@ -378,7 +409,7 @@ export default function Home() {
         </div>
 
         {/* Floating beans: strictly background (z-0), peripheral coordinates only */}
-        <div className="pointer-events-none absolute inset-0 z-0 select-none overflow-hidden">
+        <div className="pointer-events-none absolute inset-0 z-0 select-none overflow-hidden opacity-35 md:opacity-100">
           {/* Top-Left Outer Gutter */}
           <FloatingBean
             className="animate-float-gentle absolute left-3 top-8 scale-100 opacity-70"
@@ -456,7 +487,7 @@ export default function Home() {
                   {activeDrink.title}
                 </h1>
 
-                <p className="mx-auto mt-3 max-w-md text-center text-[13px] leading-relaxed text-ink-muted sm:text-[13.5px] xl:mx-0 xl:text-left dark:text-ink-muted">
+                <p className="mx-auto mt-3 max-w-md text-center text-sm leading-relaxed text-ink-muted sm:text-[13.5px] xl:mx-0 xl:text-left dark:text-ink-muted">
                   <span className="block">{activeDrink.descLine1}</span>
                   <span className="mt-0.5 block">{activeDrink.descLine2}</span>
                   <span className="mt-0.5 block">{activeDrink.descLine3}</span>
@@ -473,11 +504,11 @@ export default function Home() {
                 </div>
 
                 {/* Action Buttons */}
-                <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 xl:justify-start">
+                <div className="mt-8 flex flex-wrap items-center justify-center gap-3 xl:justify-start">
                   <button
                     type="button"
                     onClick={() => handleOrderDrink(activeDrink)}
-                    className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-800 to-amber-950 px-7 py-3 text-sm font-semibold text-white shadow-lg shadow-amber-950/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.98] dark:from-[#C8956A] dark:to-[#A77545] dark:text-espresso-deep dark:shadow-black/40"
+                    className="group inline-flex min-h-[44px] items-center gap-2 rounded-full bg-gradient-to-r from-amber-800 to-amber-950 px-7 py-3 text-sm font-semibold text-white shadow-lg shadow-amber-950/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl active:scale-[0.98] dark:from-[#C8956A] dark:to-[#A77545] dark:text-espresso-deep dark:shadow-black/40"
                   >
                     <span>Order Now</span>
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -485,7 +516,7 @@ export default function Home() {
 
                   <a
                     href="#menu-section"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-amber-900/20 bg-white/60 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-amber-900 backdrop-blur-xs transition-all hover:border-amber-800/40 hover:bg-white dark:border-white/15 dark:bg-white/[0.04] dark:text-brand dark:hover:bg-white/[0.08]"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-amber-900/20 bg-white/80 md:bg-white/60 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.07em] sm:tracking-wider text-amber-900 backdrop-blur-xs transition-all hover:border-amber-800/40 hover:bg-white dark:border-white/15 dark:bg-white/[0.04] dark:text-brand dark:hover:bg-white/[0.08]"
                   >
                     Explore Menu ↓
                   </a>
@@ -495,7 +526,11 @@ export default function Home() {
           </div>
 
           {/* Center Column: Square product showcase with hover overlay (1st on mobile, 2nd on desktop) */}
-          <div className="order-1 xl:order-2 relative flex min-w-0 items-center justify-center xl:col-span-4">
+          <div
+            className="order-1 xl:order-2 relative flex min-w-0 items-center justify-center xl:col-span-4"
+            onTouchStart={handleHeroTouchStart}
+            onTouchEnd={handleHeroTouchEnd}
+          >
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeDrink.id}
@@ -582,7 +617,7 @@ export default function Home() {
             <div
               role="group"
               aria-label="Choose a drink"
-              className="mt-0 xl:mt-8 grid w-full max-w-xs sm:max-w-md grid-cols-4 gap-2.5 sm:gap-4"
+              className="mt-0 xl:mt-8 grid w-full max-w-[280px] sm:max-w-md grid-cols-4 gap-2.5 sm:gap-4"
             >
               {GLACE_DRINKS.map((drink, idx) => {
                 const isSelected = idx === activeDrinkIndex;
@@ -595,10 +630,10 @@ export default function Home() {
                     onFocus={() => setActiveDrinkIndex(idx)}
                     aria-label={`Select ${drink.title}`}
                     aria-pressed={isSelected}
-                    className={`group relative aspect-square w-full overflow-hidden rounded-2xl border-2 transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 ${
+                    className={`group relative aspect-square min-h-[56px] min-w-[56px] w-full overflow-hidden rounded-2xl border-2 transition-all duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 ${
                       isSelected
-                        ? "-translate-y-1 border-amber-700 shadow-[0_8px_24px_rgba(180,100,30,0.3)] dark:border-gold dark:shadow-[0_0_22px_rgba(212,162,74,0.4)]"
-                        : "border-transparent opacity-75 hover:-translate-y-0.5 hover:border-amber-600/60 hover:opacity-100 dark:hover:border-white/30"
+                        ? "-translate-y-1 border-amber-700 ring-2 ring-amber-700/35 shadow-[0_8px_24px_rgba(180,100,30,0.3)] dark:border-gold dark:ring-gold/35 dark:shadow-[0_0_22px_rgba(212,162,74,0.4)]"
+                        : "border-amber-900/15 opacity-90 hover:-translate-y-0.5 hover:border-amber-600/60 hover:opacity-100 dark:border-white/15 dark:hover:border-white/30"
                     }`}
                   >
                     <img
@@ -612,18 +647,13 @@ export default function Home() {
                       onError={(e) => handleImageFallback(e, `${drink.title} ${drink.category}`)}
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                     />
-                    <div
-                      className={`pointer-events-none absolute inset-0 bg-black transition-opacity duration-300 ${
-                        isSelected ? "opacity-0" : "opacity-20 group-hover:opacity-0"
-                      }`}
-                    />
                   </button>
                 );
               })}
             </div>
 
-            {/* Minimalist Social Icons */}
-            <div className="mt-8 flex items-center gap-4 text-xs text-ink-muted dark:text-ink-muted">
+            {/* Minimalist Social Icons (hidden on mobile to avoid overlapping hero thumbnails) */}
+            <div className="mt-8 hidden md:flex items-center gap-4 text-xs text-ink-muted dark:text-ink-muted">
               <a
                 href="https://instagram.com"
                 target="_blank"
@@ -851,7 +881,7 @@ export default function Home() {
                   key={cat}
                   type="button"
                   onClick={() => setActiveCategory(cat)}
-                  className={`rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
+                  className={`min-h-[44px] rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-[0.07em] sm:tracking-wider transition-all duration-200 ${
                     activeCategory.toLowerCase() === cat.toLowerCase()
                       ? "bg-gradient-to-r from-amber-700 to-amber-900 text-white shadow-md dark:from-gold dark:to-caramel dark:text-espresso"
                       : "border border-amber-900/15 bg-white/70 text-ink-muted hover:bg-amber-100 dark:border-white/[0.08] dark:bg-transparent dark:text-ink-muted dark:hover:bg-gold/15"
@@ -874,7 +904,7 @@ export default function Home() {
                 className="group relative flex flex-col overflow-hidden rounded-[2rem] border border-amber-900/15 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-700 hover:shadow-xl dark:border-white/[0.06] dark:bg-card dark:hover:border-gold"
               >
                 {/* Product Image with Hover Overlay */}
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-black/10">
+                <div className="relative aspect-[4/3] sm:aspect-[16/10] w-full overflow-hidden bg-black/10">
                   <img
                     src={item.image}
                     alt={item.name}
@@ -886,7 +916,7 @@ export default function Home() {
                     onError={(e) => handleImageFallback(e, `${item.name} ${item.category}`)}
                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.08]"
                   />
-                  <div className="absolute right-3.5 top-3.5 rounded-full bg-gradient-to-r from-amber-700 to-amber-900 px-3.5 py-1 text-xs font-bold text-white shadow dark:from-gold dark:to-caramel dark:text-espresso">
+                  <div className="absolute right-3.5 top-3.5 rounded-full bg-amber-900 px-3.5 py-1 text-xs font-bold text-white shadow dark:bg-gold dark:text-espresso">
                     Rs {item.price}
                   </div>
                   <div className="absolute left-3.5 top-3.5 rounded-full border border-black/10 bg-white/90 px-3 py-0.5 text-xs font-semibold text-ink backdrop-blur-md dark:border-white/20 dark:bg-black/75 dark:text-ink">
@@ -914,17 +944,17 @@ export default function Home() {
                     {item.description}
                   </p>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-amber-900/10 pt-3 dark:border-white/[0.05]">
+                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-amber-900/10 pt-2 sm:pt-3 dark:border-white/[0.05]">
                     <button
                       type="button"
                       onClick={() => setSelectedItem(item)}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-amber-800 hover:underline dark:text-brand"
+                      className="inline-flex min-h-[44px] md:min-h-0 items-center gap-1.5 rounded-xl px-2 -ml-2 md:px-0 md:ml-0 text-[13px] md:text-xs font-semibold text-amber-800 hover:underline dark:text-brand"
                     >
                       <Info className="h-3.5 w-3.5" /> Recipe & notes
                     </button>
                     <Link
                       to="/menu"
-                      className="text-xs font-semibold text-ink-muted hover:text-amber-800 dark:text-ink-muted dark:hover:text-gold"
+                      className="inline-flex min-h-[44px] md:min-h-0 items-center rounded-xl px-2 -mr-2 md:px-0 md:mr-0 text-[13px] md:text-xs font-semibold text-ink-muted hover:text-amber-800 dark:text-ink-muted dark:hover:text-gold"
                     >
                       View all menu →
                     </Link>
@@ -1124,15 +1154,15 @@ export default function Home() {
                   loading="lazy"
                   referrerPolicy="no-referrer"
                   onError={(e) => handleImageFallback(e, `sanctuary ${tile.title}`)}
-                  className="h-full min-h-[240px] w-full object-cover transition-transform duration-700 group-hover:scale-[1.08]"
+                  className="h-full min-h-[280px] sm:min-h-[240px] w-full object-cover transition-transform duration-700 group-hover:scale-[1.08]"
                 />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent opacity-85" />
-                <div className="absolute left-5 top-5 rounded-full border border-white/20 bg-black/70 px-3.5 py-1 text-xs font-semibold text-gold backdrop-blur-md">
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-transparent" />
+                <div className="absolute left-5 top-5 rounded-full border border-white/20 bg-black/75 px-3.5 py-1 text-xs font-semibold text-gold backdrop-blur-md">
                   {tile.badge}
                 </div>
-                <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
-                  <h3 className="font-display text-xl sm:text-2xl font-bold">{tile.title}</h3>
-                  <p className="mt-1.5 text-xs sm:text-sm text-white/80">{tile.caption}</p>
+                <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-6 text-white">
+                  <h3 className="font-display text-xl sm:text-2xl font-bold leading-snug">{tile.title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-white/90">{tile.caption}</p>
                 </div>
               </div>
             ))}
@@ -1274,7 +1304,7 @@ export default function Home() {
       {/* ========================================================================================= */}
       {/* SECTION 7: LUXURY TABLE CONCIERGE (.field-icon-input & TimePicker)                        */}
       {/* ========================================================================================= */}
-      <section id="reservation-section" className="relative px-4 py-16 sm:px-6 sm:py-24 lg:px-8 border-t border-border-soft">
+      <section id="reservation-section" ref={reservationRef} className="relative px-4 py-16 sm:px-6 sm:py-24 lg:px-8 border-t border-border-soft">
         <div className="mx-auto max-w-5xl">
           <motion.div {...reveal(0)} className="overflow-hidden rounded-2xl border border-border-soft bg-card shadow-xl">
             <div className="grid items-center md:grid-cols-5">
@@ -1431,7 +1461,7 @@ export default function Home() {
                 type="button"
                 onClick={() => setSelectedItem(null)}
                 aria-label="Close"
-                className="absolute right-4 top-4 rounded-full p-1 text-ink-muted hover:bg-stone-100 hover:text-ink dark:text-ink-muted dark:hover:bg-white/10 dark:hover:text-cream"
+                className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full text-ink-muted hover:bg-stone-100 hover:text-ink dark:text-ink-muted dark:hover:bg-white/10 dark:hover:text-cream"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1502,6 +1532,19 @@ export default function Home() {
           </div>
         )}
       </AnimatePresence>
+
+      {/* Mobile-only slim sticky bottom CTA (hidden when reservation section is on screen) */}
+      {!reservationVisible && (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border-soft bg-white/95 px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(36,20,14,0.08)] backdrop-blur-md md:hidden dark:bg-card/95">
+          <Link
+            to="/booking"
+            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-linear-to-r from-amber-800 to-amber-950 px-5 py-2.5 text-sm font-bold text-white shadow-md dark:from-gold dark:to-caramel dark:text-espresso"
+          >
+            <Calendar className="h-4 w-4" />
+            <span>Reserve a Table</span>
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

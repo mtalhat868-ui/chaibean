@@ -66,6 +66,16 @@ export default function Navbar({ dark, toggleDark }) {
   const drawerRef = useRef(null);
   const toggleBtnRef = useRef(null);
 
+  // Lock body scroll while mobile drawer is open
+  useEffect(() => {
+    if (!open) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [open]);
+
   // Trap focus inside mobile drawer and close on Escape
   useEffect(() => {
     if (!open) return undefined;
@@ -119,18 +129,34 @@ export default function Navbar({ dark, toggleDark }) {
   };
 
   return (
-    <motion.header
-      initial={{ y: -70, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.5, ease: "easeOut" }}
-      className="fixed top-3 left-1/2 z-50 w-[94%] max-w-6xl -translate-x-1/2 sm:top-4"
-    >
+    <>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            key="mobile-nav-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setOpen(false)}
+            aria-hidden="true"
+            className="fixed inset-0 z-40 bg-black/55 md:hidden"
+          />
+        )}
+      </AnimatePresence>
+
+      <motion.header
+        initial={{ y: -70, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
+        className="fixed top-[max(0.75rem,env(safe-area-inset-top))] left-1/2 z-50 w-[94%] max-w-6xl -translate-x-1/2 sm:top-4"
+      >
       {/* ── Main Navigation Ribbon ── */}
       <nav
         className={`flex items-center justify-between rounded-full border px-4 py-2 sm:px-6 sm:py-2.5 transition-all duration-300 ${
           scrolled
-            ? "border-border-soft bg-white/95 shadow-[0_12px_36px_rgba(139,90,43,0.14)] backdrop-blur-xl dark:bg-card/95 dark:shadow-[0_14px_38px_rgba(0,0,0,0.75)]"
-            : "border-border-soft bg-white/85 shadow-[0_8px_25px_rgba(139,90,43,0.08)] backdrop-blur-md dark:bg-card/88 dark:shadow-[0_8px_30px_rgba(0,0,0,0.5)]"
+            ? "border-border-soft bg-white/96 shadow-[0_12px_36px_rgba(139,90,43,0.14)] backdrop-blur-xl dark:bg-card/96 dark:shadow-[0_14px_38px_rgba(0,0,0,0.75)]"
+            : "border-border-soft bg-white/95 md:bg-white/85 shadow-[0_8px_25px_rgba(139,90,43,0.08)] backdrop-blur-xl md:backdrop-blur-md dark:bg-card/95 md:dark:bg-card/88 dark:shadow-[0_8px_30px_rgba(0,0,0,0.5)]"
         }`}
       >
         {/* Brand Emblem */}
@@ -220,7 +246,7 @@ export default function Navbar({ dark, toggleDark }) {
             onClick={toggleDark}
             aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
             title={dark ? "Switch to light mode" : "Switch to dark mode"}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-border-soft bg-card-elevated text-brand transition-all hover:scale-105 hover:border-brand/40 sm:h-10 sm:w-10 dark:bg-card dark:text-ink-muted dark:hover:text-ink"
+            className="flex min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 md:h-10 md:w-10 items-center justify-center rounded-full border border-border-soft bg-card-elevated text-brand transition-all hover:scale-105 hover:border-brand/40 dark:bg-card dark:text-ink-muted dark:hover:text-ink"
           >
             <AnimatePresence mode="wait" initial={false}>
               {dark ? (
@@ -299,7 +325,7 @@ export default function Navbar({ dark, toggleDark }) {
                     key={link.to}
                     to={link.to}
                     onClick={() => setOpen(false)}
-                    className={`rounded-2xl px-4 py-2.5 text-sm font-semibold transition-all ${
+                    className={`flex min-h-[48px] items-center rounded-2xl px-4 py-2.5 text-sm font-semibold transition-all ${
                       isActive
                         ? "bg-linear-to-r from-amber-800 to-amber-950 text-white shadow-md dark:from-card-elevated dark:to-card dark:text-ink"
                         : "text-ink-muted hover:bg-card-elevated hover:text-brand dark:hover:bg-white/5 dark:hover:text-ink"
@@ -316,7 +342,7 @@ export default function Navbar({ dark, toggleDark }) {
               <Link
                 to="/booking"
                 onClick={() => setOpen(false)}
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-linear-to-r from-amber-700 to-amber-900 py-3 text-center text-sm font-bold text-white shadow-md transition hover:from-amber-800 hover:to-amber-950 dark:from-card-elevated dark:to-card dark:text-ink dark:border dark:border-border-soft"
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-linear-to-r from-amber-700 to-amber-900 py-3 text-center text-sm font-bold text-white shadow-md transition hover:from-amber-800 hover:to-amber-950 dark:from-card-elevated dark:to-card dark:text-ink dark:border dark:border-border-soft"
               >
                 <Calendar className="h-4 w-4" />
                 Reserve a Table
@@ -326,13 +352,14 @@ export default function Navbar({ dark, toggleDark }) {
             {/* Footer row */}
             <div className="mt-3 flex items-center justify-between text-xs text-ink-muted">
               <span>Artisan Quarter, Lane 42</span>
-              <a href="tel:+923001234567" className="flex items-center gap-1 text-brand hover:underline">
-                <Phone className="h-3 w-3" /> Call Cafe
+              <a href="tel:+923001234567" className="inline-flex min-h-[44px] items-center gap-1.5 px-2 text-brand hover:underline">
+                <Phone className="h-3.5 w-3.5" /> Call Cafe
               </a>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
     </motion.header>
+    </>
   );
 }

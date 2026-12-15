@@ -61,12 +61,14 @@ export default function CoffeeBeansCanvas({ mode = "dark", count = 18, className
     const growthDelay = 1200;
     const growthDuration = 2400;
 
-    const effectiveCount = width < 640 ? Math.min(count, 10) : count;
+    const effectiveCount = width < 768 ? Math.min(count, 8) : count;
+    const isMobileViewport = width < 768;
     const beans = [];
 
     for (let i = 0; i < effectiveCount; i++) {
       const color = palette[i % palette.length];
       const depth = 0.88 + Math.random() * 0.18;
+      const baseOpacity = isMobileViewport ? 0.07 : isLight ? 0.55 : 0.65;
       beans.push({
         x: Math.random() * (width || 800),
         y: Math.random() * (height || 600),
@@ -79,7 +81,7 @@ export default function CoffeeBeansCanvas({ mode = "dark", count = 18, className
         swayPhase: Math.random() * Math.PI * 2,
         swaySpeed: 0.012 + Math.random() * 0.012,
         swayAmp: 0.35 + Math.random() * 0.35,
-        opacity: (isLight ? 0.55 : 0.65) * depth,
+        opacity: baseOpacity * depth,
         color,
       });
     }

@@ -23,7 +23,7 @@ import { exportToCsv } from "../lib/exportCsv";
  * - Dedicated icon container preventing overlap
  * - Rich café-inspired color palette without gaudy yellow
  */
-function SalesMetricCard({ label, value, subtext, icon: Icon, accent = "bronze", badge }) {
+function SalesMetricCard({ label, value, subtext, icon: Icon, accent = "bronze", badge, className = "" }) {
   const accentStyles = {
     bronze: {
       bar: "from-amber-700 via-stone-600 to-amber-900",
@@ -55,33 +55,33 @@ function SalesMetricCard({ label, value, subtext, icon: Icon, accent = "bronze",
   const style = accentStyles[accent] || accentStyles.bronze;
 
   return (
-    <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/88 dark:bg-card/88 p-6 backdrop-blur-xl shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+    <div className={`relative flex flex-col justify-between overflow-hidden rounded-2xl sm:rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/88 dark:bg-card/88 p-4 sm:p-6 backdrop-blur-xl shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg ${className}`}>
       <div className={`absolute top-0 inset-x-0 h-1 bg-linear-to-r ${style.bar}`} />
 
       <div>
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex-1 min-w-0 pr-2">
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-ink-muted dark:text-stone-400 truncate block">
+        <div className="flex items-start justify-between gap-2 sm:gap-3">
+          <div className="flex-1 min-w-0 pr-1 sm:pr-2">
+            <span className="text-xs font-bold uppercase tracking-[0.06em] sm:tracking-[0.2em] text-ink-muted dark:text-stone-400 truncate block">
               {label}
             </span>
             {badge && (
-              <span className={`mt-1.5 inline-block rounded-full border px-2 py-0.5 text-xs font-bold uppercase tracking-wider ${style.badge}`}>
+              <span className={`mt-1.5 inline-block rounded-full border px-2 py-0.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider ${style.badge}`}>
                 {badge}
               </span>
             )}
           </div>
 
-          <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl shadow-sm ${style.iconBg}`}>
-            <Icon className="h-5 w-5" />
+          <div className={`flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl shadow-sm ${style.iconBg}`}>
+            <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
           </div>
         </div>
 
-        <div className="mt-4">
-          <div className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-ink dark:text-ink">
+        <div className="mt-3 sm:mt-4">
+          <div className="font-display text-[21px] sm:text-3xl font-extrabold tracking-tight text-ink dark:text-ink">
             {value}
           </div>
           {subtext && (
-            <p className="mt-1.5 text-xs text-ink-muted dark:text-stone-400 leading-relaxed">
+            <p className="mt-1 sm:mt-1.5 text-xs text-ink-muted dark:text-stone-400 leading-relaxed">
               {subtext}
             </p>
           )}
@@ -210,12 +210,13 @@ export default function SalesPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={handleExportCsv}
             disabled={trendData.length === 0}
-            className="flex items-center gap-2 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/80 dark:bg-card/80 px-4 py-2.5 text-xs font-semibold backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:opacity-50 shadow-sm"
+            aria-label="Export monthly sales to CSV"
+            className="flex min-h-[44px] sm:min-h-0 items-center gap-2 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/80 dark:bg-card/80 px-4 py-2.5 text-xs font-semibold backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:cursor-not-allowed disabled:opacity-45 disabled:bg-stone-100 disabled:text-stone-400 dark:disabled:bg-white/5 dark:disabled:text-stone-500 shadow-sm"
             title="Export monthly sales to CSV"
           >
             <Download className="h-3.5 w-3.5 text-amber-700 dark:text-brand" />
@@ -226,7 +227,8 @@ export default function SalesPage() {
             type="button"
             onClick={loadSalesData}
             disabled={refreshing}
-            className="flex items-center gap-2 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/80 dark:bg-card/80 px-4 py-2.5 text-xs font-semibold backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:opacity-50 shadow-sm"
+            aria-label="Recalculate sales telemetry"
+            className="flex min-h-[44px] sm:min-h-0 items-center gap-2 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/80 dark:bg-card/80 px-4 py-2.5 text-xs font-semibold backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:opacity-50 shadow-sm"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin text-amber-700 dark:text-brand" : ""}`} />
             <span>{refreshing ? "Recalculating…" : "Recalculate Telemetry"}</span>
@@ -235,9 +237,10 @@ export default function SalesPage() {
       </div>
 
       {/* 5 REDESIGNED SALES CARDS (Requirement 7) */}
-      <div className="grid gap-4 sm:gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
+      <div className="grid gap-3 sm:gap-5 grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
         {/* 1. Lifetime Sales */}
         <SalesMetricCard
+          className="col-span-2 sm:col-span-1"
           label="Lifetime Sales"
           value={`Rs ${(sales?.lifetimeSales || 0).toLocaleString()}`}
           subtext="Total cumulative gross revenue"
