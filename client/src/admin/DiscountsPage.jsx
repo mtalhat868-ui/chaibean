@@ -299,22 +299,23 @@ export default function DiscountsPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={handleExportCsv}
             disabled={displayList.length === 0}
-            className="flex min-h-[40px] items-center gap-1.5 rounded-full border border-amber-900/15 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 px-4 py-2 text-xs font-semibold text-stone-800 dark:text-[#ede8df] hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:opacity-50 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+            aria-label="Export discounts to CSV"
+            className="flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 rounded-full border border-amber-900/15 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 px-4 py-2 text-xs font-semibold text-stone-800 dark:text-[#ede8df] hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:cursor-not-allowed disabled:opacity-45 disabled:bg-stone-100 disabled:text-stone-400 dark:disabled:bg-white/5 dark:disabled:text-stone-500 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
             title="Export discounts to CSV"
           >
             <Download className="h-4 w-4 text-amber-700 dark:text-[#c4956a]" />
-            <span className="hidden sm:inline">Export CSV</span>
+            <span>Export CSV</span>
           </button>
 
           <button
             type="button"
             onClick={openCreateModal}
-            className="flex min-h-[40px] items-center gap-2 rounded-full bg-linear-to-r from-amber-800 to-amber-950 dark:from-[#c4956a] dark:to-[#b88655] text-white dark:text-[#0d0906] px-5 py-2 text-xs font-bold shadow-lg hover:brightness-110 transition active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+            className="flex min-h-[44px] sm:min-h-[40px] items-center gap-2 rounded-full bg-linear-to-r from-amber-800 to-amber-950 dark:from-[#c4956a] dark:to-[#b88655] text-white dark:text-[#0d0906] px-5 py-2 text-xs font-bold shadow-lg hover:brightness-110 transition active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
           >
             <Plus className="h-4 w-4" />
             <span>Apply New Discount</span>
@@ -325,10 +326,11 @@ export default function DiscountsPage() {
             onClick={loadData}
             disabled={refreshing}
             aria-label="Refresh Discounts"
-            className="flex h-10 w-10 items-center justify-center rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 text-stone-800 dark:text-[#ede8df] backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:opacity-50 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
+            className="flex min-h-[44px] sm:min-h-0 sm:h-10 sm:w-10 items-center justify-center gap-1.5 rounded-2xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 px-3.5 sm:px-0 text-xs font-semibold text-stone-800 dark:text-[#ede8df] backdrop-blur-md hover:border-amber-700 dark:hover:border-[#c4956a] transition disabled:opacity-50 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a]"
             title="Refresh Discounts"
           >
             <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin text-amber-700 dark:text-[#c4956a]" : ""}`} />
+            <span className="sm:hidden">Refresh</span>
           </button>
         </div>
       </div>
@@ -371,7 +373,7 @@ export default function DiscountsPage() {
         <button
           type="button"
           onClick={() => setTab("all")}
-          className={`flex-1 whitespace-nowrap min-h-[36px] rounded-full px-3 py-1.5 transition outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a] ${
+          className={`flex-1 whitespace-nowrap min-h-[44px] sm:min-h-[36px] rounded-full px-3 py-1.5 transition outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a] ${
             tab === "all"
               ? "bg-linear-to-r from-amber-800 to-amber-950 text-white font-bold shadow-sm dark:from-[#c4956a] dark:to-[#b88655] dark:text-[#0d0906]"
               : "text-stone-600 dark:text-[#ede8df]/70 hover:text-stone-900 dark:hover:text-[#f5f0e8]"
@@ -382,7 +384,7 @@ export default function DiscountsPage() {
         <button
           type="button"
           onClick={() => setTab("active")}
-          className={`flex-1 whitespace-nowrap min-h-[36px] rounded-full px-3 py-1.5 transition outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a] ${
+          className={`flex-1 whitespace-nowrap min-h-[44px] sm:min-h-[36px] rounded-full px-3 py-1.5 transition outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a] ${
             tab === "active"
               ? "bg-linear-to-r from-amber-800 to-amber-950 text-white font-bold shadow-sm dark:from-[#c4956a] dark:to-[#b88655] dark:text-[#0d0906]"
               : "text-stone-600 dark:text-[#ede8df]/70 hover:text-stone-900 dark:hover:text-[#f5f0e8]"
@@ -393,7 +395,7 @@ export default function DiscountsPage() {
         <button
           type="button"
           onClick={() => setTab("history")}
-          className={`flex-1 whitespace-nowrap min-h-[36px] rounded-full px-3 py-1.5 transition outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a] ${
+          className={`flex-1 whitespace-nowrap min-h-[44px] sm:min-h-[36px] rounded-full px-3 py-1.5 transition outline-none focus-visible:ring-2 focus-visible:ring-amber-700 dark:focus-visible:ring-[#c4956a] ${
             tab === "history"
               ? "bg-linear-to-r from-amber-800 to-amber-950 text-white font-bold shadow-sm dark:from-[#c4956a] dark:to-[#b88655] dark:text-[#0d0906]"
               : "text-stone-600 dark:text-[#ede8df]/70 hover:text-stone-900 dark:hover:text-[#f5f0e8]"
@@ -406,9 +408,10 @@ export default function DiscountsPage() {
       {/* Table */}
       <section className="rounded-3xl border border-amber-900/10 dark:border-white/10 bg-white/90 dark:bg-[#16100b]/90 p-4 sm:p-8 backdrop-blur-xl shadow-sm">
         {displayList.length === 0 ? (
-          <div className="py-12 text-center text-stone-600 dark:text-[#ede8df]/65 text-xs">
+          <div className="py-8 sm:py-12 text-center text-stone-700 dark:text-[#ede8df]/80 text-sm sm:text-xs">
             <Percent className="mx-auto h-8 w-8 text-amber-700 dark:text-[#c4956a] mb-2" />
-            No discounts found under current selection.
+            <p className="font-semibold">No discounts found under current selection.</p>
+            <p className="mt-1 text-xs opacity-75">Create a new promotional offer or switch tabs.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">

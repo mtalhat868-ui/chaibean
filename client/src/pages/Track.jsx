@@ -144,7 +144,7 @@ export default function Track() {
                   aria-invalid={Boolean(clientError)}
                   aria-describedby={clientError ? "track-form-error" : undefined}
                   placeholder="e.g. CB-2026-123456"
-                  className="min-h-[44px] w-full rounded-2xl border border-border-soft bg-card py-3.5 pl-11 pr-4 text-sm font-semibold tracking-wide uppercase text-ink placeholder:normal-case placeholder:font-normal placeholder:text-ink-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                  className="min-h-[48px] sm:min-h-[44px] w-full rounded-2xl border border-amber-900/20 dark:border-white/15 bg-card py-3.5 pl-11 pr-4 text-base sm:text-sm font-semibold tracking-wide uppercase text-ink placeholder:normal-case placeholder:font-normal placeholder:text-ink-muted/80 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
               </div>
               <div>
@@ -162,14 +162,14 @@ export default function Track() {
                   aria-invalid={Boolean(clientError)}
                   aria-describedby={clientError ? "track-form-error" : undefined}
                   placeholder="Phone or Email"
-                  className="min-h-[44px] w-full md:w-48 rounded-2xl border border-border-soft bg-card py-3.5 px-4 text-sm text-ink placeholder:text-ink-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                  className="min-h-[48px] sm:min-h-[44px] w-full md:w-48 rounded-2xl border border-amber-900/20 dark:border-white/15 bg-card py-3.5 px-4 text-base sm:text-sm text-ink placeholder:text-ink-muted/80 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
               </div>
               <Button
                 type="submit"
                 size="md"
                 isLoading={loading}
-                className="shrink-0 min-h-[44px]"
+                className="shrink-0 min-h-[48px] sm:min-h-[44px]"
                 rightIcon={<ArrowRight className="h-4 w-4" />}
               >
                 Track Order

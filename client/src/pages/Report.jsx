@@ -214,11 +214,12 @@ export default function Report() {
                   onChange={(e) => handleChange("customerName", e.target.value)}
                   aria-invalid={Boolean(clientErrors.customerName)}
                   aria-describedby={clientErrors.customerName ? "report-name-error" : undefined}
+                  autoComplete="name"
                   placeholder="e.g. Ayesha Malik"
-                  className={`min-h-[44px] w-full rounded-2xl border px-4 py-3 text-sm text-ink focus:outline-none focus:ring-2 bg-card dark:bg-canvas ${
+                  className={`min-h-[48px] sm:min-h-[44px] w-full rounded-2xl border px-4 py-3 text-base sm:text-sm text-ink focus:outline-none focus:ring-2 bg-card dark:bg-canvas ${
                     clientErrors.customerName
                       ? "border-rose-500 focus:ring-rose-500/20"
-                      : "border-border-soft focus:border-brand focus:ring-brand/20"
+                      : "border-amber-900/20 dark:border-white/15 focus:border-brand focus:ring-brand/20"
                   }`}
                 />
                 {clientErrors.customerName && (
@@ -237,15 +238,17 @@ export default function Report() {
                   <input
                     id="report-email"
                     type="email"
+                    inputMode="email"
+                    autoComplete="email"
                     value={formData.customerEmail}
                     onChange={(e) => handleChange("customerEmail", e.target.value)}
                     aria-invalid={Boolean(clientErrors.customerEmail)}
                     aria-describedby={clientErrors.customerEmail ? "report-email-error" : undefined}
                     placeholder="you@example.com"
-                    className={`min-h-[44px] w-full rounded-2xl border px-4 py-3 text-sm text-ink focus:outline-none focus:ring-2 bg-card dark:bg-canvas ${
+                    className={`min-h-[48px] sm:min-h-[44px] w-full rounded-2xl border px-4 py-3 text-base sm:text-sm text-ink focus:outline-none focus:ring-2 bg-card dark:bg-canvas ${
                       clientErrors.customerEmail
                         ? "border-rose-500 focus:ring-rose-500/20"
-                        : "border-border-soft focus:border-brand focus:ring-brand/20"
+                        : "border-amber-900/20 dark:border-white/15 focus:border-brand focus:ring-brand/20"
                     }`}
                   />
                   {clientErrors.customerEmail && (
@@ -262,15 +265,17 @@ export default function Report() {
                   <input
                     id="report-phone"
                     type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
                     value={formData.customerPhone}
                     onChange={(e) => handleChange("customerPhone", e.target.value)}
                     aria-invalid={Boolean(clientErrors.customerPhone)}
                     aria-describedby={clientErrors.customerPhone ? "report-phone-error" : undefined}
                     placeholder={CAFE_CONFIG.phone}
-                    className={`min-h-[44px] w-full rounded-2xl border px-4 py-3 text-sm text-ink focus:outline-none focus:ring-2 bg-card dark:bg-canvas ${
+                    className={`min-h-[48px] sm:min-h-[44px] w-full rounded-2xl border px-4 py-3 text-base sm:text-sm text-ink focus:outline-none focus:ring-2 bg-card dark:bg-canvas ${
                       clientErrors.customerPhone
                         ? "border-rose-500 focus:ring-rose-500/20"
-                        : "border-border-soft focus:border-brand focus:ring-brand/20"
+                        : "border-amber-900/20 dark:border-white/15 focus:border-brand focus:ring-brand/20"
                     }`}
                   />
                   {clientErrors.customerPhone && (
@@ -305,7 +310,7 @@ export default function Report() {
                     value={formData.relatedOrderId}
                     onChange={(e) => handleChange("relatedOrderId", e.target.value.toUpperCase())}
                     placeholder="e.g. CB-2026-101"
-                    className="min-h-[44px] w-full rounded-2xl border border-border-soft bg-card px-4 py-3 text-sm font-semibold uppercase text-ink placeholder:normal-case placeholder:font-normal focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 dark:bg-canvas"
+                    className="min-h-[48px] sm:min-h-[44px] w-full rounded-2xl border border-amber-900/20 dark:border-white/15 bg-card px-4 py-3 text-base sm:text-sm font-semibold uppercase text-ink placeholder:normal-case placeholder:font-normal focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 dark:bg-canvas"
                   />
                 </div>
               </div>
